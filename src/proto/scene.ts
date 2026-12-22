@@ -527,7 +527,7 @@ export const BRIDGE_SCENE: SceneDef = {
     cut(g, rounded());
     stones(g, pondEdge());
     drawBridge(g);
-    tree(g, lake!.tree!.x * 2, lake!.tree!.y * 2);
+    tree(g, 48, 264);
     bench(g, 16, 314, 64);
     for (const [x, y, r] of [[212, 156, 16], [748, 156, 16], [930, 420, 20], [922, 272, 17]] as const) bush(g, x, y, r, x);
     sign(g, 206, 446, 'HỒ', '1');

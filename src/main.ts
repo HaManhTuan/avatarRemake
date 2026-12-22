@@ -1,4 +1,5 @@
-import { drawLook, loadArt } from './art/index.ts';
+import { type Box, drawLook, layoutOf } from './art/index.ts';
+import { SCENES } from './core/data/scenes.ts';
 import { createGame } from './core/game.ts';
 import { seededRng } from './core/rng.ts';
 import type { Command } from './core/types.ts';
@@ -7,6 +8,7 @@ import { createSession } from './platform/session.ts';
 import { attach } from './platform/input.ts';
 import { createRenderer } from './render/renderer.ts';
 import { createProfileForm } from './ui/createProfile.ts';
+import { attachFit } from './ui/fit.ts';
 import { corruptNotice, crashNotice, createBanner } from './ui/notices.ts';
 import { createPanelHost, show } from './ui/panelHost.ts';
 import { screenFor } from './ui/screens.ts';
@@ -21,8 +23,15 @@ const game = createGame({
   clock: { mono: () => performance.now(), wall: () => Date.now() },
   rng: seed === null ? Math.random : seededRng(Number(seed)),
 });
+let labels: Box[] = [];
+/** Vị trí người chơi ở khung hình vừa vẽ, cho test so với tên. */
+let drawnAt: { x: number; y: number } | null = null;
 if (import.meta.env.MODE === 'test') {
-  Object.assign(window, { __gameTest: { seed: seed === null ? null : Number(seed), view: () => JSON.parse(JSON.stringify(game.view())) } });
+  const busSign = () => {
+    const { x0, y0, x1, y1 } = layoutOf(SCENES[game.view().scene]).busSign;
+    return { text: 'biển bến xe', x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  };
+  Object.assign(window, { __gameTest: { seed: seed === null ? null : Number(seed), view: () => JSON.parse(JSON.stringify(game.view())), labels: () => labels, drawnAt: () => drawnAt, busSign } });
 }
 
 const banner = createBanner();
@@ -35,8 +44,8 @@ const session = createSession({
 });
 
 const scene = document.querySelector<HTMLCanvasElement>('#scene')!;
-await loadArt();
 const renderer = createRenderer(scene);
+attachFit(document.querySelector<HTMLElement>('#fit')!, document.querySelector<HTMLElement>('#frame')!, renderer.resize);
 
 const send = (command: Command) => void session.send(command);
 function askProfile(): void {
@@ -77,11 +86,12 @@ window.addEventListener('unhandledrejection', crash);
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && session.flush());
 window.addEventListener('pagehide', () => session.flush());
 
-function frame(): void {
+function frame(now = performance.now()): void {
   if (session.stopped) return;
   session.tick();
   const view = session.view();
-  renderer.draw(view);
+  labels = renderer.draw(view, now);
+  drawnAt = view.player && { x: view.player.x, y: view.player.y };
   renderPanel(view);
   requestAnimationFrame(frame);
 }

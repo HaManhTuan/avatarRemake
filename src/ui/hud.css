@@ -30,18 +30,17 @@
   width: 64px;
   height: 10px;
   background: var(--ink);
-  box-shadow:
-    0 0 0 2px var(--ink),
-    0 0 0 4px var(--lake);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--lake);
   margin: 0 4px 0 2px;
 }
 
-/* vạch chia 10 khúc, mỗi khúc là 10% */
 .meter-fill {
   display: block;
   height: 100%;
   background: linear-gradient(#a4e46c 4px, #69c244 0);
-  mask: repeating-linear-gradient(90deg, #000 0 5.4px, transparent 5.4px 6.4px);
+  border-radius: 6px;
 }
 
 .meter-value {
@@ -56,7 +55,8 @@
 .counter[data-low='true'] b {
   background: var(--float);
   color: var(--foam);
-  padding: 1px 5px;
+  padding: 1px 6px;
+  border-radius: 8px;
 }
 
 /* ---- Thanh phím mềm ---- */
@@ -122,6 +122,7 @@ kbd {
   font-size: 12px;
   padding: 1px 6px;
   background: var(--foam);
+  border-radius: 5px;
 }
 
 .arrows {
@@ -147,11 +148,8 @@ kbd {
   padding: 16px 22px 10px;
   background: var(--deep);
   color: var(--foam);
-  box-shadow:
-    0 -2px var(--ink),
-    0 2px var(--ink),
-    2px 0 var(--ink),
-    -2px 0 var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
 }
 
 .qte-line {
@@ -182,11 +180,8 @@ kbd {
   height: 36px;
   margin-left: -18px;
   background: var(--lake);
-  box-shadow:
-    0 -2px var(--ink),
-    0 2px var(--ink),
-    2px 0 var(--ink),
-    -2px 0 var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
 }
 
 .qte-key::before {
@@ -215,12 +210,7 @@ kbd {
 
 .qte-key[data-state='now'] {
   background: var(--straw);
-  box-shadow:
-    0 -2px var(--ink),
-    0 2px var(--ink),
-    2px 0 var(--ink),
-    -2px 0 var(--ink),
-    0 0 0 5px var(--float);
+  box-shadow: 0 0 0 5px var(--float);
 }
 
 .qte-key[data-state='now'] .icon:last-child {
@@ -295,12 +285,10 @@ kbd {
   display: flex;
   flex-direction: column;
   background: var(--foam);
-  box-shadow:
-    0 -2px var(--ink),
-    0 2px var(--ink),
-    2px 0 var(--ink),
-    -2px 0 var(--ink),
-    0 6px 0 2px rgb(16 48 61 / 0.35);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 18px rgb(16 48 61 / 0.35);
 }
 
 .panel-title {
@@ -326,6 +314,8 @@ kbd {
 
 .tab {
   margin: 0;
+  border: 0;
+  border-radius: 10px 10px 0 0;
   padding: 6px 16px;
   background: var(--deep);
   color: var(--foam);
@@ -412,6 +402,8 @@ progress {
   width: 260px;
   height: 10px;
   border: 0;
+  border-radius: 6px;
+  overflow: hidden;
   background: var(--mist);
 }
 
@@ -436,7 +428,8 @@ progress::-moz-progress-bar {
 }
 
 .quest[data-done='true'] .row-state {
-  padding: 3px 8px;
+  padding: 3px 10px;
+  border-radius: 10px;
   background: var(--leaf);
   color: var(--foam);
 }
@@ -453,11 +446,8 @@ progress::-moz-progress-bar {
   margin-left: -170px;
   padding: 12px 16px;
   background: var(--foam);
-  box-shadow:
-    0 -2px var(--ink),
-    0 2px var(--ink),
-    2px 0 var(--ink),
-    -2px 0 var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
 }
 
 .catch > div {
@@ -495,11 +485,8 @@ progress::-moz-progress-bar {
 
 .look {
   align-self: end;
+  border-radius: 12px;
   background: linear-gradient(var(--mist) 206px, #7fc65a 206px 210px, #69b04a 0);
-}
-
-canvas {
-  image-rendering: pixelated;
 }
 
 .create-fields label[for],
@@ -519,7 +506,7 @@ canvas {
   color: var(--ink);
   background: #fff;
   border: 2px solid var(--ink);
-  border-radius: 0;
+  border-radius: 10px;
 }
 
 .create-fields input[type='text']:focus-visible {
@@ -570,6 +557,7 @@ legend {
   padding: 6px 10px;
   background: var(--mist);
   border: 2px solid var(--ink);
+  border-radius: 12px;
 }
 
 .choice input:checked + span {

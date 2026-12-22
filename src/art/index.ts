@@ -1,71 +1,80 @@
-/** Cửa duy nhất vào phần hình cho game. Cách ghép mảnh, nướng cảnh và cache đều nằm sau đây, nên T16 thay ruột mà không đụng renderer. */
-import type { PropId } from '../core/data/scenes.ts';
-import type { Profile, SceneId } from '../core/save.ts';
-import type { NpcId } from '../core/types.ts';
-import { bakeCharacter, type CharacterSheet, type Look } from './bakeCharacter.ts';
-import { bakeScene } from './bakeScene.ts';
-import { drawFrame, toCanvas } from './canvas.ts';
-import { hasPiece, type Pose } from './pieces.ts';
+/** Cửa duy nhất vào phần hình cho game. Cách vẽ khớp, vẽ sẵn lớp cảnh và cache đều nằm sau đây. */
+import type { SceneId } from '../core/save.ts';
+import { bakeScene, type SceneArt } from './bakeScene.ts';
+import { type G, shape } from './brush.ts';
+import { drawCharacter } from './character.ts';
+import type { Look } from './looks.ts';
+import { FONT } from './scenes/kit.ts';
 
-export { drawName } from './canvas.ts';
-export { loadArt, type Pose } from './pieces.ts';
+export { drawCharacter, type Motion } from './character.ts';
+export type { Look } from './looks.ts';
+export { layoutOf, sceneProps } from './layout.ts';
 
-export type Who = Pick<Profile, 'gender' | 'outfitId'> | NpcId;
-
-const NPC_LOOKS: Record<NpcId, Look> = {
-  rod_shop: { gender: 'male', outfit: 'LaoNgu' },
-  food_shop: { gender: 'female', outfit: 'HangRong' },
-  fish_shop: { gender: 'male', outfit: 'ThuongLai' },
-};
-
-/** Bộ 2 và 3 chưa có hình (T15) nên tạm dùng hình bộ 1. */
-function lookOf(who: Who): Look {
-  if (typeof who === 'string') return NPC_LOOKS[who];
-  const { gender, outfitId } = who;
-  return { gender, outfit: hasPiece(`${outfitId}/body/stand`) ? Number(outfitId.slice(gender.length)) : 1 };
+export interface Box {
+  text: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
-const sheets = new Map<string, CharacterSheet>();
-function sheetOf(who: Who): CharacterSheet {
-  const key = typeof who === 'string' ? who : who.outfitId;
-  let sheet = sheets.get(key);
-  if (!sheet) sheets.set(key, (sheet = bakeCharacter(lookOf(who))));
-  return sheet;
+/** Tên trên đầu; (x, y) là giữa đáy chữ. Trả ô chữ đã vẽ. */
+export function drawName(g: G, text: string, x: number, y: number, color = '#ffffff'): Box {
+  g.font = `700 13px ${FONT}`;
+  g.textAlign = 'center';
+  g.lineJoin = 'round';
+  g.lineWidth = 4;
+  g.strokeStyle = 'rgba(38, 46, 82, 0.9)';
+  g.strokeText(text, x, y);
+  g.fillStyle = color;
+  g.fillText(text, x, y);
+  const w = g.measureText(text).width + 4;
+  return { text, x: x - w / 2, y: y - 12, w, h: 16 };
 }
 
-/** Vẽ người trong cảnh, có bóng, bàn chân đặt tại (x, y). Gọi sau `loadArt`. */
-export function drawPerson(ctx: CanvasRenderingContext2D, who: Who, pose: Pose, x: number, y: number, faceLeft = false): void {
-  ctx.fillStyle = 'rgba(40, 25, 15, 0.28)';
-  ctx.beginPath();
-  ctx.ellipse(x, y - 1, 11, 3, 0, 0, 7);
-  ctx.fill();
-  drawFrame(ctx, sheetOf(who).frame(pose, 'normal'), x, y, faceLeft);
+/** Mũi tên vàng nhấp nhô chỉ xuống một chỗ vào được, có chữ ở trên. */
+export function drawArrow(g: G, text: string, x: number, y: number, time: number): Box {
+  const dy = Math.sin(time * 4) * 3;
+  g.font = `800 14px ${FONT}`;
+  g.textAlign = 'center';
+  g.lineJoin = 'round';
+  g.lineWidth = 4;
+  g.strokeStyle = '#8a4b12';
+  g.strokeText(text, x, y - 6);
+  g.fillStyle = '#ffe34d';
+  g.fillText(text, x, y - 6);
+  const p = `M${x - 5} ${y + dy} L${x + 5} ${y + dy} L${x + 5} ${y + 8 + dy} L${x + 11} ${y + 8 + dy} L${x} ${y + 19 + dy} L${x - 11} ${y + 8 + dy} L${x - 5} ${y + 8 + dy} Z`;
+  g.strokeStyle = '#b86a14';
+  g.lineWidth = 3;
+  g.stroke(new Path2D(p));
+  shape(g, p, '#ffd21f');
+  const w = Math.max(22, g.measureText(text).width + 4);
+  return { text, x: x - w / 2, y: y - 19, w, h: 41 };
 }
 
-/** Vẽ một nhân vật đứng giữa khung xem trước, phóng theo số nguyên cho nét. */
-export function drawLook(canvas: HTMLCanvasElement, look: Pick<Profile, 'gender' | 'outfitId'>): void {
-  const scale = Math.floor(Math.min(canvas.width / 32, canvas.height / 48));
-  const ctx = canvas.getContext('2d')!;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.imageSmoothingEnabled = false;
-  ctx.scale(scale, scale);
-  drawFrame(ctx, sheetOf(look).frame('stand', 'normal'), canvas.width / scale / 2, canvas.height / scale - 2);
-}
-
-export interface SceneLayers {
-  background: HTMLCanvasElement;
-  /** Vật che được người; mỗi lớp cỡ cả cảnh. */
-  props: ReadonlyMap<PropId, HTMLCanvasElement>;
-}
-
-const scenes = new Map<SceneId, SceneLayers>();
-export function sceneLayers(id: SceneId): SceneLayers {
-  let layers = scenes.get(id);
-  if (!layers) {
-    const art = bakeScene(id);
-    layers = { background: toCanvas(art.background), props: new Map(Object.entries(art.props).map(([k, p]) => [k as PropId, toCanvas(p)])) };
-    scenes.set(id, layers);
+/** Vẽ một nhân vật đứng giữa khung xem trước. Cỡ khung lấy từ thuộc tính width/height lúc gọi lần đầu. */
+export function drawLook(canvas: HTMLCanvasElement, look: Look, time = 1): void {
+  if (!canvas.dataset.size) {
+    const { width, height } = canvas;
+    canvas.dataset.size = `${width} ${height}`;
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    canvas.width = width * 3;
+    canvas.height = height * 3;
   }
-  return layers;
+  const [w, h] = canvas.dataset.size.split(' ').map(Number) as [number, number];
+  const g = canvas.getContext('2d')!;
+  g.setTransform(3, 0, 0, 3, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const scale = Math.min(w / 90, h / 145);
+  drawCharacter(g, look, { x: w / 2, y: h - 8 * scale, scale }, { walked: 0, stride: 0, turn: 1, time });
 }
+
+let current: { key: string; art: SceneArt } | null = null;
+/** Chỉ giữ lớp vẽ sẵn của cảnh đang đứng, để không tốn bộ nhớ cho cả 4 cảnh. */
+export function sceneArt(id: SceneId, px: number): SceneArt {
+  const key = `${id}@${px}`;
+  if (current?.key !== key) current = { key, art: bakeScene(id, px) };
+  return current.art;
+}
+

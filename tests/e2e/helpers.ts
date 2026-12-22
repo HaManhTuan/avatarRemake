@@ -21,8 +21,12 @@ export async function openRaw(page: Page, raw: string) {
   await page.waitForSelector(ready);
 }
 
-/** Click theo hệ 480x240 của core; khung vẽ gấp đôi. */
-export const click = (page: Page, x: number, y: number) => page.locator('#scene').click({ position: { x: x * 2, y: y * 2 } });
+/** Click theo hệ 480x240 của core; khung phóng theo cửa sổ nên quy đổi theo cỡ thật của canvas. */
+export async function click(page: Page, x: number, y: number) {
+  const scene = page.locator('#scene');
+  const { width, height } = (await scene.boundingBox())!;
+  await scene.click({ position: { x: (x / 480) * width, y: (y / 240) * height } });
+}
 export const settled = (page: Page) => expect.poll(async () => (await view(page)).phase, { timeout: 15_000 }).not.toBe('walking');
 
 /** Click giữa vùng của một vật rồi chờ đi tới. Tọa độ lấy từ dữ liệu cảnh, nên đổi bố cục không phải sửa test. */

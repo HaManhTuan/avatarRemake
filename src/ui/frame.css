@@ -12,7 +12,7 @@
   --straw-dark: #d99a1c;
   --leaf: #2f7d3a;
   color-scheme: light;
-  font: 13px/1.35 Tahoma, 'DejaVu Sans Condensed', Verdana, sans-serif;
+  font: 13px/1.35 'Segoe UI', 'Noto Sans', 'DejaVu Sans', sans-serif;
 }
 
 *,
@@ -34,7 +34,12 @@ body {
   color: var(--ink);
 }
 
+.fit {
+  overflow: hidden;
+}
+
 .frame {
+  transform-origin: 0 0;
   position: relative;
   display: grid;
   grid-template-rows: 44px 480px 56px;
@@ -46,7 +51,8 @@ body {
 
 .scene {
   display: block;
-  image-rendering: pixelated;
+  width: 960px;
+  height: 480px;
 }
 
 .stage {
@@ -85,23 +91,17 @@ body {
 .icon {
   display: block;
   flex: none;
-  image-rendering: pixelated;
 }
 
-/* Nút. Góc khuyết 2px bằng đúng một điểm ảnh của cảnh. */
+/* Nút bo góc, viền sẫm. */
 button {
   font: inherit;
   font-weight: bold;
   color: var(--ink);
   background: var(--foam);
-  border: 0;
-  margin: 2px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
   padding: 4px 10px;
-  box-shadow:
-    0 -2px var(--ink),
-    0 2px var(--ink),
-    2px 0 var(--ink),
-    -2px 0 var(--ink);
   cursor: pointer;
 }
 

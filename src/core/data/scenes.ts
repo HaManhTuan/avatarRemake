@@ -23,7 +23,7 @@ export interface Target {
   hits: Rect[];
   /** Chỗ nhân vật đứng khi tới nơi. */
   stand: Point;
-  /** Tên ghi phía trên vật, đặt theo điểm chân như tên nhân vật. */
+  /** Tên ghi ở mũi tên chỉ xuống vật; (x, y) là đáy chữ. */
   label?: Point & { text: string };
 }
 
@@ -51,9 +51,6 @@ export interface Scene {
     pond: Rect & { r: number };
     /** Mặt cầu nhìn thấy trong hình; click lên đây thì lên cầu. */
     bridge?: Rect;
-    tree?: Point;
-    /** Chỗ vẽ bến xe trong hình Hồ Sinh Thái. */
-    busStop?: Rect;
   };
 }
 
@@ -66,10 +63,10 @@ const village: Scene = {
   spawn: { x: 240, y: 192 },
   walk: { kind: 'rects', regions: { ground: rect(14, 170, 466, 213), front: rect(206, 118, 268, 175) }, links: [{ x: 238, y: 172 }] },
   targets: {
-    bus_stop: { hits: [rect(76, 128, 196, 200)], stand: { x: 136, y: 209 }, label: busLabel(136, 172) },
-    quest_board: { hits: [rect(362, 168, 412, 212)], stand: { x: 348, y: 211 }, label: { x: 387, y: 214, text: 'Nhiệm vụ' } },
+    bus_stop: { hits: [rect(76, 128, 196, 200)], stand: { x: 136, y: 209 }, label: busLabel(136, 111) },
+    quest_board: { hits: [rect(362, 168, 412, 212)], stand: { x: 348, y: 211 }, label: { x: 387, y: 159, text: 'Nhiệm vụ' } },
     // Tiệm Câu và Lão Ngư là cùng một đích (FR31)
-    rod_shop: { hits: [rect(318, 50, 446, 158)], stand: { x: 330, y: 172 }, label: { x: 382, y: 100, text: 'Tiệm Câu' } },
+    rod_shop: { hits: [rect(318, 50, 446, 158)], stand: { x: 330, y: 172 }, label: { x: 382, y: 37, text: 'Tiệm Câu' } },
   },
   npcs: [],
   props: [],
@@ -94,7 +91,7 @@ const eco: Scene = {
     fish_shop: shop(fish, rect(265, 194, 322, 232), { x: 364, y: 228 }),
     // gốc cây và ghế đá là một chỗ nghỉ (Q80)
     tree: { hits: [rect(0, 46, 50, 133), rect(8, 145, 40, 157)], stand: { x: 46, y: 150 } },
-    bus_stop: { hits: [busAtEco], stand: { x: 56, y: 218 }, label: busLabel(24, 228) },
+    bus_stop: { hits: [busAtEco], stand: { x: 56, y: 218 }, label: busLabel(24, 165) },
   },
   npcs: [rod, food, fish],
   props: [
@@ -104,8 +101,6 @@ const eco: Scene = {
   lake: {
     pond: { ...rect(98, 84, 382, 196), r: 26 },
     bridge: rect(84, 131, 396, 152),
-    tree: { x: 24, y: 132 },
-    busStop: busAtEco,
     spots: {
       left: { areas: [rect(78, 100, 88, 122), rect(78, 172, 88, 190)], face: 'right' },
       right: { areas: [rect(392, 100, 402, 122), rect(392, 172, 402, 190)], face: 'left' },
@@ -128,12 +123,12 @@ const cape: Scene = {
     food_shop: shop(capeFood, rect(98, 174, 142, 232), { x: 178, y: 230 }),
     fish_shop: shop(capeFish, rect(296, 198, 344, 232), { x: 384, y: 230 }),
     tree: { hits: [rect(44, 104, 92, 204)], stand: { x: 80, y: 210 } },
-    bus_stop: { hits: [rect(0, 170, 48, 234)], stand: { x: 56, y: 230 }, label: busLabel(24, 220) },
+    bus_stop: { hits: [rect(0, 170, 48, 234)], stand: { x: 56, y: 230 }, label: busLabel(24, 177) },
   },
   npcs: [capeRod, capeFood, capeFish],
   props: [],
   lake: {
-    pond: { ...rect(0, 60, 480, 205), r: 0 },
+    pond: { ...rect(0, 75, 480, 210), r: 0 },
     spots: {
       left: { areas: [rect(186, 104, 200, 198)], face: 'left' },
       right: { areas: [rect(280, 104, 294, 198)], face: 'right' },
@@ -153,7 +148,7 @@ const round: Scene = {
     food_shop: shop(roundFood, rect(58, 172, 100, 232), { x: 136, y: 230 }),
     fish_shop: shop(roundFish, rect(340, 198, 390, 232), { x: 382, y: 234 }),
     tree: { hits: [rect(0, 46, 50, 133), rect(8, 145, 40, 157)], stand: { x: 58, y: 150 } },
-    bus_stop: { hits: [rect(0, 178, 48, 234)], stand: { x: 56, y: 218 }, label: busLabel(24, 228) },
+    bus_stop: { hits: [rect(0, 178, 48, 234)], stand: { x: 56, y: 218 }, label: busLabel(24, 165) },
   },
   npcs: [roundRod, roundFood, roundFish],
   props: [],

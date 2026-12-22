@@ -1,8 +1,5 @@
 // Trang xem mẫu giao diện cho chủ dự án, dùng dữ liệu mẫu. Không có trong bản build thật.
-import { bakeCharacter } from '../art/bakeCharacter.ts';
-import { drawFrame, drawName, toCanvas } from '../art/canvas.ts';
-import { type Face, loadArt, piece, type Pose } from '../art/pieces.ts';
-import { bakeScene, flatten } from '../art/bakeScene.ts';
+import { drawCharacter, drawName, sceneArt } from '../art/index.ts';
 import { RODS } from '../core/data/rods.ts';
 import { SCENES } from '../core/data/scenes.ts';
 import type { Command, GameView } from '../core/types.ts';
@@ -14,11 +11,6 @@ import { createQteBar } from './qteBar.ts';
 import { questBoard } from './questBoard.ts';
 import { rodShop } from './rodShop.ts';
 
-await loadArt();
-const lake = toCanvas(flatten(bakeScene('lake_eco')));
-const boy = bakeCharacter({ gender: 'male', outfit: 1 });
-const NPC_LOOKS = [{ gender: 'male', outfit: 'LaoNgu' }, { gender: 'female', outfit: 'HangRong' }, { gender: 'male', outfit: 'ThuongLai' }] as const;
-const npcs = SCENES.lake_eco.npcs.map((at, i) => [bakeCharacter(NPC_LOOKS[i]!).frame('stand', 'normal'), at] as const);
 const noop = () => {};
 
 const HUD: HudData = { sceneName: 'Hồ Sinh Thái', xu: 1240, stamina: 76, hunger: 58, durability: 41, maxDurability: 60, baitId: 'rice', baitCount: 9, basketCount: 3 };
@@ -28,23 +20,18 @@ interface Sample {
   id: string;
   hud?: Partial<HudData>;
   bar?: Partial<ActionBarProps>;
-  pose: Pose;
-  face: Face;
-  bubble?: string;
   overlay?: Node;
 }
 
 function sample(s: Sample) {
   const canvas = h('canvas', { class: 'scene', width: 960, height: 480 });
   const ctx = canvas.getContext('2d')!;
-  ctx.imageSmoothingEnabled = false;
-  ctx.scale(2, 2);
-  ctx.drawImage(lake, 0, 0);
-  for (const [who, at] of npcs) drawFrame(ctx, who, at.x, at.y);
-  const { x, y } = { x: 80, y: 182 };
-  drawFrame(ctx, boy.frame(s.pose, s.face), x, y);
-  drawName(ctx, 'Bờm_9x', x, y);
-  if (s.bubble) ctx.drawImage(toCanvas(piece(`bubble/${s.bubble}`)), x + 10, y - 74);
+  const art = sceneArt('lake_eco', 1);
+  art.drawGround(ctx, 2);
+  const still = { walked: 0, stride: 0, turn: 1, time: 1 };
+  for (const n of SCENES.lake_eco.npcs) drawCharacter(ctx, n.id, { x: n.x * 2, y: n.y * 2, scale: 0.9 }, still);
+  drawCharacter(ctx, { gender: 'male', outfitId: 'male1' }, { x: 160, y: 364, scale: 0.9 }, still);
+  drawName(ctx, 'Bờm_9x', 160, 248, '#ffe34d');
   const hud = createHud();
   hud.render({ ...HUD, ...s.hud });
   const bar = createActionBar(noop);
@@ -65,15 +52,15 @@ const SHOP = {
 const qte = createQteBar();
 qte.render({ keys: ['up', 'left', 'down', 'right', 'up', 'left'], index: 2, mistakes: 0, leftMs: 3400, totalMs: 5600, slowed: true });
 
-sample({ id: 'lake', pose: 'rod', face: 'normal' });
-sample({ id: 'qte', pose: 'rod', face: 'tired', bubble: 'tired', overlay: qte.el, bar: { mode: 'qte' }, hud: { stamina: 20, durability: 8 } });
+sample({ id: 'lake' });
+sample({ id: 'qte', overlay: qte.el, bar: { mode: 'qte' }, hud: { stamina: 20, durability: 8 } });
 sample({
-  id: 'shop', pose: 'stand', face: 'normal', hud: { hunger: 130 },
+  id: 'shop', hud: { hunger: 130 },
   bar: { blocked: 'Đóng bảng để câu tiếp' },
   overlay: rodShop(SHOP, noop, noop),
 });
 sample({
-  id: 'quests', pose: 'stand', face: 'normal',
+  id: 'quests',
   bar: { blocked: 'Đóng bảng để câu tiếp', muted: true },
   overlay: questBoard(
     [
@@ -85,7 +72,7 @@ sample({
   ),
 });
 sample({
-  id: 'result', pose: 'stand', face: 'happy', bubble: 'happy',
+  id: 'result',
   hud: { sceneName: 'Hồ Tròn', xu: 128560, stamina: -4, durability: 214, maxDurability: 220, baitId: 'worm', baitCount: 105, basketCount: 20 },
   bar: { blocked: 'Giỏ cá đã đầy' },
   overlay: catchNotice({ name: 'Cá mập con', tier: 'Hiếm', weight: 9.35, price: 442 }),

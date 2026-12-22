@@ -12,6 +12,12 @@ const routes = (page: Page) => page.getByRole('dialog', { name: 'Bến xe buýt'
 const row = (page: Page, lake: string) => routes(page).getByRole('listitem').filter({ hasText: lake });
 const take = (page: Page, lake: string, button: string) => row(page, lake).getByRole('button', { name: button }).click();
 
+/** Click trên khung đã phóng làm tròn theo điểm ảnh màn hình, nên cho lệch dưới 1 đơn vị. */
+async function standsAt(page: Page, x: number, y: number) {
+  const { player } = await view(page);
+  expect(Math.hypot(player.x - x, player.y - y)).toBeLessThan(1);
+}
+
 async function open(page: Page, change: (s: Save) => void) {
   const save: Save = JSON.parse(fixture());
   save.location = { sceneId: 'village', unlockedLakes: ['lake_eco'] };
@@ -23,7 +29,7 @@ test('TC-T25.1, TC-T25.2: cửa hàng chỉ mở khi đã tới; đổi hướng
   await open(page, (s) => (s.location.sceneId = 'lake_eco'));
   await click(page, 240, 143);
   await settled(page);
-  expect((await view(page)).player).toMatchObject({ x: 240, y: 143 });
+  await standsAt(page, 240, 143);
   await click(page, 340, 210);
   const shop = page.getByRole('dialog', { name: 'Thương Lái' });
   expect((await view(page)).phase).toBe('walking');
@@ -42,7 +48,7 @@ test('TC-T25.3: click giữa mặt nước thì đứng ở bờ gần nhất', 
   await open(page, (s) => (s.location.sceneId = 'lake_eco'));
   await click(page, 110, 110);
   await settled(page);
-  expect((await view(page)).player).toMatchObject({ x: 88, y: 110 });
+  await standsAt(page, 88, 110);
 });
 
 test('TC-T25.4, TC-T25.16: trả 50 Xu sang Hồ Mũi Đá, tải lại không mất thêm, về phố rồi hỏi phí tiếp', async ({ page }) => {

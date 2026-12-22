@@ -11,18 +11,20 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <main id="frame" class="frame">
-      <header id="hud"></header>
-      <section id="stage" class="stage"><canvas id="scene" class="scene" width="960" height="480"></canvas></section>
-      <footer id="bar"></footer>
-      <div id="boot">
-        <h1>Khu Câu Cá</h1>
-        <p class="boot-loading" role="status">Đang tải…</p>
-        <div class="boot-error" role="alert">
-          <p>Không tải được game. Kiểm tra mạng rồi thử lại.</p>
-          <button id="boot-retry" type="button">Thử lại</button>
+    <div id="fit" class="fit">
+      <main id="frame" class="frame">
+        <header id="hud"></header>
+        <section id="stage" class="stage"><canvas id="scene" class="scene" width="960" height="480"></canvas></section>
+        <footer id="bar"></footer>
+        <div id="boot">
+          <h1>Khu Câu Cá</h1>
+          <p class="boot-loading" role="status">Đang tải…</p>
+          <div class="boot-error" role="alert">
+            <p>Không tải được game. Kiểm tra mạng rồi thử lại.</p>
+            <button id="boot-retry" type="button">Thử lại</button>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   </body>
 </html>

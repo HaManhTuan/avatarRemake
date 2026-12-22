@@ -1,70 +1,53 @@
-import { beforeAll, expect, test } from 'vitest';
-import { bakeCharacter, FRAME, layersOf, type Look } from '../../src/art/bakeCharacter.ts';
-import { loadArt, piece, SAMPLE_FACES, SAMPLE_POSES } from '../../src/art/pieces.ts';
+import { expect, test } from 'vitest';
+import { legsAt } from '../../src/art/character.ts';
+import { styleOf } from '../../src/art/looks.ts';
+import { scaleAt, stepGait } from '../../src/render/motion.ts';
+import { startGame } from '../support/game.ts';
 
-const LOOKS: Look[] = [
-  { gender: 'male', outfit: 1 },
-  { gender: 'female', outfit: 1 },
-];
-
-beforeAll(loadArt);
-
-test('TC-T2.1: mọi mảnh có hình và nằm trong khung 32x48', () => {
-  expect(FRAME).toEqual({ width: 32, height: 48, anchorX: 16, anchorY: 46 });
-  for (const look of LOOKS)
-    for (const pose of SAMPLE_POSES)
-      for (const face of SAMPLE_FACES)
-        for (const { id, x, y } of layersOf(look, pose, face)) {
-          const p = piece(id);
-          expect(p.data.some((v, i) => i % 4 === 3 && v === 255), `${id} trống`).toBe(true);
-          expect(x >= 0 && y >= 0 && x + p.width <= 32 && y + p.height <= 48, `${id} ở ${pose} ra ngoài khung`).toBe(true);
-        }
-});
-
-test('TC-T2.1: thứ tự lớp từ sau ra trước', () => {
-  for (const look of LOOKS) {
-    const kinds: string[] = layersOf(look, 'stand', 'normal').map((l) => l.layer);
-    const order = ['hairBack', 'outfit', 'head', 'face', 'hairFront', 'arms'];
-    expect([...new Set(kinds)]).toEqual(order.filter((k) => kinds.includes(k)));
-    for (const must of ['outfit', 'head', 'face', 'hairFront', 'arms']) expect(kinds).toContain(must);
+/** Đi bộ 200 đơn vị ở phố, ghi lại chân ở từng khung hình, theo tọa độ khung 960x480. */
+function stroll() {
+  const { game, wait } = startGame({ scene: 'village' });
+  game.dispatch({ type: 'walkTo', to: { x: 40, y: 192 } });
+  let gait = stepGait(null, game.view(), 0);
+  const frames = [];
+  for (let i = 0; i < 400; i++) {
+    wait(1000 / 60);
+    const view = game.view();
+    gait = stepGait(gait, view, 1 / 60);
+    const legs = legsAt(gait.walked, gait.stride);
+    const scale = scaleAt(view.player!.y);
+    const ground = (f: { x: number }) => view.player!.x * 2 + gait.turn * scale * f.x;
+    frames.push({ view, gait, legs, near: ground(legs.near), far: ground(legs.far) });
   }
-});
+  return frames;
+}
 
-test('TC-T2.2: đổi mặt chỉ đổi điểm ảnh trong mảnh mặt', () => {
-  for (const look of LOOKS) {
-    const sheet = bakeCharacter(look);
-    const area = layersOf(look, 'stand', 'yawn').find((l) => l.layer === 'face')!;
-    const p = piece(area.id);
-    const [a, b] = [sheet.frame('stand', 'normal'), sheet.frame('stand', 'yawn')];
-    let changed = 0;
-    for (let i = 0; i < a.data.length; i += 4) {
-      if ([0, 1, 2, 3].every((k) => a.data[i + k] === b.data[i + k])) continue;
-      changed++;
-      const [x, y] = [(i / 4) % 32, Math.floor(i / 4 / 32)];
-      expect(x >= area.x && x < area.x + p.width && y >= area.y && y < area.y + p.height, `(${x},${y})`).toBe(true);
+test('TC-T16.3: hai chân thay nhau bước, chân chạm đất không trượt, tới nơi thì đứng', () => {
+  const frames = stroll();
+  const cruise = frames.filter((f) => f.view.phase === 'walking' && f.gait.stride === 1 && f.gait.turn === -1);
+  expect(cruise.length).toBeGreaterThan(60);
+  // chân nào đang nhấc: phải đổi qua lại nhiều lần
+  const lifted = cruise.map((f) => (f.legs.near.y < -0.5 ? 'near' : f.legs.far.y < -0.5 ? 'far' : null)).filter(Boolean);
+  expect(lifted.filter((leg, i) => i && leg !== lifted[i - 1]).length).toBeGreaterThanOrEqual(6);
+  let grounded = 0;
+  for (let i = 1; i < cruise.length; i++)
+    for (const leg of ['near', 'far'] as const) {
+      const [a, b] = [cruise[i - 1]!, cruise[i]!];
+      // bỏ khung chân vừa chạm hoặc vừa rời đất
+      if (a.legs[leg].y !== 0 || b.legs[leg].y !== 0 || b.legs[leg].x > a.legs[leg].x) continue;
+      grounded++;
+      expect(Math.abs(b[leg] - a[leg])).toBeLessThan(0.01);
     }
-    expect(changed).toBeGreaterThan(10);
-  }
+  expect(grounded).toBeGreaterThan(40);
+  const last = frames.at(-1)!;
+  expect(last.view.phase).toBe('free');
+  expect(last.gait.stride).toBe(0);
+  expect(Math.abs(last.legs.near.y)).toBe(0);
+  expect(Math.abs(last.legs.far.y)).toBe(0);
 });
 
-test('mọi cặp mặt khác nhau rõ, và Nam khác Nữ', () => {
-  const [m, f] = LOOKS.map(bakeCharacter);
-  const diff = (a: Uint8ClampedArray, b: Uint8ClampedArray) => a.reduce((n, v, i) => n + (i % 4 === 0 && v !== b[i] ? 1 : 0), 0);
-  SAMPLE_FACES.forEach((x, i) =>
-    SAMPLE_FACES.slice(i + 1).forEach((y) =>
-      expect(diff(m!.frame('stand', x).data, m!.frame('stand', y).data), `${x}/${y}`).toBeGreaterThan(20),
-    ),
-  );
-  expect(diff(m!.frame('stand', 'normal').data, f!.frame('stand', 'normal').data)).toBeGreaterThan(300);
-});
-
-test('đầu kể cả tóc chiếm khoảng một nửa chiều cao', () => {
-  for (const look of LOOKS) {
-    const { data } = bakeCharacter(look).frame('stand', 'normal');
-    const filled = [...Array(48).keys()].filter((y) => data.subarray(y * 128, y * 128 + 128).some((v) => v));
-    const chin = layersOf(look, 'stand', 'normal').find((l) => l.layer === 'head')!.y + piece('head').height;
-    const ratio = (chin - filled[0]!) / (filled.at(-1)! + 1 - filled[0]!);
-    expect(ratio).toBeGreaterThan(0.47);
-    expect(ratio).toBeLessThan(0.55);
-  }
+test('TC-T16.6: bộ 2 và 3 chưa có hình nên dùng hình bộ 1', () => {
+  for (const gender of ['male', 'female'] as const)
+    for (const n of [2, 3]) expect(styleOf({ gender, outfitId: `${gender}${n}` })).toBe(styleOf({ gender, outfitId: `${gender}1` }));
+  expect(styleOf({ gender: 'male', outfitId: 'male1' })).not.toBe(styleOf({ gender: 'female', outfitId: 'female1' }));
 });
