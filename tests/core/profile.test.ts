@@ -16,7 +16,7 @@ test('TC-T4.1: tên hợp lệ thì vào làng với đồ khởi đầu', () =>
     phase: 'free',
     scene: 'village',
     player: { name: 'Bờm_9x', gender: 'male', outfitId: 'male1' },
-    hud: { xu: 500, stamina: 100, hunger: 100, durability: 30, maxDurability: 30, baitId: 'rice', baitCount: 10, basketCount: 0, sceneName: 'Làng' },
+    hud: { xu: 500, stamina: 100, hunger: 100, durability: 30, maxDurability: 30, baitId: 'rice', baitCount: 10, basketCount: 0, sceneName: 'Phố' },
     gear: { equippedRodId: 'bamboo_old', baits: { rice: 10, worm: 2 } },
     bag: [],
     basket: [],
@@ -58,7 +58,7 @@ test('mở bản lưu thì vào đúng cảnh; đã có nhân vật thì không 
   save.location.sceneId = 'lake_deep';
   save.currency.xu = 320;
   const g = newGame({ kind: 'save', save });
-  expect(g.view()).toMatchObject({ phase: 'free', scene: 'lake_deep', player: { name: 'Bống_8x' }, hud: { xu: 320, sceneName: 'Hồ Hoàng Hôn' } });
+  expect(g.view()).toMatchObject({ phase: 'free', scene: 'lake_deep', player: { name: 'Bống_8x' }, hud: { xu: 320, sceneName: 'Hồ Mũi Đá' } });
   expect(g.dispatch(create('Bờm_9x'))).toEqual({ events: [], persist: false });
   expect(g.snapshot()).toEqual(save);
 });

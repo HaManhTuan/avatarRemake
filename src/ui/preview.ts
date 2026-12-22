@@ -86,7 +86,7 @@ sample({
 });
 sample({
   id: 'result', pose: 'stand', face: 'happy', bubble: 'happy',
-  hud: { sceneName: 'Hồ Nguyệt Quang', xu: 128560, stamina: -4, durability: 214, maxDurability: 220, baitId: 'worm', baitCount: 105, basketCount: 20 },
+  hud: { sceneName: 'Hồ Tròn', xu: 128560, stamina: -4, durability: 214, maxDurability: 220, baitId: 'worm', baitCount: 105, basketCount: 20 },
   bar: { blocked: 'Giỏ cá đã đầy' },
   overlay: catchNotice({ name: 'Cá mập con', tier: 'Hiếm', weight: 9.35, price: 442 }),
 });

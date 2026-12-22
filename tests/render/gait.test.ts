@@ -1,12 +1,12 @@
 import { beforeAll, expect, test } from 'vitest';
 import { bakeCharacter } from '../../src/art/bakeCharacter.ts';
 import { loadArt } from '../../src/art/pieces.ts';
-import { BEAT_MS, gait } from '../../src/render/gait.ts';
+import { gait, STRIDE } from '../../src/render/gait.ts';
 
 beforeAll(loadArt);
 
 test('đi thì đổi chân đều 4 nhịp, bắt đầu bằng một bước sải', () => {
-  const beats = [0, 1, 2, 3, 4].map((n) => gait(n * BEAT_MS + 1));
+  const beats = [0, 1, 2, 3, 4].map((n) => gait(n * STRIDE + 1));
   expect(beats).toEqual(['walk1', 'pass', 'walk2', 'pass', 'walk1']);
 });
 

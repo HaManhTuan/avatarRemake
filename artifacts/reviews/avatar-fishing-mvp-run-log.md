@@ -213,3 +213,10 @@ The status table is updated in place (one row per phase). **Entries are append-o
 - **Skill:** `improve-codebase-architecture`, `codebase-design`, `wf:tidy-refactor`
 - **Outcome:** (1) `createWalker` trong `core/world.ts` giữ trạng thái đi lại; (2) luật chia theo `core/activities/`; (3) `ui/panelHost.ts`, `ui/screens.ts`, hud/qte/cửa hàng đọc dữ liệu của `GameView`; (4) `platform/session.ts`; (5) `art/index.ts`; (6) `tests/support/`, `tests/e2e/helpers.ts`. Không đổi hành vi nhìn thấy, trừ bảng đang mở nay dựng lại khi dữ liệu đổi. Hồ vòng và gia tốc vẫn thuộc T25, port hình nét mịn thuộc T16. SPEC, DESIGN, PLAN không sửa. Xem `-verify.md`.
 - **Artifacts:** `src/`, `tests/`
+
+### 2026-12-22 — T25
+
+- **Entry command:** _(implicit — user nói "làm T25 đi")_
+- **Skill:** `implement`, `tdd`, `dual-review`, `verify`
+- **Outcome:** Phố có bến xe và Tiệm Câu, 3 hồ 3 sơ đồ, đi 82 đơn vị/giây có tăng giảm tốc, bảng tuyến và bảng hỏi về phố, bảng dùng được bằng bàn phím. 137 unit, 72 e2e pass. 1 blocker review đã sửa. Chưa commit.
+- **Artifacts:** `src/`, `tests/`, `-verify.md`, `avatar-fishing-mvp.md` (review)

@@ -23,7 +23,7 @@ export async function openRaw(page: Page, raw: string) {
 
 /** Click theo hệ 480x240 của core; khung vẽ gấp đôi. */
 export const click = (page: Page, x: number, y: number) => page.locator('#scene').click({ position: { x: x * 2, y: y * 2 } });
-export const settled = (page: Page) => expect.poll(async () => (await view(page)).phase, { timeout: 8000 }).not.toBe('walking');
+export const settled = (page: Page) => expect.poll(async () => (await view(page)).phase, { timeout: 15_000 }).not.toBe('walking');
 
 /** Click giữa vùng của một vật rồi chờ đi tới. Tọa độ lấy từ dữ liệu cảnh, nên đổi bố cục không phải sửa test. */
 export async function goTo(page: Page, scene: SceneId, target: TargetId) {

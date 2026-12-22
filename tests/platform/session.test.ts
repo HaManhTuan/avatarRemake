@@ -31,7 +31,7 @@ test('dừng rồi thì không chạy lệnh và không ghi', () => {
   create();
   session.stop();
   expect(session.stopped).toBe(true);
-  expect(session.send({ type: 'walkTo', to: 'gate_lake_eco' })).toEqual([]);
+  expect(session.send({ type: 'walkTo', to: 'bus_stop' })).toEqual([]);
   session.flush();
   expect(written).toHaveLength(1);
   expect(session.view().scene).toBe('village');

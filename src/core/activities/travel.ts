@@ -1,11 +1,10 @@
-import type { LakeId } from '../data/lakes.ts';
 import { SCENES } from '../data/scenes.ts';
-import { checkEntry, isFree, priceOf } from '../lakes.ts';
+import { checkEntry, costOf, isFree } from '../lakes.ts';
 import type { Save, SceneId } from '../save.ts';
 import type { Outcome, TargetId } from '../types.ts';
 import { type Activity, nothing, type State } from './activity.ts';
 
-/** Đi lại, tới nơi thì mở bảng của vật, và chuyển cảnh qua cổng. */
+/** Đi lại, tới nơi thì mở bảng của vật, và đi xe buýt giữa phố và các hồ. */
 export function travel(state: State): Activity {
   const { walker } = state;
 
@@ -16,28 +15,32 @@ export function travel(state: State): Activity {
     return { events: [{ type: 'sceneChanged', scene: id }], persist: true };
   }
 
+  /** Bến xe: ở phố thì mở bảng tuyến; ở hồ thì về phố, dùng vé lượt thì hỏi trước. */
+  function boardBus(save: Save): Outcome {
+    const here = save.location.sceneId;
+    if (here !== 'village' && isFree(save, here)) return enterScene(save, 'village');
+    state.panel = here === 'village' ? 'routes' : 'leave';
+    return nothing();
+  }
+
   function arrive(save: Save, target: TargetId | null): Outcome {
     switch (target) {
       case null:
       case 'tree':
         return nothing();
-      case 'gate_village':
-        return enterScene(save, 'village');
-      case 'gate_lake_eco':
-      case 'gate_lake_deep':
-      case 'gate_lake_moon': {
-        const id = target.slice('gate_'.length) as LakeId;
-        if (isFree(save, id)) return enterScene(save, id);
-        state.panel = { id: 'gate', lake: id };
+      case 'bus_stop':
+        return boardBus(save);
+      case 'quest_board':
+        state.panel = 'quests';
+        return nothing();
+      default: {
+        state.panel = target;
+        // Quay về phía người bán, hoặc phía cửa tiệm khi không có người đứng ngoài.
+        const { npcs, targets } = walker.scene();
+        const [shop] = targets[target]!.hits;
+        walker.face(npcs.find((n) => n.id === target)?.x ?? (shop!.x0 + shop!.x1) / 2);
         return nothing();
       }
-      case 'quest_board':
-        state.panel = { id: 'quests', lake: null };
-        return nothing();
-      default:
-        state.panel = { id: target, lake: null };
-        walker.face(walker.scene().npcs.find((n) => n.id === target)!.x);
-        return nothing();
     }
   }
 
@@ -54,15 +57,19 @@ export function travel(state: State): Activity {
         },
       },
       enterLake: {
-        can: ({ lakeId, pay }) => (state.save && state.panel?.lake === lakeId ? checkEntry(state.save, lakeId, pay) : { ok: false, reason: 'not_here' }),
+        can: ({ lakeId, pay }) => (state.save && state.panel === 'routes' ? checkEntry(state.save, lakeId, pay) : { ok: false, reason: 'not_here' }),
         run({ lakeId, pay }) {
           const save = state.save!;
-          const price = priceOf(lakeId, pay);
+          const price = costOf(save, lakeId, pay);
+          if (pay === 'forever' && !isFree(save, lakeId)) save.location.unlockedLakes.push(lakeId);
           save.currency.xu -= price;
-          if (pay === 'forever') save.location.unlockedLakes.push(lakeId);
           const { events, persist } = enterScene(save, lakeId);
-          return { events: [{ type: 'xuChanged', delta: -price }, ...events], persist };
+          return { events: price ? [{ type: 'xuChanged', delta: -price }, ...events] : events, persist };
         },
+      },
+      leaveLake: {
+        can: () => (state.save && state.panel === 'leave' ? { ok: true } : { ok: false, reason: 'not_here' }),
+        run: () => enterScene(state.save!, 'village'),
       },
     },
     tick() {

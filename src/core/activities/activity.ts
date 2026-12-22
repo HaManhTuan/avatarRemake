@@ -1,4 +1,3 @@
-import type { LakeId } from '../data/lakes.ts';
 import type { Carry, Save } from '../save.ts';
 import type { Allowed, Command, Outcome, PanelId } from '../types.ts';
 import type { Walker } from '../world.ts';
@@ -7,8 +6,7 @@ import type { Walker } from '../world.ts';
 export interface State {
   save: Save | null;
   carry: Carry | null;
-  /** `lake` chỉ có ở bảng phí của cổng hồ. */
-  panel: { id: PanelId; lake: LakeId | null } | null;
+  panel: PanelId | null;
   walker: Walker;
 }
 

@@ -399,7 +399,7 @@ const LAKE_SHORE = 92;
 const { lake, props } = SCENES.lake_eco;
 const pond = lake!.pond;
 const [px0, py0, px1, py1, pr] = [pond.x0 * 2, pond.y0 * 2, pond.x1 * 2, pond.y1 * 2, pond.r * 2];
-const bridge = lake!.bridge;
+const bridge = lake!.bridge!;
 const place = (id: string) => props.find((p) => p.id === id)!;
 
 const box0 = { x0: px0, x1: px1, y0: py0, y1: py1 };
@@ -527,7 +527,7 @@ export const BRIDGE_SCENE: SceneDef = {
     cut(g, rounded());
     stones(g, pondEdge());
     drawBridge(g);
-    tree(g, lake!.tree.x * 2, lake!.tree.y * 2);
+    tree(g, lake!.tree!.x * 2, lake!.tree!.y * 2);
     bench(g, 16, 314, 64);
     for (const [x, y, r] of [[212, 156, 16], [748, 156, 16], [930, 420, 20], [922, 272, 17]] as const) bush(g, x, y, r, x);
     sign(g, 206, 446, 'HỒ', '1');

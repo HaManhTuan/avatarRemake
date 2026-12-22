@@ -4,6 +4,7 @@ import { travel } from './activities/travel.ts';
 import type { Clock } from './clock.ts';
 import { RODS } from './data/rods.ts';
 import { SCENES, sceneName } from './data/scenes.ts';
+import { routesOf } from './lakes.ts';
 import type { Rng } from './rng.ts';
 import { type Carry, clone, type Save } from './save.ts';
 import type { Allowed, Command, GameEvent, GameView, Outcome } from './types.ts';
@@ -87,11 +88,11 @@ export function createGame({ start, clock }: GameOptions): Game {
     return {
       phase: !save ? 'noProfile' : panel ? 'panelOpen' : here.walking ? 'walking' : 'free',
       scene: sceneId,
-      player: save && { ...save.profile, ...here.at, facing: here.facing },
+      player: save && { ...save.profile, ...here.at, facing: here.facing, walked: here.walked, speed: here.speed },
       float: null,
       mood: { expression: 'IDLE_NORMAL', bubble: null },
-      openPanel: panel?.id ?? null,
-      gate: panel?.lake ?? null,
+      openPanel: panel,
+      routes: save ? routesOf(save) : [],
       hud: save && {
         xu: save.currency.xu,
         stamina: save.stats.stamina,

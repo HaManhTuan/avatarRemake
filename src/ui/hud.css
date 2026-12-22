@@ -626,3 +626,10 @@ legend {
 .foot-action {
   float: right;
 }
+
+.panel-choices {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 18px 16px;
+}

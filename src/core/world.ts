@@ -1,9 +1,11 @@
-import type { Rect, Scene, SpotId } from './data/scenes.ts';
+import type { Ellipse, Rect, Scene, SpotId, Walk } from './data/scenes.ts';
 import type { Clock } from './clock.ts';
 import type { Facing, Point, TargetId } from './types.ts';
 
 /** Đơn vị mỗi giây trong hệ 480x240. */
-export const SPEED = 120;
+export const MAX_SPEED = 82;
+/** Tăng tốc, giảm tốc và tốc độ lúc dừng chân, như mẫu đã duyệt. */
+const [ACCEL, DECEL, END_SPEED] = [330, 180, 14];
 
 export interface Destination {
   to: Point;
@@ -15,11 +17,31 @@ const clamp = (r: Rect, p: Point): Point => ({ x: Math.min(Math.max(p.x, r.x0), 
 const distance = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 export const lengthOf = (path: Point[]): number => path.reduce((sum, p, i) => sum + (i ? distance(path[i - 1]!, p) : 0), 0);
 
+type Rects = Extract<Walk, { kind: 'rects' }>;
+type Ring = Extract<Walk, { kind: 'ring' }>;
+
+/** Khoảng cách tới tâm hồ, tính theo bán kính bờ: dưới 1 là đã xuống nước. */
+const depth = (e: Ellipse, p: Point) => Math.hypot((p.x - e.x) / e.rx, (p.y - e.y) / e.ry);
+const angle = (e: Ellipse, p: Point) => Math.atan2((p.y - e.y) / e.ry, (p.x - e.x) / e.rx);
+/** Điểm trên bờ, nhích ra ngoài một chút để sai số không đẩy xuống nước. */
+const onShore = (e: Ellipse, a: number): Point => ({ x: e.x + Math.cos(a) * e.rx * 1.002, y: e.y + Math.sin(a) * e.ry * 1.002 });
+const DRY = 0.985;
+
+export function walkable(scene: Scene, p: Point): boolean {
+  const w = scene.walk;
+  return w.kind === 'rects' ? Object.values(w.regions).some((r) => inside(r, p)) : inside(w.area, p) && depth(w.shore, p) >= DRY;
+}
+
 /** Đổi điểm click thành chỗ sẽ tới. Click mặt nước thì tới bờ gần nhất, không lên cầu (AC-FR3.3). */
 export function resolveClick(scene: Scene, click: Point): Destination {
   for (const [id, t] of Object.entries(scene.targets)) if (t.hits.some((r) => inside(r, click))) return { to: t.stand, target: id as TargetId };
-  const { bridge, ...banks } = scene.regions;
-  if (bridge && inside(scene.lake!.bridge, click)) return { to: clamp(bridge, click), target: null };
+  const w = scene.walk;
+  if (w.kind === 'ring') {
+    const p = clamp(w.area, click);
+    return { to: depth(w.shore, p) < 1.002 ? onShore(w.shore, angle(w.shore, p)) : p, target: null };
+  }
+  const { bridge, ...banks } = w.regions;
+  if (bridge && inside(scene.lake!.bridge!, click)) return { to: clamp(bridge, click), target: null };
   const [to] = Object.values(banks)
     .map((r) => clamp(r, click))
     .sort((a, b) => distance(a, click) - distance(b, click));
@@ -27,22 +49,49 @@ export function resolveClick(scene: Scene, click: Point): Destination {
 }
 
 /** Đường ngắn nhất qua các điểm nối. Vùng là hình chữ nhật nên hai điểm chung vùng luôn đi thẳng được. */
-export function findPath(scene: Scene, from: Point, to: Point): Point[] {
-  const connected = (a: Point, b: Point) => Object.values(scene.regions).some((r) => inside(r, a) && inside(r, b));
+function viaLinks({ regions, links }: Rects, from: Point, to: Point): Point[] {
+  const connected = (a: Point, b: Point) => Object.values(regions).some((r) => inside(r, a) && inside(r, b));
   let best: Point[] | null = null;
-  const visit = (path: Point[], links: Point[]) => {
+  const visit = (path: Point[], rest: Point[]) => {
     const here = path.at(-1)!;
     if (connected(here, to)) {
       const full = [...path, to];
       if (!best || lengthOf(full) < lengthOf(best)) best = full;
       return;
     }
-    for (const link of links) if (connected(here, link)) visit([...path, link], links.filter((l) => l !== link));
+    for (const link of rest) if (connected(here, link)) visit([...path, link], rest.filter((l) => l !== link));
   };
-  visit([from], scene.links);
+  visit([from], links);
   if (!best) throw new Error(`Không có đường từ ${from.x},${from.y} tới ${to.x},${to.y}`);
   return best;
 }
+
+/** Đi thẳng nếu không cắt mặt nước, cắt thì men theo bờ về phía cung ngắn hơn. */
+function aroundWater({ shore }: Ring, from: Point, to: Point): Point[] {
+  const clear = (a: Point, b: Point) => {
+    const steps = Math.max(1, Math.ceil(distance(a, b)));
+    for (let i = 0; i <= steps; i++) if (depth(shore, { x: a.x + ((b.x - a.x) * i) / steps, y: a.y + ((b.y - a.y) * i) / steps }) < DRY) return false;
+    return true;
+  };
+  if (clear(from, to)) return [from, to];
+  const start = angle(shore, from);
+  let turn = angle(shore, to) - start;
+  if (turn > Math.PI) turn -= Math.PI * 2;
+  if (turn < -Math.PI) turn += Math.PI * 2;
+  const steps = Math.ceil(Math.abs(turn) / 0.12);
+  const all = [from, ...Array.from({ length: steps + 1 }, (_, i) => onShore(shore, start + (turn * i) / steps)), to];
+  // bỏ các điểm giữa khi đi thẳng được
+  const path = [from];
+  for (let i = 0; i < all.length - 1; ) {
+    let j = all.length - 1;
+    while (j > i + 1 && !clear(all[i]!, all[j]!)) j--;
+    path.push(all[j]!);
+    i = j;
+  }
+  return path;
+}
+
+export const findPath = (scene: Scene, from: Point, to: Point): Point[] => (scene.walk.kind === 'rects' ? viaLinks(scene.walk, from, to) : aroundWater(scene.walk, from, to));
 
 /** Vị trí sau khi đi được `gone` đơn vị; `facing` là `null` khi đoạn đường thẳng đứng. */
 export function alongPath(path: Point[], gone: number): { at: Point; facing: Facing | null } {
@@ -58,9 +107,47 @@ export function alongPath(path: Point[], gone: number): { at: Point; facing: Fac
   return { at, facing };
 }
 
+/** Một đoạn chuyển động đều gia tốc. */
+interface Phase {
+  seconds: number;
+  speed: number;
+  accel: number;
+}
+
+/** Cách đi hết `length` đơn vị khi đang có tốc độ `v0`: tăng tốc, đi đều, chậm lại. Tính theo giờ nên không phụ thuộc số khung hình. */
+function profile(length: number, v0: number): Phase[] {
+  if (length <= 0) return [];
+  const peak = Math.min(MAX_SPEED, Math.sqrt((2 * ACCEL * DECEL * length + DECEL * v0 ** 2 + ACCEL * END_SPEED ** 2) / (ACCEL + DECEL)));
+  if (peak >= v0 && peak >= END_SPEED) {
+    const cruise = length - (peak ** 2 - v0 ** 2) / (2 * ACCEL) - (peak ** 2 - END_SPEED ** 2) / (2 * DECEL);
+    return [
+      { seconds: (peak - v0) / ACCEL, speed: v0, accel: ACCEL },
+      { seconds: Math.max(0, cruise) / peak, speed: peak, accel: 0 },
+      { seconds: (peak - END_SPEED) / DECEL, speed: peak, accel: -DECEL },
+    ];
+  }
+  // đường quá ngắn: hoặc chỉ kịp chậm lại, hoặc chỉ kịp tăng tốc
+  if (v0 > END_SPEED) return [{ seconds: (2 * length) / (v0 + END_SPEED), speed: v0, accel: -(v0 ** 2 - END_SPEED ** 2) / (2 * length) }];
+  return [{ seconds: (Math.sqrt(v0 ** 2 + 2 * ACCEL * length) - v0) / ACCEL, speed: v0, accel: ACCEL }];
+}
+
+function progress(phases: Phase[], t: number): { gone: number; speed: number } {
+  let gone = 0;
+  for (const p of phases) {
+    const dt = Math.min(t, p.seconds);
+    gone += p.speed * dt + (p.accel * dt ** 2) / 2;
+    if (t < p.seconds) return { gone, speed: p.speed + p.accel * dt };
+    t -= p.seconds;
+  }
+  return { gone, speed: 0 };
+}
+
 /** Chỗ câu mà nhân vật đang đứng (BR6). */
 export function fishingSpotAt(scene: Scene, at: Point): SpotId | null {
-  const found = Object.entries(scene.lake?.spots ?? {}).find(([, s]) => s.areas.some((r) => inside(r, at)));
+  const w = scene.walk;
+  const found = Object.entries(scene.lake?.spots ?? {}).find(([, s]) =>
+    'areas' in s ? s.areas.some((r) => inside(r, at)) : w.kind === 'ring' && walkable(scene, at) && depth(w.shore, at) <= s.band,
+  );
   return found ? (found[0] as SpotId) : null;
 }
 
@@ -75,7 +162,7 @@ export interface Walker {
   /** Đích vừa tới nếu đã đến giờ, mỗi chuyến chỉ trả một lần; `null` là chưa có gì. */
   arrive(): { target: TargetId | null } | null;
   /** Vị trí và hướng ngay lúc này, kể cả khi đang đi giữa đường. */
-  now(): { at: Point; facing: Facing; walking: boolean };
+  now(): { at: Point; facing: Facing; walking: boolean; speed: number; /** Quãng đường đã đi từ đầu, cộng dồn. */ walked: number };
   /** Quay mặt về phía hoành độ `x`. */
   face(x: number): void;
 }
@@ -85,17 +172,22 @@ export function createWalker(clock: Pick<Clock, 'mono'>): Walker {
   let scene: Scene;
   let at: Point;
   let facing: Facing = 'right';
-  let walk: { path: Point[]; since: number; arrivesAt: number; target: TargetId | null } | null = null;
+  let walk: { path: Point[]; phases: Phase[]; since: number; arrivesAt: number; target: TargetId | null } | null = null;
+  let walked = 0;
 
   function now() {
-    if (!walk) return { at, facing, walking: false };
-    const here = alongPath(walk.path, ((clock.mono() - walk.since) / 1000) * SPEED);
-    return { at: here.at, facing: here.facing ?? facing, walking: true };
+    if (!walk) return { at, facing, walking: false, speed: 0, walked };
+    const t = (clock.mono() - walk.since) / 1000;
+    const arrived = clock.mono() >= walk.arrivesAt;
+    const { gone, speed } = arrived ? { gone: lengthOf(walk.path), speed: 0 } : progress(walk.phases, t);
+    const here = alongPath(walk.path, gone);
+    return { at: here.at, facing: here.facing ?? facing, walking: true, speed, walked: walked + gone };
   }
 
   return {
     now,
     enter(next) {
+      walked = now().walked;
       scene = next;
       at = next.spawn;
       facing = 'right';
@@ -105,14 +197,16 @@ export function createWalker(clock: Pick<Clock, 'mono'>): Walker {
     has: (target) => !!scene.targets[target],
     go(to) {
       const dest = typeof to === 'string' ? { to: scene.targets[to]!.stand, target: to } : resolveClick(scene, to);
-      ({ at, facing } = now());
+      const here = now();
+      ({ at, facing, walked } = here);
       const path = findPath(scene, at, dest.to);
+      const phases = profile(lengthOf(path), here.speed);
       const since = clock.mono();
-      walk = { path, since, arrivesAt: since + (lengthOf(path) / SPEED) * 1000, target: dest.target };
+      walk = { path, phases, since, arrivesAt: since + phases.reduce((sum, p) => sum + p.seconds, 0) * 1000, target: dest.target };
     },
     arrive() {
       if (!walk || clock.mono() < walk.arrivesAt) return null;
-      ({ at, facing } = now());
+      ({ at, facing, walked } = now());
       const { target } = walk;
       walk = null;
       return { target };

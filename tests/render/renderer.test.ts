@@ -19,11 +19,11 @@ test('TC-T5.13: vẽ theo y của chân, nên đi sau xe thì bị che, đi trư
   expect(ys).toHaveLength(6);
 });
 
-test('TC-T5.13: có tên nhân vật và tên 3 NPC', () => {
-  expect(at(190, 215).labels.map((l) => l.text).sort()).toEqual(['Bờm_9x', 'Cô Hàng Rong', 'Lão Ngư', 'Thương Lái'].sort());
+test('TC-T5.13: có tên nhân vật, tên 3 NPC và bến xe', () => {
+  expect(at(190, 215).labels.map((l) => l.text).sort()).toEqual(['Bến xe', 'Bờm_9x', 'Cô Hàng Rong', 'Lão Ngư', 'Thương Lái'].sort());
 });
 
-test('ở làng có tên từng cổng hồ và bảng nhiệm vụ', () => {
+test('ở phố có tên bến xe, Tiệm Câu và bảng nhiệm vụ', () => {
   const village = drawList({ ...view, scene: 'village' });
-  expect(village.labels.map((l) => l.text)).toEqual(expect.arrayContaining(['Hồ Sinh Thái', 'Hồ Hoàng Hôn', 'Hồ Nguyệt Quang', 'Nhiệm vụ']));
+  expect(village.labels.map((l) => l.text)).toEqual(expect.arrayContaining(['Bến xe', 'Tiệm Câu', 'Nhiệm vụ']));
 });

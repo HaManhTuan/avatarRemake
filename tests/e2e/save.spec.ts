@@ -1,7 +1,7 @@
 import { expect, test } from '../setup.ts';
 import { BACKUP, fixture, openRaw, ready, SAVE, view } from './helpers.ts';
 
-test('TC-T4.5: F5 ở Hồ Hoàng Hôn thì mọi giá trị và cảnh giữ nguyên', async ({ page }) => {
+test('TC-T4.5: F5 ở Hồ Mũi Đá thì mọi giá trị và cảnh giữ nguyên', async ({ page }) => {
   const save = JSON.parse(fixture());
   await openRaw(page, JSON.stringify(save));
   for (let i = 0; i < 2; i++) {

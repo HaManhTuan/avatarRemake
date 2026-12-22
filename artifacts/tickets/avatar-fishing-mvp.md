@@ -266,7 +266,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Blocked by:** T5
 - **Blocks:** T16
 - **Parallel?** no
-- **Status:** todo
+- **Status:** done
 
 ### T16 — Đưa cảnh, nhân vật và HUD nét mịn vào game
 

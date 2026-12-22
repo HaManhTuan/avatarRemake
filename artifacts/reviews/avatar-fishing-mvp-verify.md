@@ -138,3 +138,35 @@ Tạo nhân vật, lưu, đi lại và vào 3 hồ chạy được trên Chromiu
 2 test fail nằm ở `tests/core/data.test.ts` (tên hồ), có từ trước khi sửa, T25 xử lý. Trước khi sửa: 123 pass, cùng 2 fail; e2e 54 pass.
 
 Chưa kiểm: nhìn bằng mắt trên trình duyệt thật; việc dựng lại bảng khi Xu đổi mới có test với phần tử giả, vì game chưa có bảng nào đổi dữ liệu khi đang mở.
+
+## 2026-12-22 — T25 (commit nền 22915be, chưa commit)
+
+| Lệnh | Exit | Kết quả |
+|------|------|---------|
+| `npm run typecheck` | 0 | sạch |
+| `npx vitest run` | 0 | 137 pass, 15 file |
+| `npm run test:e2e` | 0 | 72 pass (Chromium và Firefox) |
+| `npm run test:sim` | 0 | 1 pass |
+| `npm run build` | 0 | ok |
+
+| Tiêu chí | Bằng chứng |
+|----------|-----------|
+| AC-FR3.1 | T25.1 (world.test, travel.spec) |
+| AC-FR3.2 | T25.2 (world.test, travel.spec) |
+| AC-FR3.3 | T25.3 (world.test cả 3 hồ; e2e chỉ Hồ Sinh Thái) |
+| AC-FR4.1 | T25.4 (lakes.test, travel.spec) |
+| AC-FR4.2 | T25.5 (lakes.test, travel.spec) |
+| AC-FR4.3 | T25.6 (lakes.test, travel.spec) |
+| AC-FR4.4 | T25.7 (lakes.test, travel.spec) |
+| AC-FR4.5 | T25.8 (lakes.test, travel.spec) |
+| AC-FR4.6 | T25.9 (lakes.test, travel.spec) |
+| AC-FR4.7 | T25.16 (lakes.test, travel.spec); hoạt cảnh xe thuộc T26 |
+| AC-FR4.8 | T25.17 (lakes.test, travel.spec) |
+| TC-T25.10, T25.11 | world.test |
+| TC-T25.12, T25.20 | walker.test |
+| TC-T25.13–T25.15 | lakes.test, world.test |
+| TC-T25.18, T25.19 | panels.spec, panelHost.test |
+
+- **Sensitive surface:** none
+- **CI:** absent
+- **Nhìn bằng mắt:** agent chụp 4 cảnh và bảng tuyến bằng Chromium (hình tạm đúng sơ đồ). Chưa có người chơi thử bằng tay; độ mượt khi đi và hoạt ảnh bước chân chưa được nhìn. Sau khi chụp có sửa hình gốc cây, chưa chụp lại.

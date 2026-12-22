@@ -81,7 +81,7 @@ function frame(): void {
   if (session.stopped) return;
   session.tick();
   const view = session.view();
-  renderer.draw(view, performance.now());
+  renderer.draw(view);
   renderPanel(view);
   requestAnimationFrame(frame);
 }

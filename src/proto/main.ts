@@ -134,8 +134,10 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 function arrived(w: Walker): void {
   if (w !== boy) return;
-  if (w.target === 'gate_lake_eco') routes.hidden = false;
-  if (w.target === 'gate_village') ride = { to: 'town', t: 0 };
+  if (w.target === 'bus_stop') {
+    if (here === 'town') routes.hidden = false;
+    else ride = { to: 'town', t: 0 };
+  }
 const cast = w.target ? null : scene.map.cast(w.at, w.face);
   if (cast) ({ float: w.float, face: w.face } = cast);
 }

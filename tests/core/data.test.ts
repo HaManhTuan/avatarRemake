@@ -33,7 +33,7 @@ describe('TC-T3.1: bảng số khớp SPEC từng ô', () => {
 
   test('16 cá', () => {
     const tier = { trash: 'Rác', common: 'Thường', good: 'Khá', rare: 'Hiếm', vip: 'VIP' };
-    const lake = { lake_eco: 'Sinh Thái', lake_deep: 'Hoàng Hôn', lake_moon: 'Nguyệt Quang' };
+    const lake = { lake_eco: 'Sinh Thái', lake_deep: 'Mũi Đá', lake_moon: 'Tròn' };
     expect(FISH).toHaveLength(16);
     expect(
       FISH.map((f) => [

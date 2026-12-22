@@ -13,8 +13,8 @@ export interface Point {
 
 export type NpcId = 'rod_shop' | 'food_shop' | 'fish_shop';
 /** Vật thể click được trong cảnh; đi tới nơi thì tương tác. */
-export type TargetId = NpcId | 'tree' | 'quest_board' | 'gate_village' | `gate_${LakeId}`;
-export type PanelId = NpcId | 'gate' | 'quests' | 'inventory' | 'stats' | 'outfit' | 'settings' | 'guide';
+export type TargetId = NpcId | 'tree' | 'quest_board' | 'bus_stop';
+export type PanelId = NpcId | 'routes' | 'leave' | 'quests' | 'inventory' | 'stats' | 'outfit' | 'settings' | 'guide';
 
 export type Command =
   | { type: 'createProfile'; name: string; gender: Gender; outfitId: string }
@@ -23,6 +23,8 @@ export type Command =
   | { type: 'openPanel'; panel: PanelId }
   | { type: 'closePanel' }
   | { type: 'enterLake'; lakeId: LakeId; pay: 'once' | 'forever' }
+  /** Về phố khi đang dùng vé lượt, sau khi đã được hỏi. */
+  | { type: 'leaveLake' }
   | { type: 'cast' }
   | { type: 'hook' }
   | { type: 'qteKey'; key: Arrow }
@@ -89,16 +91,26 @@ export interface Mood {
   bubble: Bubble;
 }
 
+/** Một tuyến xe (BR5). `free` là vào không mất phí: hồ miễn phí hoặc đã mở mãi. */
+export interface Route {
+  lakeId: LakeId;
+  once: number;
+  forever: number;
+  free: boolean;
+  requiredRodId: RodId | null;
+}
+
 /** Trạng thái chỉ đọc cho Renderer và UI. Tọa độ theo hệ 480x240. */
 export interface GameView {
   phase: Phase;
   scene: SceneId;
-  player: Readonly<Profile & Point & { facing: Facing }> | null;
+  /** `walked` là quãng đường cộng dồn, `speed` là đơn vị mỗi giây; hình bước chân suy ra từ hai số này. */
+  player: Readonly<Profile & Point & { facing: Facing; walked: number; speed: number }> | null;
   float: Readonly<Point> | null;
   mood: Readonly<Mood>;
   openPanel: PanelId | null;
-  /** Hồ của bảng phí đang mở. */
-  gate: LakeId | null;
+  /** Các tuyến xe từ phố; rỗng khi chưa có nhân vật. */
+  routes: readonly Route[];
   hud: Readonly<{
     xu: number; stamina: number; hunger: number; durability: number; maxDurability: number;
     baitId: BaitId; baitCount: number; basketCount: number; sceneName: string;

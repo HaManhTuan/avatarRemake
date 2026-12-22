@@ -35,7 +35,7 @@ export function rodShop(view: GameView, send: (command: Command) => void, onTab:
         detail: detail(r),
         ...(gear.equippedRodId === r.id
           ? { current: 'Đang dùng' }
-          : { action: gear.rods[r.id] !== undefined ? action('equipRod', r.id, 'Dùng') : action('buyRod', r.id, `Mua ${xu(r.price)}`) }),
+          : { actions: [gear.rods[r.id] !== undefined ? action('equipRod', r.id, 'Dùng') : action('buyRod', r.id, `Mua ${xu(r.price)}`)] }),
       })),
     ),
   );

@@ -4,7 +4,8 @@ import { blank, fromRows, type Pixels, stamp } from '../pixelArt.ts';
 import { BASKET, BOAT, brushes, dither, DUCK, H, HOUSE, noise, PALM, PROPS, W } from './kit.ts';
 
 const { npcs, props, lake } = SCENES.lake_eco;
-const { pond, bridge, tree, gate } = lake!;
+const pond = lake!.pond;
+const [bridge, tree, busStop] = [lake!.bridge!, lake!.tree!, lake!.busStop!];
 const place = <T extends { id: string }>(items: T[], id: T['id']) => items.find((i) => i.id === id)!;
 
 /** Hồ Sinh Thái: ao làng viền đá nhìn chếch từ trên, cầu tre nối hai bờ. */
@@ -238,17 +239,17 @@ function drawBackground(): Pixels {
   for (const [x, y] of [[458, 140], [470, 130], [477, 146], [464, 152], [474, 160]] as const) blob(x, y, 7, 0.6);
 
   // Cổng tre về làng ở góc trái
-  for (const x of [gate.x0 + 4, gate.x1 - 12]) {
-    rect(x - 1, gate.y0 + 6, 7, 50, '#4a2a20');
-    rect(x, gate.y0 + 6, 5, 49, '#8fbf4d');
-    rect(x + 1, gate.y0 + 6, 1, 49, '#c4e57f');
-    for (let y = gate.y0 + 14; y < gate.y1 - 2; y += 9) rect(x, y, 5, 1, '#4f7a2c');
+  for (const x of [busStop.x0 + 4, busStop.x1 - 12]) {
+    rect(x - 1, busStop.y0 + 6, 7, 50, '#4a2a20');
+    rect(x, busStop.y0 + 6, 5, 49, '#8fbf4d');
+    rect(x + 1, busStop.y0 + 6, 1, 49, '#c4e57f');
+    for (let y = busStop.y0 + 14; y < busStop.y1 - 2; y += 9) rect(x, y, 5, 1, '#4f7a2c');
   }
-  rect(-2, gate.y0, 50, 9, '#4a2a20');
-  rect(-1, gate.y0 + 1, 48, 7, '#d39a5c');
-  rect(-1, gate.y0 + 1, 48, 1, '#f0c288');
-  for (let i = 0; i < 4; i++) rect(14 + i, gate.y0 + 4 - i, 1, 1 + i * 2, '#e2473f');
-  rect(18, gate.y0 + 3, 12, 3, '#e2473f');
+  rect(-2, busStop.y0, 50, 9, '#4a2a20');
+  rect(-1, busStop.y0 + 1, 48, 7, '#d39a5c');
+  rect(-1, busStop.y0 + 1, 48, 1, '#f0c288');
+  for (let i = 0; i < 4; i++) rect(14 + i, busStop.y0 + 4 - i, 1, 1 + i * 2, '#e2473f');
+  rect(18, busStop.y0 + 3, 12, 3, '#e2473f');
   return p;
 }
 

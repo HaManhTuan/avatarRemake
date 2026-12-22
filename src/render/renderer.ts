@@ -8,12 +8,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
   ctx.scale(canvas.width / W, canvas.height / H);
-  let walkingSince: number | null = null;
-
   return {
-    draw(view: GameView, now: number): void {
-      walkingSince = view.phase === 'walking' ? (walkingSince ?? now) : null;
-      const pose = walkingSince === null ? 'stand' : gait(now - walkingSince);
+    draw(view: GameView): void {
+      const pose = view.phase === 'walking' ? gait(view.player!.walked) : 'stand';
       const { background, props } = sceneLayers(view.scene);
       const { sprites, labels } = drawList(view);
       ctx.drawImage(background, 0, 0);
