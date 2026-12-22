@@ -220,3 +220,17 @@ The status table is updated in place (one row per phase). **Entries are append-o
 - **Skill:** `implement`, `tdd`, `dual-review`, `verify`
 - **Outcome:** Phố có bến xe và Tiệm Câu, 3 hồ 3 sơ đồ, đi 82 đơn vị/giây có tăng giảm tốc, bảng tuyến và bảng hỏi về phố, bảng dùng được bằng bàn phím. 137 unit, 72 e2e pass. 1 blocker review đã sửa. Chưa commit.
 - **Artifacts:** `src/`, `tests/`, `-verify.md`, `avatar-fishing-mvp.md` (review)
+
+### 2026-12-22 — T16 bắt đầu
+
+- **Entry command:** _(implicit — user nói "Làm tiếp T16 cho tôi")_
+- **Skill:** `implement`, `tdd`
+- **Outcome:** bắt đầu; viết TC-T16.1, T16.3–T16.8 trước, TC-T16.2 là chủ dự án so bằng mắt.
+- **Artifacts:** `tests/`, `src/art`, `src/render`, `src/ui`
+
+### 2026-12-22 — T16 review, verify, bàn giao
+
+- **Entry command:** _(implicit — user nói "Làm xong T16 ... add remote ... bàn giao cho 1 dev khác")_
+- **Skill:** `dual-review`, `verify`
+- **Outcome:** 137 unit, 1 sim, 84 e2e pass, build ok. 0 blocker. TC-T16.2 chờ chủ dự án, ticket chưa đóng. Thêm remote `origin`. Viết bản bàn giao. Chưa commit, chưa push.
+- **Artifacts:** `-verify.md`, `avatar-fishing-mvp.md` (review), `artifacts/handoffs/avatar-fishing-mvp.md`

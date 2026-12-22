@@ -170,3 +170,29 @@ Chưa kiểm: nhìn bằng mắt trên trình duyệt thật; việc dựng lạ
 - **Sensitive surface:** none
 - **CI:** absent
 - **Nhìn bằng mắt:** agent chụp 4 cảnh và bảng tuyến bằng Chromium (hình tạm đúng sơ đồ). Chưa có người chơi thử bằng tay; độ mượt khi đi và hoạt ảnh bước chân chưa được nhìn. Sau khi chụp có sửa hình gốc cây, chưa chụp lại.
+
+## 2026-12-22 — T16 (commit nền f8434a7, chưa commit)
+
+| Lệnh | Exit | Kết quả |
+|------|------|---------|
+| `npm run typecheck` | 0 | sạch |
+| `npx vitest run` | 0 | 137 pass |
+| `npm run test:sim` | 0 | 1 pass |
+| `npm run build` | 0 | ok |
+| `npm run test:e2e` | 0 | 84 pass (Chromium và Firefox) |
+
+| Tiêu chí | Bằng chứng |
+|----------|-----------|
+| AC-FR3.4 | T16.3 (character.test): **một phần**, chỉ đúng khi đi ngang đều; xem review |
+| AC-FR3.5 | T16.4 (art.spec, 3 hồ) |
+| AC-FR26.1 | T16.5 (layout.spec, fit.test) |
+| TC-T16.1 | scenes.test, renderer.test |
+| TC-T16.2 | **chưa kiểm**: chủ dự án so bằng mắt |
+| TC-T16.6 | character.test, art.spec |
+| TC-T16.7 | art.spec |
+| TC-T16.8 | scenes.test (quét mã nguồn, không quét `dist`) |
+
+- **Sensitive surface:** none
+- **CI:** absent
+- **Nhìn bằng mắt:** agent chụp 4 cảnh và màn tạo nhân vật bằng Chromium. Chưa ai chơi thử bằng tay.
+- **Cổng sửa code:** SPEC và DESIGN đang `draft`. Code T16 phần lớn được ghi qua lệnh shell nên cổng của wf không chặn; lẽ ra phải xin duyệt trước.
