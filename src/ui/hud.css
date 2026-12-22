@@ -480,3 +480,149 @@ progress::-moz-progress-bar {
 .catch[data-tier='VIP'] {
   background: var(--straw);
 }
+
+/* ---- Tạo nhân vật ---- */
+.create {
+  top: 26px;
+}
+
+.create-body {
+  display: grid;
+  grid-template-columns: 192px 1fr;
+  gap: 22px;
+  padding: 16px 18px 18px;
+}
+
+.look {
+  align-self: end;
+  background: linear-gradient(var(--mist) 206px, #7fc65a 206px 210px, #69b04a 0);
+}
+
+canvas {
+  image-rendering: pixelated;
+}
+
+.create-fields label[for],
+.create-fields legend {
+  display: block;
+  padding: 0;
+  font-weight: bold;
+}
+
+.create-fields input[type='text'] {
+  width: 100%;
+  height: 36px;
+  margin-top: 5px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+.create-fields input[type='text']:focus-visible {
+  outline: 3px solid var(--straw);
+  outline-offset: 0;
+}
+
+.create-fields input[aria-invalid='true'] {
+  border-color: var(--float);
+}
+
+.field-error {
+  min-height: 18px;
+  margin: 4px 0 6px;
+  color: var(--float-text);
+}
+
+fieldset {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 5px;
+}
+
+.choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice span {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 76px;
+  padding: 6px 10px;
+  background: var(--mist);
+  border: 2px solid var(--ink);
+}
+
+.choice input:checked + span {
+  background: var(--straw);
+  font-weight: bold;
+}
+
+.choice input:focus-visible + span {
+  outline: 2px solid var(--float);
+  outline-offset: 2px;
+}
+
+.create-go {
+  width: calc(100% - 4px);
+  height: 40px;
+  font-size: 16px;
+}
+
+/* ---- Báo ---- */
+.banner {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  text-align: center;
+}
+
+.banner p {
+  margin: 0;
+  padding: 4px 12px;
+  background: var(--float);
+  color: var(--foam);
+  font-weight: bold;
+}
+
+.alert {
+  top: 130px;
+  width: 440px;
+  margin-left: -220px;
+}
+
+.alert-body {
+  padding: 14px 18px 16px;
+}
+
+.alert-body p {
+  margin: 0 0 14px;
+}
+
+.panel-note {
+  margin: 0;
+  padding: 14px 18px;
+}
+
+.foot-action {
+  float: right;
+}

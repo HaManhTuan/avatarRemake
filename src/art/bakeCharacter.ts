@@ -1,4 +1,4 @@
-import { type Face, type Gender, hasPiece, piece, type Pose, POSES, SAMPLE_FACES, SAMPLE_POSES } from './pieces.ts';
+import { type Face, type Gender, hasPiece, isWalk, piece, type Pose, POSES, SAMPLE_FACES, SAMPLE_POSES } from './pieces.ts';
 import { blank, type Pixels, stamp } from './pixelArt.ts';
 
 export interface Look {
@@ -23,9 +23,9 @@ export function layersOf(look: Look, pose: Pose, face: Face): PlacedPiece[] {
   const { head, body, armLeft, armRight } = POSES[pose];
   const layers: PlacedPiece[] = [
     { layer: 'hairBack', id: `${outfit}/hairBack`, x: head.x - 5, y: head.y + 6 },
-    { layer: 'outfit', id: `${outfit}/body`, x: body.x, y: body.y },
+    { layer: 'outfit', id: `${outfit}/body/${pose}`, x: body.x, y: body.y },
     { layer: 'head', id: 'head', x: head.x, y: head.y },
-    { layer: 'face', id: `face/${look.gender}/${face}`, x: head.x + 1, y: head.y + 8 },
+    { layer: 'face', id: `face/${look.gender}/${face}${isWalk(pose) ? '/turned' : ''}`, x: head.x + 1, y: head.y + 8 },
     { layer: 'hairFront', id: `${outfit}/hairFront`, x: head.x - 2, y: head.y - 5 },
     { layer: 'arms', id: `${outfit}/armLeft/${pose}`, x: armLeft.x, y: armLeft.y },
     { layer: 'arms', id: `${outfit}/armRight/${pose}`, x: armRight.x, y: armRight.y },

@@ -1,9 +1,9 @@
 # Verify: Khu Câu Cá (Web Remake MVP)
 
 - **Slug:** `avatar-fishing-mvp`
-- **SHA:** chưa có commit nào
+- **SHA:** `aec3cb8` (T1–T3) cộng thay đổi T4, T5 chưa commit
 - **Tree:** thư mục làm việc trên nhánh `dev`
-- **Status:** fail (chưa đủ: mới có T1–T3; T4–T24 chưa làm)
+- **Status:** fail (2 unit test trượt vì tên hồ mới; mới có T1–T5 theo SPEC trước Q82; T6–T26 chưa làm)
 - **Environment:** Linux, Node 22.18, Vite 8.4.5, Playwright 1.66.1 với Chromium và Firefox, chạy trên `vite preview`
 
 ## Commands
@@ -11,8 +11,8 @@
 | Command | Exit | Excerpt |
 |---------|------|---------|
 | `npm run typecheck` | 0 | không có lỗi |
-| `npm test` | 0 | 60 passed |
-| `npm run test:e2e` | 0 | 22 passed (11 test trên mỗi trình duyệt) |
+| `npm test` | 1 | 123 passed, 2 failed: `tests/core/data.test.ts` (16 cá; 3 hồ). SPEC đã đổi tên hồ theo Q86, code còn tên cũ; T25 sửa |
+| `npm run test:e2e` | 0 | 54 passed (27 test trên mỗi trình duyệt) |
 | `npm run test:sim` | 0 | 1 passed |
 
 ## Not run
@@ -42,6 +42,21 @@ ran — `preview.html` trên Chromium, không có lỗi console; ảnh ở `arti
 | TC-T3.2 | `tests/core/save.test.ts` | pass |
 | TC-T3.3 | `tests/core/save.test.ts`: 25 bản lưu sai và 7 chuỗi hỏng đều bị từ chối, không ném lỗi | pass |
 | TC-T3.4 | `tests/sim/tables.test.ts`, 1.500 ván, 3 hạt giống. Cần VIP 60.000 Xu: 89,1–89,4 phút (thắng 85%), 178–180 phút (thắng 60%), dưới ngưỡng. Chủ dự án chọn 63.000 Xu (Q78): 92,1–92,7 và 184–186 phút. Chưa tính thời gian đi lại và mua sắm; T21 đo lại trên luật thật | pass sau khi đổi giá |
+| AC-FR1.1, TC-T4.1 | `tests/core/profile.test.ts`, `tests/e2e/start.spec.ts` | pass |
+| AC-FR1.2, TC-T4.2, TC-T4.6 | như trên: 7 tên sai, 3 tên đúng gồm chữ gõ rời dấu | pass |
+| AC-FR20.1, TC-T4.3 | `tests/platform/saveStore.test.ts`, `tests/e2e/save.spec.ts` | pass |
+| AC-FR20.2, TC-T4.4, TC-T4.10 | như trên | pass |
+| AC-FR19.1, TC-T4.5 | `tests/e2e/save.spec.ts` với bản lưu mẫu `deep-lake.json`, F5 hai lần. Làm bằng thao tác thật ở T12 (TC-T12.7) | pass với bản lưu mẫu |
+| TC-T4.7 | `tests/e2e/start.spec.ts` | pass |
+| AC-FR20.3, TC-T4.8 | `tests/platform/saveStore.test.ts`; bán cá thật ở T12 | pass phần lưu |
+| TC-T4.9 | `tests/core/profile.test.ts`, `tests/platform/saveStore.test.ts` | pass |
+| TC-T4.11 | `tests/platform/saveStore.test.ts`; `tests/e2e/save.spec.ts`: lỗi ném ra và promise bị từ chối, rồi `pagehide` | pass |
+| AC-FR3.1–AC-FR3.3, TC-T5.1–TC-T5.3 | `tests/core/world.test.ts`, `tests/e2e/travel.spec.ts` | pass; bảng của NPC mới có khung, nội dung ở T10, T12 |
+| AC-FR4.1–AC-FR4.5, TC-T5.4–TC-T5.8 | `tests/core/lakes.test.ts`, `tests/e2e/travel.spec.ts` | pass |
+| TC-T5.9–TC-T5.11, TC-T5.14 | `tests/core/world.test.ts` | pass |
+| TC-T5.12 | `tests/art/scenes.test.ts`: hình ghép từ các lớp trùng mã SHA-256 của cảnh đã duyệt ở `aec3cb8` | pass |
+| TC-T5.13 | `tests/render/renderer.test.ts` | pass |
+| Dáng bước đi (Q81) | `tests/render/gait.test.ts`: 4 nhịp, mỗi nhịp một hình khác hẳn, chân chạm đất | pass phần tự động; chờ chủ dự án duyệt hình |
 | Mẫu giao diện (dữ liệu mẫu) | `tests/ui/contrast.test.ts`, `tests/e2e/ui.spec.ts`: tương phản, cỡ chữ, không tràn, cảnh báo chỉ số, QTE, nút mờ kèm lý do, chạy dưới CSP | pass; chưa nối luật game nên chưa tính cho AC-FR28.x, AC-FR8.x |
 | Các AC còn lại | chưa làm | chưa có |
 
@@ -53,12 +68,42 @@ ran — `preview.html` trên Chromium, không có lỗi console; ảnh ở `arti
 | 2 | | | | | chủ dự án gửi ảnh hồ câu bản cũ, yêu cầu làm cảnh theo bố cục đó, pha làng quê Việt Nam, câu được ở cả 2 bờ |
 | 3 | | | | | đạt; ảnh `v3-canh-ho.png`, `v3-bieu-cam.png`; chủ dự án: "Duyệt hình mẫu, đồng ý cả hai thay đổi" (duyệt chung, không chấm riêng từng điểm) |
 
+## Duyệt cổng làng và dáng đi (Q81, tối đa 3 vòng)
+
+| Vòng | Ảnh | Kết luận |
+|------|-----|----------|
+| 1 | `art-samples/t5-lang-v1.png`, `t5-buoc-di-v1.png` | chờ chủ dự án |
+
+## Mẫu phong cách hiện đại (`modern-preview.html`, `src/proto/`)
+
+Mẫu thử, không nằm trong bản build và không thuộc AC nào của SPEC. Chưa có test tự động; mới kiểm bằng ảnh chụp và chạy thử trên Chromium và Firefox: không có lỗi trang, khoảng 60 khung/giây trên máy phát triển. Chưa thử laptop yếu.
+
+| Vòng | Ảnh | Kết luận |
+|------|-----|----------|
+| 1 | `art-samples/hd-v1-ngay.png`, `art-samples/hd-v1-toi.png` | chủ dự án gửi 2 ảnh game cũ, muốn bối cảnh khu phố như vậy và thay cổng làng bằng bến xe buýt |
+| 2 | `art-samples/hd-v2-*.png` | chủ dự án muốn 3 hồ khác hình (có cầu, mũi đất, tròn) và trời theo giờ thật |
+| 3 | `art-samples/hd-v3-*.png` | đạt, chủ dự án: "ok. Dồng ý tất cả" (Q82) |
+
 ## Duyệt mẫu giao diện
 
 | Vòng | Ảnh | Kết luận |
 |------|-----|----------|
 | 1 | `artifacts/reviews/art-samples/ui-v1-*.png` | chờ chủ dự án |
 | 2 | `artifacts/reviews/art-samples/ui-v3-*.png` (cùng giao diện, đặt trên cảnh mới) | đạt, cùng câu duyệt trên |
+
+## Rà giao diện theo skill game-ui-ux (2026-12-22)
+
+Đo trên Chromium, trong game hiện tại và `ui-preview.html`. Đây là hiện trạng; các điểm chưa đạt được đưa vào ticket, chưa sửa trong code.
+
+| Kiểm | Kết quả | Xử lý |
+|------|---------|-------|
+| HUD, thanh dưới với số lớn | không tràn | — |
+| Cửa sổ 1280x585, 1366x650, 1536x730, 1920x950 | không có thanh cuộn; khung chiếm 74%, 63%, 50%, 31% | T16 phóng theo cửa sổ (Q87) |
+| Mở bảng phí | không nút nào được chọn, Esc không đóng, Tab ra khỏi bảng | T25 |
+| HUD, icon, nút | còn kiểu pixel | T16 |
+| Bảng tuyến ở trang mẫu | thiếu nút mở mãi và lý do bị chặn | T25 |
+| Gợi ý trên nút quăng, dấu hiệu chỗ câu | chưa có hoặc sai ở vài cảnh | T6 |
+| Mũi tên "Về phố" che biển "Bến Hồ" | có, ở trang mẫu | T16 |
 
 ## Sensitive surface
 
@@ -79,4 +124,4 @@ n/a — một thư mục làm việc
 
 ## Result
 
-Khung game T1 chạy đúng trên Chromium và Firefox. Chưa có luật chơi, chưa có gì để gửi người chơi.
+Tạo nhân vật, lưu, đi lại và vào 3 hồ chạy được trên Chromium và Firefox. Chưa câu cá được, chưa gửi cho người chơi.

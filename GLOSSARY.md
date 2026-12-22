@@ -49,18 +49,22 @@ _Add terms as you discover them. Keep definitions one sentence._
 | Term | Meaning | Notes / ADR |
 |------|---------|-------------|
 | **Lượt câu** | Từ lúc quăng câu đến khi có kết quả trúng, thua hoặc lỡ giật | trạng thái Waiting → Result |
-| **Hồ** | Cả cảnh câu cá: ao, hai bờ, cầu, NPC, cổng về làng | `lake_*` |
-| **Ao** | Phần nước trong một hồ | |
-| **Chỗ câu** | Nơi được quăng câu trong hồ: dải sát mép ao ở bờ trái, ở bờ phải, và mặt cầu | tỉ lệ cá như nhau; khác với "bờ" là đất đi được |
+| **Hồ** | Cả cảnh câu cá: nước, chỗ câu, NPC, bến xe về phố | `lake_*`; ba hồ có sơ đồ khác nhau |
+| **Ao** | Phần nước chữ nhật của Hồ Sinh Thái | hai hồ kia gọi là "mặt nước" |
+| **Gốc cây** | Chỗ ngồi nghỉ trong hồ, gồm cả ghế đá cạnh gốc | `tree` |
+| **Chỗ câu** | Nơi được quăng câu trong một hồ, luôn sát mép nước hoặc trên cầu; danh sách theo từng hồ ở BR6 | tỉ lệ cá như nhau; khác với "bờ" là đất đi được |
 | **Lỡ giật** | Cá cắn nhưng không giật trong 2.5 giây | khác với thua QTE |
 | **Hạng cá** | Rác, Thường, Khá, Hiếm, VIP | quyết định tỉ lệ và mức trừ |
 | **Độ no** | Chỉ số 0–100, trong code là `hunger`: 100 là no, 0 là đói | không gọi là "độ đói" |
 | **Giỏ cá** | Nơi chứa cá đã câu, tối đa 20 con | `basket` |
 | **Túi đồ ăn** | Nơi cất đồ ăn, tối đa 10 món | `foodBag` |
 | **Hành trang** | Màn hình xem cần, mồi, túi đồ ăn và giỏ cá | không gọi là "túi" |
-| **Làng** | Cảnh trung tâm có 3 cổng vào 3 hồ và bảng nhiệm vụ | `village` |
-| **Mở mãi** | Trả Xu một lần để vào một hồ miễn phí về sau | khác với trả phí mỗi lần |
+| **Phố** | Cảnh trung tâm có bến xe buýt, Tiệm Câu và bảng nhiệm vụ | khóa trong code vẫn là `village`; không gọi là "làng" |
+| **Bến xe** | Chỗ lên xe buýt: ở phố mở bảng tuyến tới 3 hồ, ở hồ đưa về phố | `bus_stop`; không gọi là "cổng" |
+| **Tiệm Câu** | Cửa hàng ở phố, cùng hàng và giá với Lão Ngư | cùng đích `rod_shop` |
+| **Vé xe** | Xu trả cho một lượt đi tới hồ có phí | khác với mở mãi |
+| **Mở mãi** | Trả Xu một lần để đi một hồ miễn phí về sau | khác với vé xe trả mỗi lượt |
 | **Phiên** | Khoảng chơi liên tục, kết thúc sau 30 phút không thao tác | dùng cho thống kê |
-| **Mảnh hình** | Một phần nhỏ của nhân vật (tóc, áo, mặt...) cùng khung và điểm neo với các mảnh khác | ADR 0002 |
-| **Dáng** | Tư thế cả người: đứng, đi, cầm cần, rũ vai, ngả sau, ngồi | tách khỏi mặt |
-| **Mặt** | Mảnh hình khuôn mặt, dùng chung cho mọi bộ đồ | 8 mặt |
+| **Mũi đá** | Lối đá nhô ra giữa nước ở Hồ Mũi Đá | câu được ở ba mép |
+| **Dáng** | Tư thế cả người: đứng, đi, cầm cần, rũ vai, ngả sau, ngồi, nhún | tách khỏi mặt; ADR 0004 |
+| **Mặt** | Biểu cảm khuôn mặt, dùng chung cho mọi bộ đồ | 8 mặt; ADR 0004 |

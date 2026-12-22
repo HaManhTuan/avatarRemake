@@ -2,9 +2,14 @@
 import { bakeCharacter, type Look } from './bakeCharacter.ts';
 import { type Face, loadArt, piece, type Pose } from './pieces.ts';
 import { drawFrame, drawName, toCanvas } from './canvas.ts';
-import { drawEcoLake, ECO_NPCS, ECO_SPOTS } from './scenes/ecoLake.ts';
+import { bakeScene, flatten } from './bakeScene.ts';
+import { SCENES } from '../core/data/scenes.ts';
 
+type Npc = (typeof SCENES.lake_eco.npcs)[number];
 await loadArt();
+const [LAO_NGU, HANG_RONG, THUONG_LAI] = SCENES.lake_eco.npcs as [Npc, Npc, Npc];
+const LEFT = { x: 80, y: 182, face: 'right' };
+const RIGHT = { x: 400, y: 182, face: 'left' };
 const boy: Look = { gender: 'male', outfit: 1 };
 const girl: Look = { gender: 'female', outfit: 1 };
 const sheets = { male: bakeCharacter(boy), female: bakeCharacter(girl) };
@@ -16,7 +21,7 @@ const scaled = (canvas: HTMLCanvasElement, scale: number) => {
   return ctx;
 };
 const ctx = scaled(document.querySelector('#scene')!, 2);
-ctx.drawImage(toCanvas(drawEcoLake()), 0, 0);
+ctx.drawImage(toCanvas(flatten(bakeScene('lake_eco'))), 0, 0);
 
 function shadow(x: number, y: number) {
   ctx.fillStyle = 'rgba(40, 25, 15, 0.3)';
@@ -52,18 +57,18 @@ const npc = (outfit: Look['outfit'], gender: Look['gender'], at: { x: number; y:
   shadow(at.x, at.y);
   drawFrame(ctx, sheet.frame('stand', 'normal'), at.x, at.y);
 };
-npc('LaoNgu', 'male', ECO_NPCS.rod);
-put('male', 'rod', 'yawn', ECO_SPOTS.left.x, ECO_SPOTS.left.y, 'sleep');
-rod(ECO_SPOTS.left, 146, 176);
-put('female', 'rod', 'normal', ECO_SPOTS.right.x, ECO_SPOTS.right.y, undefined, true);
-rod(ECO_SPOTS.right, 352, 166);
-npc('HangRong', 'female', ECO_NPCS.food);
-npc('ThuongLai', 'male', ECO_NPCS.fish);
-drawName(ctx, 'Lão Ngư', ECO_NPCS.rod.x, ECO_NPCS.rod.y, '#ffffff');
-drawName(ctx, 'Cô Hàng Rong', ECO_NPCS.food.x, ECO_NPCS.food.y, '#ffffff');
-drawName(ctx, 'Thương Lái', ECO_NPCS.fish.x, ECO_NPCS.fish.y, '#ffffff');
-drawName(ctx, 'Bờm_9x', ECO_SPOTS.left.x, ECO_SPOTS.left.y);
-drawName(ctx, 'Bống_8x', ECO_SPOTS.right.x, ECO_SPOTS.right.y);
+npc('LaoNgu', 'male', LAO_NGU);
+put('male', 'rod', 'yawn', LEFT.x, LEFT.y, 'sleep');
+rod(LEFT, 146, 176);
+put('female', 'rod', 'normal', RIGHT.x, RIGHT.y, undefined, true);
+rod(RIGHT, 352, 166);
+npc('HangRong', 'female', HANG_RONG);
+npc('ThuongLai', 'male', THUONG_LAI);
+drawName(ctx, LAO_NGU.name, LAO_NGU.x, LAO_NGU.y, '#ffffff');
+drawName(ctx, HANG_RONG.name, HANG_RONG.x, HANG_RONG.y, '#ffffff');
+drawName(ctx, THUONG_LAI.name, THUONG_LAI.x, THUONG_LAI.y, '#ffffff');
+drawName(ctx, 'Bờm_9x', LEFT.x, LEFT.y);
+drawName(ctx, 'Bống_8x', RIGHT.x, RIGHT.y);
 
 const NAMES: [Face, Pose, string, string?][] = [
   ['normal', 'stand', 'Thường'],

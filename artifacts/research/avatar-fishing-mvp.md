@@ -699,6 +699,102 @@ Xem Q&A log Q1–Q68. Khác GDD: rác 5%/thường 60% ở Hồ Sinh Thái (Q6),
 
 **A:** Tăng Cần VIP từ 60.000 lên 63.000 Xu (thay phần giá ở Q67). Mô phỏng cho trung vị khoảng 92 phút khi thắng 85% và 185 phút khi thắng 60%. Mức 90–190 phút giữ nguyên.
 
+### Q79. Đang nghỉ mà chuyển sang tab khác thì có hồi tiếp không?
+
+**Area:** edge, rules
+
+**User:** Không hồi
+
+**A:** Chỉ hồi khi tab đang hiện. Quay lại thì nhân vật vẫn ngồi và hồi tiếp từ đó.
+
+### Q80. Click ghế đá cạnh gốc cây có ngồi nghỉ không?
+
+**Area:** screens, flows
+
+**User:** Có, như gốc cây
+
+**A:** Gốc cây và ghế đá là một chỗ nghỉ, click chỗ nào cũng được.
+
+### Q81. Chơi thử T5: hình cổng làng và dáng đi đã đạt chưa?
+
+**Area:** screens
+
+**User:** Cổng làng quá xấu và sơ xài, Tôi cần update thêm, hơn nữa các action của nhân vật lúc đi đang chưa được đẹp và linh hoạt, tôi cần rõ action bươc đi như game avatar
+
+**A:** Chưa đạt. Vẽ lại cổng và cảnh làng, thêm dáng bước đi rõ ràng ngay bây giờ, không đợi T15, T16.
+
+### Q82. Có đổi phong cách hình không, và mẫu mới đã đạt chưa?
+
+**Area:** screens, constraints
+
+**User:** "Tôi muốn thay đổi hết thành phong cách hiện đại, không như đồng quê việt nam hiện tại nữa đâu"; "Nét mịn độ phân giải cao, bạn vẽ mẫu trước đi"; "ảnh mẫu đây . Phong cách hiện đại như vậy"; "ok. Dồng ý tất cả"
+
+**A:** Đổi hết sang phong cách khu phố hiện đại, nét mịn độ phân giải cao, bỏ pixel và làng quê. Mẫu vòng 3 đã được duyệt. Thay phần phong cách ở Q73, khung 32x48 ở Q74 và nguồn mảng pixel ở Q69. Đưa cảnh và hai nhân vật mẫu vào game ngay, không đợi chơi thử QTE như Q71.
+
+### Q83. Cổng làng thay bằng gì?
+
+**Area:** flows, screens
+
+**User:** hơn nữa chỗ cổng lang thay bằng bến xe bus như bản game cũ
+
+**A:** Phố có một bến xe buýt thay cho 3 cổng; bến mở bảng tuyến tới 3 hồ. Mỗi hồ có bến xe để về phố. Thay 3 cổng ở Q54, Q56, Q58, Q59.
+
+### Q84. Ba hồ có hình gì và câu được ở đâu?
+
+**Area:** rules, screens
+
+**User:** hồ cũng có kiểu này - không cần cầu nữa nhé, Hiện tại có 3 hồ thì 1 hồ có cầu, 1 hồ như ảnh trên, 1 hồ tròn và người câu có thể câu xung quanh
+
+**A:** Hồ Sinh Thái có cầu, câu ở hai bờ và trên cầu. Hồ thứ hai có lối đá nhô ra giữa hồ lớn, câu ở ba mép của mũi đá. Hồ thứ ba hình tròn, câu được trọn vòng quanh. Tỉ lệ cá không phụ thuộc chỗ câu. Thay "ba hồ chung bố cục" ở Q73.
+
+### Q85. Ngày, hoàng hôn và đêm đổi theo gì?
+
+**Area:** rules, screens
+
+**User:** Còn hoàng hôn, đêm, ngày thì auto theo thời gian thực khi người dùng chơi
+
+**A:** Mọi cảnh đổi trời theo giờ thật trên máy người chơi, không gắn với từng hồ.
+
+### Q86. Phí thành vé xe, Tiệm Câu ở phố và tên hồ mới?
+
+**Area:** rules, flows, screens
+
+**User:** ok. Dồng ý tất cả
+
+**A:** Đồng ý ba đề xuất. Phí đổi tên thành vé xe, luật và giá giữ nguyên, vẫn có lựa chọn mở mãi. Tiệm Câu ở phố bán cùng hàng, cùng giá với Lão Ngư. Hồ Hoàng Hôn đổi tên thành Hồ Mũi Đá, Hồ Nguyệt Quang thành Hồ Tròn.
+
+### Q87. Có phóng khung game theo cửa sổ không?
+
+**Area:** screens, constraints
+
+**User:** Phóng theo cửa sổ
+
+**A:** Khung giữ tỉ lệ 960x580 và phóng đều theo cửa sổ. Lý do hỏi: ở cửa sổ 1920x950 khung cố định chỉ chiếm 31% diện tích.
+
+### Q88. Rời hồ bằng vé lượt có hỏi lại không?
+
+**Area:** flows, rules
+
+**User:** Hỏi khi đã trả vé lượt
+
+**A:** Hỏi trước khi về phố vì về là hết vé. Hồ miễn phí hoặc đã mở mãi thì không hỏi.
+
+### Q89. Tiệm Câu ở phố làm được gì?
+
+**Area:** rules, scope
+
+**User:** Giống hẳn Lão Ngư
+
+**A:** Bán cần, bán mồi, sửa cần (gồm sửa miễn phí) và cho xin mồi cơm.
+
+### Q90. Ở phố, nút nhanh Lão Ngư làm gì?
+
+**Area:** screens, flows
+
+**User:** Đi tới Tiệm Câu
+
+**A:** Nút đổi tên thành Tiệm Câu và dùng được; hai nút kia vẫn mờ. Thay một phần Q63.
+
 ## Decisions
 
 | Decision | Alternatives rejected | Why |

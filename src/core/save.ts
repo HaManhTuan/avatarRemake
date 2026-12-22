@@ -51,6 +51,16 @@ export interface Save {
   settings: { muted: boolean; guideSeen: boolean };
 }
 
+/** Chép dữ liệu bản lưu; mọi thứ trong đó đều là JSON. */
+export const clone = <T>(data: T): T => JSON.parse(JSON.stringify(data)) as T;
+
+/** Phần giữ lại khi chơi lại từ đầu (BR17). */
+export type Carry = Pick<Save, 'quests' | 'telemetry' | 'settings'>;
+
+export function carryOf(save: Save): Carry {
+  return clone({ quests: save.quests, telemetry: save.telemetry, settings: save.settings });
+}
+
 /** Bản lưu của nhân vật vừa tạo (BR2). */
 export function createSave(profile: Profile): Save {
   return {
@@ -73,6 +83,9 @@ export function createSave(profile: Profile): Save {
     settings: { muted: false, guideSeen: false },
   };
 }
+
+/** Mã các bộ đồ của một giới tính: `male1`, `male2`... */
+export const outfitsOf = (gender: Gender): string[] => Array.from({ length: OUTFITS_PER_GENDER }, (_, i) => `${gender}${i + 1}`);
 
 /** Kiểm tên theo BR1. Tên phải được bỏ dấu cách hai đầu và chuẩn hóa NFC trước. */
 export function nameProblem(name: string): 'name_length' | 'name_chars' | null {
@@ -125,15 +138,24 @@ function row<T extends { id: string }>(table: readonly T[], id: unknown): T {
 
 /** Đọc bản lưu. Trả `null` khi dữ liệu hỏng, không bao giờ ném lỗi. Trường lạ bị bỏ qua. */
 export function parseSave(raw: string): Save | null {
+  return attempt(() => readSave(JSON.parse(raw)));
+}
+
+/** Đọc phần giữ lại, cùng cách kiểm với bản lưu. */
+export function parseCarry(raw: string): Carry | null {
+  return attempt(() => readCarry(dict(JSON.parse(raw))));
+}
+
+function attempt<T>(read: () => T): T | null {
   try {
-    return read(JSON.parse(raw));
+    return read();
   } catch (e) {
     if (e instanceof Invalid || e instanceof SyntaxError) return null;
     throw e;
   }
 }
 
-function read(value: unknown): Save {
+function readSave(value: unknown): Save {
   const s = dict(value);
   check(s.version === 1);
   const equipment = dict(s.equipment);
@@ -153,10 +175,7 @@ function read(value: unknown): Save {
   check(unlockedLakes.includes('lake_eco') && new Set(unlockedLakes).size === unlockedLakes.length);
 
   const stats = dict(s.stats);
-  const quests = dict(s.quests);
   const records = dict(s.records);
-  const telemetry = dict(s.telemetry);
-  const settings = dict(s.settings);
   return {
     version: 1,
     profile: readProfile(s.profile),
@@ -166,8 +185,17 @@ function read(value: unknown): Save {
     equipment: { equippedRodId, rods, selectedBaitId: row(BAITS, equipment.selectedBaitId).id, baits },
     foodBag: list(s.foodBag, BAG_MAX).map((id) => row(FOODS, id).id),
     basket: list(s.basket, BASKET_MAX).map(readFish),
-    quests: { date: day(quests.date), items: list(quests.items, QUESTS_PER_DAY).map(readQuest), bonusPaid: bool(quests.bonusPaid) },
     records: { totalCaught: int(records.totalCaught), totalMissed: int(records.totalMissed), heaviestFishKg: num(records.heaviestFishKg) },
+    ...readCarry(s),
+  };
+}
+
+function readCarry(s: Dict): Carry {
+  const quests = dict(s.quests);
+  const telemetry = dict(s.telemetry);
+  const settings = dict(s.settings);
+  return {
+    quests: { date: day(quests.date), items: list(quests.items, QUESTS_PER_DAY).map(readQuest), bonusPaid: bool(quests.bonusPaid) },
     telemetry: { days: readDays(telemetry.days), lastInputAt: num(telemetry.lastInputAt), sessionDay: day(telemetry.sessionDay ?? '') },
     settings: { muted: bool(settings.muted ?? false), guideSeen: bool(settings.guideSeen ?? false) },
   };
@@ -179,7 +207,7 @@ function readProfile(value: unknown): Profile {
   check(nameProblem(name) === null);
   check(p.gender === 'male' || p.gender === 'female');
   const outfitId = str(p.outfitId);
-  check(Array.from({ length: OUTFITS_PER_GENDER }, (_, i) => `${p.gender}${i + 1}`).includes(outfitId));
+  check(outfitsOf(p.gender).includes(outfitId));
   return { name, gender: p.gender, outfitId };
 }
 

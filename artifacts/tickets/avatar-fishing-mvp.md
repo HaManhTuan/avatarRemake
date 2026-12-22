@@ -13,7 +13,10 @@ flowchart LR
   T1 --> T3
   T3 --> T4
   T4 --> T5
-  T5 --> T6
+  T5 --> T25
+  T25 --> T16
+  T16 --> T26
+  T26 --> T6
   T6 --> T7
   T7 --> T8
   T9 --> T8
@@ -24,12 +27,9 @@ flowchart LR
   T11 --> T12
   T12 --> T13
   T13 --> T14
-  T2 --> T15
+  T26 --> T15
   T8 --> T15
-  T2 --> T16
-  T5 --> T16
-  T8 --> T16
-  T2 --> T17
+  T26 --> T17
   T8 --> T17
   T12 --> T17
   T7 --> T18
@@ -42,7 +42,7 @@ flowchart LR
   T1 --> T22
   T14 --> T23
   T15 --> T23
-  T16 --> T23
+  T26 --> T23
   T17 --> T23
   T18 --> T23
   T19 --> T23
@@ -57,13 +57,13 @@ flowchart LR
 
 Tickets whose **Blocked by** are all done:
 
-- T4, T22
+- T25, T22
 
 ## Tickets
 
 Giao diện mẫu trong `src/ui` đã được duyệt. T4, T6, T7, T9, T10, T13 nối phần đó vào Game, không làm lại; test phải trượt trước là test của phần nối và luật. Ngưỡng và giới hạn lấy từ core, không khai báo trong UI.
 
-Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chính ticket phải exit 0. Chạy toàn bộ e2e trên Chromium và Firefox ở cuối M2 (T8), M3 (T14 và T21), T20 và M4. Không làm T15 và T16 cùng lúc vì cùng sửa `renderer.ts`.
+Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chính ticket phải exit 0. Chạy toàn bộ e2e trên Chromium và Firefox ở cuối T26, M2 (T8), M3 (T14 và T21), T20 và M4.
 
 ### T1 — Dựng khung game mở được trong trình duyệt
 
@@ -79,7 +79,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 
   | ID | Type | Given / input | Expected | Level |
   |----|------|---------------|----------|-------|
-  | TC-T1.1 | positive | AC-FR26.1: cửa sổ 1366x768; mở game | khung đúng 960x580, ở giữa, không có thanh cuộn | e2e |
+  | TC-T1.1 | positive | AC-FR26.1 (bản trước Q87; T16 đổi sang phóng theo cửa sổ): cửa sổ 1366x768; mở game | khung đúng 960x580, ở giữa, không có thanh cuộn | e2e |
   | TC-T1.2 | negative | AC-FR26.2: cửa sổ nhỏ hơn 960x580; mở game | khung không co lại, không vỡ; được phép cuộn | e2e |
   | TC-T1.3 | negative | chặn tải bundle chính | màn tải lỗi có nút "Thử lại" | e2e |
   | TC-T1.4 | negative | tìm cổng đặt hạt giống trong bản build thật | không có | e2e |
@@ -117,7 +117,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Verify:** `npm test -- tests/art` rồi mở `preview.html`; mọi test đạt, exit 0
 - **Edge cases:** none
 - **Blocked by:** T1
-- **Blocks:** T15, T16, T17
+- **Blocks:** —
 - **Parallel?** yes
 - **Status:** done
 
@@ -157,7 +157,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Goal:** Người chơi tạo nhân vật, đứng ở làng, F5 vẫn còn nguyên. Bản lưu hỏng hoặc bị chặn thì được báo rõ và vẫn chơi được.
 - **Acceptance criteria:**
   - SPEC: AC-FR1.1, AC-FR1.2, AC-FR20.1, AC-FR20.2, AC-FR20.3, AC-FR19.1
-  - và các test case riêng của ticket: TC-T4.6–TC-T4.8
+  - và các test case riêng của ticket: TC-T4.6–TC-T4.11
 - **Test cases:**
 
   | ID | Type | Given / input | Expected | Level |
@@ -170,17 +170,22 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T4.6 | edge | nhập tên "  Bờm  ", rồi nhập " A " | lưu là "Bờm"; " A " bị từ chối vì chỉ còn 1 ký tự | unit |
   | TC-T4.7 | negative | ẩn tab hoặc F5 ở màn tạo nhân vật lần đầu | không có bản lưu nào được ghi | e2e |
   | TC-T4.8 | negative | AC-FR20.3: localStorage báo hết chỗ khi đang chơi; ghi bản lưu sau khi Xu đổi (việc bán cá thật có ở T12) | báo không lưu được, Xu vẫn cộng, vẫn chơi tiếp | unit |
+  | TC-T4.9 | positive | mở game khi có phần giữ lại (nhiệm vụ đã thưởng, 3 phiên, đã tắt tiếng); tạo nhân vật | bản lưu mới có đủ phần giữ lại, `guideSeen` là false; ghi thành công thì khóa giữ lại bị xóa, ghi lỗi thì còn nguyên | unit |
+  | TC-T4.10 | negative | localStorage bị chặn; ghi, rồi `reset` | trả `ok`, chỉ giữ trong bộ nhớ | unit |
+  | TC-T4.11 | negative | game gặp lỗi bất ngờ, rồi `pagehide` | bản lưu trên đĩa không đổi | unit, e2e |
 
 - **Out of scope:** hai tab, chơi lại từ đầu, F5 giữa lượt câu (T6, T7)
-- **Files:** `src/core/profile.ts`, `src/platform/saveStore.ts`, `src/ui/createProfile.ts`, `src/ui/notices.ts`, `src/core/game.ts`, `src/main.ts`, `tests/fixtures/*.json`, `tests/core/profile.test.ts`, `tests/platform/saveStore.test.ts`, `tests/e2e/start.spec.ts`, `tests/e2e/save.spec.ts`
+- **Files:** `src/core/profile.ts`, `src/platform/saveStore.ts`, `src/ui/createProfile.ts`, `src/ui/notices.ts`, `src/core/game.ts`, `src/main.ts`, `tests/fixtures/*.json`, `tests/core/profile.test.ts`, `tests/platform/saveStore.test.ts`, `tests/e2e/start.spec.ts`, `tests/e2e/save.spec.ts`, `src/core/types.ts`, `src/core/save.ts`, `src/core/data/limits.ts`, `src/render/renderer.ts`, `index.html`, `public/favicon.svg`, `tests/e2e/ui.spec.ts`, `src/platform/autosave.ts`, `src/core/data/scenes.ts`, `src/ui/hud.css`, `src/art/canvas.ts`, `tests/setup.ts`, `ui-preview.html`
 - **Verify:** `npm test -- profile saveStore && npm run test:e2e -- start save`; mọi test đạt, exit 0
 - **Edge cases:** EC8
 - **Blocked by:** T3
 - **Blocks:** T5
 - **Parallel?** no
-- **Status:** todo
+- **Status:** done
 
 ### T5 — Đi lại trong làng và vào 3 hồ qua cổng
+
+> Ticket này đã xong theo bản SPEC trước Q82. T25 thay tên cảnh, cổng và sơ đồ hồ; các ca kiểm bên dưới giữ nguyên chữ cũ làm lịch sử.
 
 - **Kind:** behavior
 - **Priority:** Must
@@ -189,7 +194,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Goal:** Click đâu nhân vật đi tới đó, qua cổng thì sang hồ, hồ có phí thì hiện bảng hỏi. Hồ Sinh Thái dùng cảnh đã duyệt, với tọa độ dời sang `scenes.ts`; làng và 2 hồ kia dùng hình tạm cho tới T16.
 - **Acceptance criteria:**
   - SPEC: AC-FR3.1, AC-FR3.2, AC-FR3.3, AC-FR4.1, AC-FR4.2, AC-FR4.3, AC-FR4.4, AC-FR4.5
-  - và các test case riêng của ticket: TC-T5.9–TC-T5.13
+  - và các test case riêng của ticket: TC-T5.9–TC-T5.14
 - **Test cases:**
 
   | ID | Type | Given / input | Expected | Level |
@@ -205,15 +210,126 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T5.9 | positive | vào làng; vào từng hồ; F5 khi đang ở giữa cầu của hồ | đứng giữa làng; đứng cạnh cổng về làng; đứng cạnh cổng về làng | unit |
   | TC-T5.10 | edge | duyệt mọi cặp điểm đứng trong 4 cảnh, gồm từ bờ trái sang bờ phải | luôn có đường đi, mọi điểm trên đường nằm trong vùng đi được; sang bờ kia thì đi tuyến ngắn hơn giữa cầu và lối trước ao; điểm đứng của NPC, cây, cổng nằm ngoài vùng câu | unit |
   | TC-T5.11 | negative | click mặt nước sát cầu | đi tới bờ gần nhất, không lên cầu | unit |
+  | TC-T5.14 | positive | click ghế đá; click gốc cây | cùng đi tới một điểm đứng, sự kiện `arrived` cùng là `tree` | unit |
   | TC-T5.12 | positive | so hình cảnh Hồ Sinh Thái với `scenes.ts` | điểm đứng của NPC, cây, cổng, vùng câu, ao và cầu khớp hình đã duyệt; `ecoLake.ts` không còn tọa độ riêng cho các thứ này | unit |
   | TC-T5.13 | positive | vẽ hồ có nhân vật "Bờm_9x" đứng sau, rồi trước xe hàng rong | tên "Bờm_9x" và tên 3 NPC được vẽ; thứ tự vẽ theo y của chân | unit |
 
 - **Out of scope:** hình thật của cảnh, nội dung cửa hàng
-- **Files:** `src/core/world.ts`, `src/core/lakes.ts`, `src/core/game.ts`, `src/core/data/scenes.ts`, `src/render/renderer.ts`, `src/platform/input.ts`, `src/ui/gatePanel.ts`, `tests/core/world.test.ts`, `tests/core/lakes.test.ts`, `tests/e2e/travel.spec.ts`, `src/main.ts`, `src/art/scenes/ecoLake.ts`, `src/art/canvas.ts`, `tests/art/scenes.test.ts`, `tests/render/renderer.test.ts`, `src/core/index.ts`
+- **Files:** `src/core/world.ts`, `src/core/lakes.ts`, `src/core/game.ts`, `src/core/data/scenes.ts`, `src/render/renderer.ts`, `src/platform/input.ts`, `src/ui/gatePanel.ts`, `tests/core/world.test.ts`, `tests/core/lakes.test.ts`, `tests/e2e/travel.spec.ts`, `src/main.ts`, `src/art/scenes/ecoLake.ts`, `src/art/canvas.ts`, `tests/art/scenes.test.ts`, `tests/render/renderer.test.ts`, `src/core/types.ts`, `src/art/bakeScene.ts`, `src/render/drawList.ts`, `src/art/preview.ts`, `src/ui/preview.ts`, `src/ui/hud.css`
 - **Verify:** `npm test -- world lakes scenes renderer && npm run test:e2e -- travel`; mọi test đạt, exit 0
 - **Edge cases:** none
 - **Blocked by:** T4
-- **Blocks:** T6, T16
+- **Blocks:** T25
+- **Parallel?** no
+- **Status:** done
+
+### T25 — Phố có bến xe, ba hồ ba sơ đồ
+
+- **Kind:** behavior
+- **Priority:** Must
+- **Size:** L
+- **Covers:** FR3, FR4, BR5, BR19, AC-FR3.1, AC-FR3.2, AC-FR3.3, AC-FR4.1, AC-FR4.2, AC-FR4.3, AC-FR4.4, AC-FR4.5, AC-FR4.6, AC-FR4.7, AC-FR4.8, NFR7
+- **Goal:** Người chơi ra bến xe ở phố, chọn một trong 3 hồ theo tên mới, đi lại đúng hình từng hồ và lên xe về phố. Hình tạm cho tới T16: các vùng của sơ đồ được tô màu đơn giản. Đổi tên hồ và sửa `data.test.ts` trước tiên, vì test này đang trượt từ khi SPEC đổi tên.
+- **Acceptance criteria:**
+  - SPEC: AC-FR3.1, AC-FR3.2, AC-FR3.3, AC-FR4.1, AC-FR4.2, AC-FR4.3, AC-FR4.4, AC-FR4.5, AC-FR4.6, AC-FR4.7, AC-FR4.8
+  - và các test case riêng của ticket: TC-T25.10–TC-T25.15, TC-T25.18–TC-T25.20
+- **Test cases:**
+
+  | ID | Type | Given / input | Expected | Level |
+  |----|------|---------------|----------|-------|
+  | TC-T25.1 | positive | AC-FR3.1: nhân vật ở cầu Hồ Sinh Thái; click Thương Lái | nhân vật đi bộ tới, cửa hàng chỉ mở khi đã tới | unit, e2e |
+  | TC-T25.2 | edge | AC-FR3.2: nhân vật đang đi tới Lão Ngư; click xuống mặt đất chỗ khác | nhân vật đổi hướng, cửa hàng Lão Ngư không mở | unit, e2e |
+  | TC-T25.3 | negative | AC-FR3.3: ở bờ của từng hồ; click giữa mặt nước, và click sát cầu | tới bờ gần chỗ click, không xuống nước, không lên cầu | unit, e2e |
+  | TC-T25.4 | positive | AC-FR4.1: ở phố, 500 Xu; tới bến xe, chọn Hồ Mũi Đá, trả 50 Xu | còn 450 Xu, sang Hồ Mũi Đá; về phố rồi vào lại thì bị hỏi phí tiếp | unit, e2e |
+  | TC-T25.5 | positive | AC-FR4.2: ở phố, 600 Xu; chọn mở mãi Hồ Mũi Đá 500 Xu | còn 100 Xu; các lần vào sau không hỏi phí | unit, e2e |
+  | TC-T25.6 | negative | AC-FR4.3: ở phố, 30 Xu, chưa mở Hồ Mũi Đá; chọn Hồ Mũi Đá | báo còn thiếu 20 Xu, vẫn 30 Xu, vẫn ở phố | unit, e2e |
+  | TC-T25.7 | negative | AC-FR4.4: 9.000 Xu, chỉ có Cần tre và Cần trúc; chọn Hồ Tròn | báo cần Cần sắt trở lên, không trừ Xu, vẫn ở phố | unit, e2e |
+  | TC-T25.8 | positive | AC-FR4.5: ở phố, 5.200 Xu, có Cần sắt; đi Hồ Tròn trả 150 Xu; về phố rồi chọn mở mãi | còn 5.050 rồi còn 50 Xu; các lần vào sau không hỏi phí | unit, e2e |
+  | TC-T25.9 | positive | AC-FR4.6: ở phố, chưa mở hồ nào; tới bến xe; chọn Hồ Sinh Thái; ở hồ click bến xe | bảng hiện đủ 3 hồ kèm giá vé; đi và về đều không mất Xu, về không hỏi | unit, e2e |
+  | TC-T25.10 | positive | vào phố; vào từng hồ; F5 khi đứng ở cầu, ở mũi đá và ở bờ trên Hồ Tròn | đứng giữa phố; đứng cạnh bến xe của hồ trong mọi trường hợp còn lại | unit |
+  | TC-T25.11 | edge | duyệt mọi cặp điểm đứng trong 4 cảnh, và 16 điểm quanh Hồ Tròn | luôn có đường đi, không điểm nào trên đường nằm trong nước; Hồ Tròn đi theo cung ngắn hơn; điểm đứng nằm ngoài chỗ câu | unit |
+  | TC-T25.12 | positive | đi cùng một quãng đường với 30 và 144 khung hình mỗi giây | tới nơi cùng thời điểm, có đoạn tăng và giảm tốc, không vượt 82 đơn vị mỗi giây | unit |
+  | TC-T25.13 | positive | mở bản lưu của T4 đang ở `lake_deep`, đã mở mãi `lake_moon` | vào Hồ Mũi Đá, Hồ Tròn vẫn đã mở mãi, không mất phí | unit |
+  | TC-T25.14 | positive | click Tiệm Câu ở phố | nhân vật đi tới nơi rồi mới có sự kiện `arrived` với `rod_shop` | unit |
+  | TC-T25.15 | negative | gửi `enterLake` khi không đứng ở bến xe | `rejected` với `not_here`, Xu và cảnh không đổi | unit |
+  | TC-T25.16 | edge | AC-FR4.7: 500 Xu, trả 50 Xu đi Hồ Mũi Đá, tải lại ngay sau đó | ở Hồ Mũi Đá, còn 450 Xu, không trừ lần nữa | unit, e2e |
+  | TC-T25.17 | negative | AC-FR4.8: ở Hồ Mũi Đá bằng vé lượt; click bến xe, chọn ở lại, click lại rồi chọn về; lặp lại khi hồ đã mở mãi | ở lại thì vẫn ở hồ; về thì về phố; hồ đã mở mãi thì về luôn, không hỏi | unit, e2e |
+  | TC-T25.18 | positive | mở bảng tuyến xe chỉ bằng nút nhanh của trình duyệt: Tab, Shift+Tab, Enter, Esc | có nút được chọn ngay khi mở, Tab không ra khỏi bảng, Esc đóng, focus về chỗ cũ | e2e |
+  | TC-T25.19 | positive | bảng tuyến với 0, 320 và 9.000 Xu, có và không có Cần sắt | mỗi hồ một dòng, đủ hai nút với hồ có phí; nút bị chặn ghi "Thiếu … Xu" hoặc cần yêu cầu; không tràn khung | e2e |
+  | TC-T25.20 | edge | đang đi thì click hướng khác | chuyến mới bắt đầu bằng tốc độ hiện tại, `walked` không giảm | unit |
+
+- **Out of scope:** hình thật, hoạt cảnh xe chạy, nội dung cửa hàng, quăng câu
+- **Files:** `src/ui/panel.ts`, `tests/e2e/panels.spec.ts`, `tests/e2e/ui.spec.ts`, `.gitignore`, `src/core/data/scenes.ts`, `src/core/data/lakes.ts`, `src/core/world.ts`, `src/core/lakes.ts`, `src/core/game.ts`, `src/core/types.ts`, `src/render/renderer.ts`, `src/render/drawList.ts`, `src/art/bakeScene.ts`, `src/ui/gatePanel.ts`, `src/ui/routesPanel.ts`, `src/ui/preview.ts`, `src/ui/hud.css`, `src/main.ts`, `tests/core/world.test.ts`, `tests/core/lakes.test.ts`, `tests/core/data.test.ts`, `tests/core/profile.test.ts`, `tests/render/renderer.test.ts`, `tests/art/scenes.test.ts`, `tests/e2e/travel.spec.ts`, `tests/e2e/save.spec.ts`, `tests/e2e/start.spec.ts`
+- **Prerequisite:** chủ dự án đã commit T4, T5 và trang mẫu, để lấy lại được trang mẫu sau khi xóa
+- **Verify:** `npm test -- world lakes data profile renderer scenes && npm run test:e2e -- travel save start panels ui`; mọi test đạt, exit 0
+- **Edge cases:** none
+- **Blocked by:** T5
+- **Blocks:** T16
+- **Parallel?** no
+- **Status:** todo
+
+### T16 — Đưa cảnh, nhân vật và HUD nét mịn vào game
+
+- **Kind:** behavior
+- **Priority:** Must
+- **Size:** L
+- **Covers:** FR3, FR5, FR11, FR26, AC-FR3.4, AC-FR3.5, AC-FR26.1
+- **Goal:** Phố, 3 hồ, 3 NPC, nhân vật Nam và Nữ, HUD, nút và bảng trong game theo phong cách nét mịn đã duyệt, phóng theo cửa sổ. Trời để ban ngày, đổi cảnh chưa có xe chạy cho tới T26. Hình pixel cũ được xóa.
+- **Acceptance criteria:**
+  - SPEC: AC-FR3.4, AC-FR3.5, AC-FR26.1
+  - và các test case riêng của ticket: TC-T16.1, TC-T16.2, TC-T16.6–TC-T16.8
+- **Test cases:**
+
+  | ID | Type | Given / input | Expected | Level |
+  |----|------|---------------|----------|-------|
+  | TC-T16.1 | positive | so vị trí của NPC, cây, bến xe, Tiệm Câu, mặt nước, cầu và mũi đá mà phần vẽ dùng với `scenes.ts` | trùng nhau, không file hình nào có tọa độ riêng cho các thứ này | unit |
+  | TC-T16.2 | manual | chủ dự án so game với `modern-preview.html` | cả 4 cảnh, dáng đi, HUD và bảng đạt; sau 3 vòng không đạt thì chuyển phương án dự phòng (Q77) | manual |
+  | TC-T16.3 | positive | AC-FR3.4: nhân vật đi 200 đơn vị rồi dừng | hai chân thay nhau; trong lúc một bàn chân chạm đất, vị trí của nó trên mặt đất không đổi; dừng thì về dáng đứng | unit |
+  | TC-T16.4 | positive | AC-FR3.5: tên "Bờm_9x", ở từng hồ, đứng và đi | tên người chơi và 3 NPC ở trên đầu, đi theo nhân vật, không che biển bến xe | e2e |
+  | TC-T16.5 | positive | AC-FR26.1: cửa sổ 1366x768 và 1920x950 | phóng khoảng 1,32 và 1,63 lần, ở giữa, không có thanh cuộn; click trúng đúng chỗ | e2e |
+  | TC-T16.6 | positive | chọn bộ đồ 2 hoặc 3 khi tạo nhân vật | tạm hiện hình bộ đồ 1, không lỗi, bản lưu vẫn ghi đúng bộ đã chọn | e2e |
+  | TC-T16.7 | positive | chụp canvas của 4 cảnh trên `preview.html` | 4 ảnh khác nhau rõ, không ảnh nào trống | e2e |
+  | TC-T16.8 | negative | tìm `pixelated` và mảng pixel trong bản build | không còn | unit |
+
+- **Out of scope:** trời theo giờ, xe buýt (T26); dáng cầm cần (T6); các mặt và dáng theo biểu cảm (T8); dáng ngồi (T11); bộ đồ 2 và 3 (T15); cá (T17)
+- **Files:** `src/art/brush.ts`, `src/art/character.ts`, `src/art/looks.ts`, `src/art/bakeScene.ts`, `src/art/scenes/*.ts`, `src/art/canvas.ts`, `src/art/preview.ts`, `src/art/pieces.ts`, `src/art/pixelArt.ts`, `src/art/bakeCharacter.ts`, `src/render/renderer.ts`, `src/render/drawList.ts`, `src/render/gait.ts`, `src/ui/icons.ts`, `src/ui/fit.ts`, `src/ui/frame.css`, `src/ui/hud.css`, `src/ui/createProfile.ts`, `src/ui/preview.ts`, `src/main.ts`, `index.html`, `preview.html`, `vite.config.ts`, `tests/art/character.test.ts`, `tests/art/scenes.test.ts`, `tests/render/renderer.test.ts`, `tests/render/gait.test.ts`, `tests/e2e/art.spec.ts`, `tests/e2e/layout.spec.ts`, `tests/e2e/travel.spec.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
+- **Verify:** `npm test -- tests/art tests/render && npm run test:e2e -- art layout travel start ui`; mọi test đạt, exit 0
+- **Edge cases:** none
+- **Blocked by:** T25
+- **Blocks:** T26
+- **Parallel?** no
+- **Status:** todo
+
+### T26 — Trời theo giờ thật và chuyến xe buýt
+
+- **Kind:** behavior
+- **Priority:** Must
+- **Size:** M
+- **Covers:** FR4, FR30, BR20, NFR1, NFR7, AC-FR30.1, AC-FR30.2, AC-FR4.7
+- **Goal:** Trời trong game đi theo giờ máy, xe buýt đón nhân vật khi đổi cảnh, và biết sớm máy yếu có chạy mượt không.
+- **Acceptance criteria:**
+  - SPEC: AC-FR30.1, AC-FR30.2, AC-FR4.7
+  - và các test case riêng của ticket: TC-T26.4–TC-T26.8
+- **Test cases:**
+
+  | ID | Type | Given / input | Expected | Level |
+  |----|------|---------------|----------|-------|
+  | TC-T26.1 | positive | AC-FR30.1: giờ máy 6:00, 12:00, 17:30, 22:00; mở game | trời là bình minh, ban ngày, hoàng hôn và ban đêm có trăng, đèn | unit, e2e |
+  | TC-T26.2 | edge | AC-FR30.2: đang đứng ở hồ, giờ chạy từ 18:10 tới 19:20 | trời tối dần, không tải lại; mỗi phút `dusk` và `night` đổi không quá 0,03, kể cả lúc qua 0 giờ | unit |
+  | TC-T26.3 | edge | AC-FR4.7: trả vé rồi F5 khi xe đang chạy | đã ở hồ, chỉ mất phí một lần | e2e |
+  | TC-T26.4 | negative | click cảnh, bấm phím và bấm nút HUD khi xe đang chạy | không có tác dụng; bảng tuyến đã đóng, Xu đã đổi; xe chạy không quá 3,5 giây | e2e |
+  | TC-T26.5 | edge | ẩn tab khi xe đang chạy rồi quay lại | thời gian ẩn không được tính vào giờ chơi, vẫn tới đúng cảnh | unit |
+  | TC-T26.6 | negative | lúc 6:00, 12:00, 17:30, 22:00, đo màu chữ tên so với nền ngay sau nó ở 4 cảnh | tương phản từ 4.5:1 | e2e |
+  | TC-T26.7 | positive | 30 giây đi lại ở Hồ Tròn lúc 18:45 trên máy phát triển, khung phóng 1,63 lần | ghi FPS trung bình và phân vị 95 vào file verify; chỉ báo số, chưa chặn ticket | e2e |
+  | TC-T26.8 | manual | bản build test trên laptop 4 nhân, 8 GB RAM, card tích hợp: Hồ Tròn lúc 18:45, 60 giây, bật bộ đếm | ghi FPS vào file verify; dưới 58 FPS hoặc phân vị 95 từ 20 ms thì hạ điểm ảnh thật xuống 1,5 lần và đo lại trước khi vẽ thêm bộ đồ, cá | manual |
+
+- **Out of scope:** tiếng xe, thời tiết
+- **Files:** `src/render/sky.ts`, `src/render/ride.ts`, `src/render/renderer.ts`, `src/art/scenes/*.ts`, `src/platform/input.ts`, `src/main.ts`, `src/proto/*.ts`, `modern-preview.html`, `tests/render/sky.test.ts`, `tests/render/ride.test.ts`, `tests/e2e/travel.spec.ts`, `tests/e2e/art.spec.ts`, `tests/e2e/performance.spec.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
+- **Verify:** `npm test -- tests/render && npm run test:e2e -- travel art performance`; mọi test đạt, exit 0
+- **Edge cases:** EC6, EC13
+- **Ghi chú:** T6 được bắt đầu khi các case tự động của T16 và T26 đạt, không chờ TC-T16.2 và TC-T26.8. Chỉ xóa `src/proto` và `modern-preview.html` sau khi TC-T16.2 đạt.
+- **Blocked by:** T16
+- **Blocks:** T6, T15, T17, T23
 - **Parallel?** no
 - **Status:** todo
 
@@ -223,10 +339,10 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Priority:** Must
 - **Size:** M
 - **Covers:** FR5, FR6, FR19, BR6, BR7, AC-FR5.1, AC-FR5.2, AC-FR5.3, AC-FR5.4, AC-FR5.5, AC-FR5.6, AC-FR5.7, AC-FR5.8, AC-FR5.9, AC-FR6.1, AC-FR6.2, AC-FR6.3, AC-FR6.4, AC-FR6.5, AC-FR19.2
-- **Goal:** Đứng ở bờ ao hoặc trên cầu bấm Space thì mất mồi, chờ rồi thấy "!", giật kịp hoặc mất cá. Khi bị chặn thì biết lý do.
+- **Goal:** Đứng ở chỗ câu của hồ nào cũng bấm Space là mất mồi, chờ rồi thấy "!", giật kịp hoặc mất cá. Khi bị chặn thì biết lý do.
 - **Acceptance criteria:**
   - SPEC: AC-FR5.1, AC-FR5.2, AC-FR5.3, AC-FR5.4, AC-FR5.5, AC-FR5.6, AC-FR5.7, AC-FR5.8, AC-FR5.9, AC-FR6.1, AC-FR6.2, AC-FR6.3, AC-FR6.4, AC-FR6.5, AC-FR19.2
-  - và các test case riêng của ticket: TC-T6.14, TC-T6.17, TC-T6.18
+  - và các test case riêng của ticket: TC-T6.14, TC-T6.17–TC-T6.19
 - **Test cases:**
 
   | ID | Type | Given / input | Expected | Level |
@@ -236,7 +352,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T6.3 | negative | AC-FR5.3: cần đang dùng có độ bền 0; bấm Space | không quăng, báo sửa cần ở Lão Ngư | unit, e2e |
   | TC-T6.4 | negative | AC-FR5.4: thể lực 0, độ no 50; bấm Space | không quăng, báo ăn uống hoặc ngồi nghỉ | unit, e2e |
   | TC-T6.5 | edge | AC-FR5.5: thể lực 50, độ no 0; bấm Space | vẫn quăng được | unit, e2e |
-  | TC-T6.6 | negative | AC-FR5.6: nhân vật đứng cạnh Lão Ngư; nhìn nút Quăng câu | nút mờ, có gợi ý ra bờ ao hoặc lên cầu | unit, e2e |
+  | TC-T6.6 | negative | AC-FR5.6: lần lượt cạnh Lão Ngư ở Hồ Sinh Thái và Hồ Tròn; trên bờ chính Hồ Mũi Đá; ở phố; nhìn nút Quăng câu | nút mờ; gợi ý lần lượt là ra sát mép nước hoặc lên cầu, ra sát mép nước, ra mũi đá, ra bến xe để tới hồ | unit, e2e |
   | TC-T6.7 | negative | AC-FR5.7: đang chọn mồi trùn, còn 0 mồi trùn, 5 mồi cơm; bấm Space | không quăng, không tự đổi mồi, báo chọn mồi khác hoặc mua thêm | unit, e2e |
   | TC-T6.8 | positive | AC-FR6.1: dùng mồi cơm; quăng 1.000 lần (test) | mọi thời gian chờ nằm trong 3.0–6.0 giây | unit |
   | TC-T6.9 | positive | AC-FR6.2: dùng Mồi VIP; quăng 1.000 lần (test) | mọi thời gian chờ nằm trong 1.65–3.30 giây | unit |
@@ -245,16 +361,17 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T6.12 | negative | AC-FR6.5: đang chờ cá; sang tab khác, quay lại 60 giây sau | lượt đã kết thúc là lỡ giật | unit |
   | TC-T6.13 | negative | AC-FR19.2: 10 mồi, độ bền 30, vừa quăng câu; F5 khi đang chờ hoặc QTE | còn 9 mồi, độ bền 30, chỉ số không đổi, lượt câu bị hủy | e2e |
   | TC-T6.14 | edge | cá cắn, 2.6 giây sau gửi `hook` mà chưa gọi `tick` | lỡ giật, không vào QTE | unit |
-  | TC-T6.15 | positive | AC-FR5.8: đủ mọi điều kiện, lần lượt đứng ở chỗ câu bờ trái, bờ phải và trên cầu; bấm Space | cả ba chỗ đều quăng được; ở bờ thì nhân vật quay mặt ra ao; phao luôn rơi xuống nước | unit, e2e |
-  | TC-T6.16 | negative | AC-FR5.9: đứng ở bờ trái nhưng xa mép ao; nhìn nút Quăng câu, rồi bấm Space | nút mờ, có gợi ý ra bờ ao hoặc lên cầu; không quăng, mồi không đổi | unit, e2e |
-  | TC-T6.17 | edge | duyệt mọi điểm của cả 3 chỗ câu, với từng hướng quay | phao luôn nằm trong ao và ngoài hình cầu; ở gần đầu cầu mà quay ra bờ thì nhân vật tự quay về giữa ao | unit |
+  | TC-T6.15 | positive | AC-FR5.8: đủ mọi điều kiện, lần lượt đứng ở mọi chỗ câu của BR6 trong cả 3 hồ; bấm Space | chỗ nào cũng quăng được; nhân vật quay mặt ra nước; phao luôn rơi xuống nước | unit, e2e |
+  | TC-T6.16 | negative | AC-FR5.9: ở mỗi hồ, đứng trên bờ nhưng xa mép nước; nhìn nút Quăng câu, rồi bấm Space | nút mờ, có gợi ý theo hồ; dải chỗ câu gần nhất sáng lên; không quăng, mồi không đổi | unit, e2e |
+  | TC-T6.17 | edge | duyệt mọi điểm của mọi chỗ câu ở 3 hồ, với từng hướng quay | phao luôn nằm trong nước, ngoài hình cầu và ngoài mũi đá; nếu hướng đang quay làm phao rơi ra ngoài nước thì nhân vật tự quay lại | unit |
   | TC-T6.18 | negative | bấm Space khi đang đi ngang cầu; bấm Space khi đang nghỉ | `rejected` với `moving`; `rejected` với `not_at_spot`; mồi không đổi | unit |
+  | TC-T6.19 | positive | quăng câu lúc 22:00 rồi chụp canvas | nhân vật ở dáng cầm cần, dây nối từ đầu cần tới phao, phao sáng rõ trên nền đêm | e2e |
 
 - **Out of scope:** chuỗi phím QTE: giật kịp thì tạm dừng ở trạng thái QTE; AC-FR19.2 ở đây kiểm bằng quăng câu thật rồi F5 khi đang chờ, phần F5 khi QTE ở T7
-- **Files:** `src/core/fishing.ts`, `src/core/game.ts`, `src/ui/actionBar.ts`, `src/render/fishingLine.ts`, `tests/core/cast.test.ts`, `tests/e2e/fishing.spec.ts`, `tests/e2e/save.spec.ts`, `src/main.ts`, `src/core/world.ts`, `src/core/data/scenes.ts`
+- **Files:** `src/core/fishing.ts`, `src/core/game.ts`, `src/ui/actionBar.ts`, `src/render/fishingLine.ts`, `tests/core/cast.test.ts`, `tests/e2e/fishing.spec.ts`, `tests/e2e/save.spec.ts`, `src/main.ts`, `src/core/world.ts`, `src/core/data/scenes.ts`, `src/art/character.ts`, `src/render/renderer.ts`
 - **Verify:** `npm test -- cast && npm run test:e2e -- fishing save`; mọi test đạt, exit 0
 - **Edge cases:** EC4, EC9, EC11
-- **Blocked by:** T5
+- **Blocked by:** T26
 - **Blocks:** T7, T9
 - **Parallel?** no
 - **Status:** todo
@@ -264,20 +381,20 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Kind:** behavior
 - **Priority:** Must
 - **Size:** L
-- **Covers:** FR7, FR8, FR10, FR19, BR8, BR9, BR10, BR11, BR15, BR18, AC-FR7.1, AC-FR7.2, AC-FR7.3, AC-FR7.4, AC-FR7.5, AC-FR7.6, AC-FR8.1, AC-FR8.2, AC-FR8.3, AC-FR8.4, AC-FR8.5, AC-FR8.6, AC-FR8.7, AC-FR10.1, AC-FR10.2, AC-FR10.3
+- **Covers:** FR7, FR8, FR10, FR19, BR8, BR9, BR10, BR11, BR15, BR18, AC-FR7.1, AC-FR7.2, AC-FR7.3, AC-FR7.4, AC-FR7.5, AC-FR7.6, AC-FR8.1, AC-FR8.2, AC-FR8.3, AC-FR8.4, AC-FR8.5, AC-FR8.6, AC-FR8.7, AC-FR10.1, AC-FR10.2, AC-FR10.3, FR30, BR20, AC-FR30.3
 - **Goal:** Giật xong thấy chuỗi mũi tên kiểu Audition; thắng thì có cá đúng tỉ lệ, thua thì mất cá, mọi khoản trừ đúng theo hạng. Đây là lần đầu chơi trọn một lượt câu.
 - **Acceptance criteria:**
-  - SPEC: AC-FR7.1, AC-FR7.2, AC-FR7.3, AC-FR7.4, AC-FR7.5, AC-FR7.6, AC-FR8.1, AC-FR8.2, AC-FR8.3, AC-FR8.4, AC-FR8.5, AC-FR8.6, AC-FR8.7, AC-FR10.1, AC-FR10.2, AC-FR10.3
+  - SPEC: AC-FR7.1, AC-FR7.2, AC-FR7.3, AC-FR7.4, AC-FR7.5, AC-FR7.6, AC-FR8.1, AC-FR8.2, AC-FR8.3, AC-FR8.4, AC-FR8.5, AC-FR8.6, AC-FR8.7, AC-FR10.1, AC-FR10.2, AC-FR10.3, AC-FR30.3
   - và các test case riêng của ticket: TC-T7.16–TC-T7.21, TC-T7.23
 - **Test cases:**
 
   | ID | Type | Given / input | Expected | Level |
   |----|------|---------------|----------|-------|
   | TC-T7.1 | positive | AC-FR7.1: Hồ Sinh Thái, Cần tre, mồi cơm; tính bảng tỉ lệ | Rác 5%, Thường 60%, Khá 30%, Hiếm 5% | unit |
-  | TC-T7.2 | positive | AC-FR7.2: Hồ Hoàng Hôn, Cần VIP, Mồi VIP; tính bảng tỉ lệ | Hiếm 32%, VIP 8%, Rác 4%, Thường 24%, Khá 32% | unit |
+  | TC-T7.2 | positive | AC-FR7.2: Hồ Mũi Đá, Cần VIP, Mồi VIP; tính bảng tỉ lệ | Hiếm 32%, VIP 8%, Rác 4%, Thường 24%, Khá 32% | unit |
   | TC-T7.3 | negative | AC-FR7.3: Hồ Sinh Thái, Cần VIP, Mồi VIP; tính bảng tỉ lệ | VIP vẫn 0%, Hiếm 8%, tổng đúng 100% | unit |
   | TC-T7.4 | positive | AC-FR7.4: Hồ Sinh Thái, Cần tre, mồi cơm; tính tỉ lệ từng loài | Lon nước 3,5%, Giày cũ 1,5%, Cá rô 42%, Cá chép 18%, Cá lóc 21%, Cá trê 9%, Cá mập con 5% | unit |
-  | TC-T7.5 | positive | AC-FR7.5: Hồ Nguyệt Quang, Cần tre, mồi cơm (test); tính tỉ lệ hạng Khá | Cá trê 25,2%, Cá chim 12,6%, Cá lăng 4,2% | unit |
+  | TC-T7.5 | positive | AC-FR7.5: Hồ Tròn, Cần tre, mồi cơm (test); tính tỉ lệ hạng Khá | Cá trê 25,2%, Cá chim 12,6%, Cá lăng 4,2% | unit |
   | TC-T7.6 | positive | AC-FR8.1: Cá chép (4 phím, 4.8 giây), Cần tre; bấm đúng 4 phím trong 4.8 giây | thắng ngay, không cần bấm thêm | unit |
   | TC-T7.7 | negative | AC-FR8.2: chuỗi 4 phím, đã đúng 2 phím; bấm sai lần đầu | quay về phím 1, đồng hồ vẫn chạy, còn 2 lần sai | unit |
   | TC-T7.8 | negative | AC-FR8.3: đã sai 2 lần; bấm sai lần nữa | thua ngay | unit |
@@ -293,9 +410,10 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T7.18 | positive | câu được Cá rô 0.85 kg | thông báo tên, hạng, 0.85 kg, 42 Xu; giá lưu trong giỏ là 42 | e2e |
   | TC-T7.19 | edge | cân nặng nhỏ nhất và lớn nhất của Cá rô | giá 18 và 53 Xu | unit |
   | TC-T7.20 | positive | thắng 1 lượt cá 2.4 kg, thua 1 lượt | kỷ lục: đã câu 1, hụt 1, nặng nhất 2.4 kg | unit |
-  | TC-T7.21 | positive | đo thử 60 giây câu cá bằng hình tạm | ghi số FPS vào file verify để so ở T23; chỉ báo số, chưa chặn ticket | e2e |
-  | TC-T7.22 | positive | AC-FR7.6: cùng hồ, cần, mồi và cùng nguồn ngẫu nhiên; câu ở bờ trái, bờ phải và trên cầu | ba chỗ ra cùng một loài cá | unit |
-  | TC-T7.23 | positive | vào QTE khi đứng ở bờ trái, bờ phải và giữa cầu | bảng QTE không che mặt, tên và bong bóng của nhân vật | e2e |
+  | TC-T7.21 | positive | đo thử 60 giây câu cá ở Hồ Tròn lúc 18:45 | ghi số FPS vào file verify để so ở T23; chỉ báo số, chưa chặn ticket | e2e |
+  | TC-T7.22 | positive | AC-FR7.6: cùng hồ, cần, mồi và cùng nguồn ngẫu nhiên; câu ở từng chỗ câu của hồ đó, lần lượt cả 3 hồ | mọi chỗ ra cùng một loài cá | unit |
+  | TC-T7.23 | positive | vào QTE ở điểm cao nhất, thấp nhất và hai điểm sát hai bên y = 160 của từng chỗ câu trong 3 hồ; bình thường và đói/mệt; tên dài 12 ký tự | bảng QTE không che mặt, tên và bong bóng của nhân vật | e2e |
+  | TC-T7.24 | negative | AC-FR30.3: cùng hồ, cần, mồi và cùng nguồn ngẫu nhiên; câu lúc 12:00 và lúc 22:00 | cùng loài cá, cùng thời gian chờ và cùng độ khó | unit |
 
 - **Out of scope:** phím trễ khi đói/mệt
 - **Files:** `src/core/fishTable.ts`, `src/core/qte.ts`, `src/core/fishing.ts`, `src/core/game.ts`, `src/ui/qteBar.ts`, `src/ui/notices.ts`, `src/platform/input.ts`, `tests/core/fishTable.test.ts`, `tests/core/qte.test.ts`, `tests/core/turnResult.test.ts`, `tests/e2e/fishing.spec.ts`, `src/main.ts`, `tests/e2e/save.spec.ts`, `tests/e2e/performance.spec.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`, `src/ui/hud.css`
@@ -312,10 +430,10 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Priority:** Must
 - **Size:** M
 - **Covers:** FR9, FR11, BR12, BR13, AC-FR9.1, AC-FR9.2, AC-FR9.3, AC-FR9.4, AC-FR11.1, AC-FR11.2, AC-FR11.3, AC-FR11.4, AC-FR11.5
-- **Goal:** Khi đói hoặc mệt, phím lên/xuống chậm lại và người chơi thấy vì sao. Mỗi tình huống cho đúng một biểu cảm và bong bóng. Bản build test mở được hai bản lưu mẫu để chơi thử, đều có 50 mồi: bình thường (thể lực 100, độ no 100) và đói/mệt (thể lực 20, độ no 20).
+- **Goal:** Khi đói hoặc mệt, phím lên/xuống chậm lại và người chơi thấy vì sao. Mỗi tình huống cho đúng một biểu cảm và bong bóng, được vẽ đủ mặt và dáng cho hai nhân vật mẫu để chơi thử M2 thấy đúng cảm xúc. Bản build test mở được hai bản lưu mẫu để chơi thử, đều có 50 mồi: bình thường (thể lực 100, độ no 100) và đói/mệt (thể lực 20, độ no 20).
 - **Acceptance criteria:**
   - SPEC: AC-FR9.1, AC-FR9.2, AC-FR9.3, AC-FR9.4, AC-FR11.1, AC-FR11.2, AC-FR11.3, AC-FR11.4, AC-FR11.5
-  - và các test case riêng của ticket: TC-T8.10–TC-T8.13
+  - và các test case riêng của ticket: TC-T8.10–TC-T8.14
 - **Test cases:**
 
   | ID | Type | Given / input | Expected | Level |
@@ -330,16 +448,17 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T8.8 | positive | AC-FR11.4: đứng yên trên cầu; thể lực 80 và độ no 80; chỉ độ no 20; chỉ thể lực 20; cả hai 20 | bình thường không có bong bóng; mệt/đói kèm 🍖; mệt/đói kèm 💧; mệt/đói kèm 🍖 | unit |
   | TC-T8.9 | positive | AC-FR11.5: ở bờ hồ, thể lực 20; ngồi gốc cây | hiện dáng ngồi nghỉ nhắm mắt, không hiện mệt/đói | unit |
   | TC-T8.10 | edge | thể lực 20 và đang đi bộ | dáng đi, mặt mệt, bong bóng 💧 | unit |
-  | TC-T8.11 | manual | chủ dự án chơi thử mốc M2 trên bản build test: ít nhất 10 lượt với bản lưu mẫu "bình thường" và 10 lượt với bản lưu mẫu "đói/mệt" | ghi nhận xét và chữ "ổn" vào file verify; chưa ổn thì sửa QTE trước, không bắt đầu T15, T16, T17. T11 trở đi chỉ cần TC-T8.1–TC-T8.10 đạt, cùng TC-T8.12, TC-T8.13 đạt, không chờ case này | manual |
+  | TC-T8.11 | manual | chủ dự án chơi thử mốc M2 trên bản build test: ít nhất 10 lượt với bản lưu mẫu "bình thường" và 10 lượt với bản lưu mẫu "đói/mệt" | ghi nhận xét và chữ "ổn" vào file verify; chưa ổn thì sửa QTE trước, không bắt đầu T15, T17. T11 trở đi chỉ cần TC-T8.1–TC-T8.10 đạt, cùng TC-T8.12, TC-T8.13 đạt, không chờ case này | manual |
   | TC-T8.12 | positive | bản build test, thể lực 20, quăng câu và vào QTE | thấy đúng câu "Bạn đang đói/mệt – thao tác lên/xuống bị chậm!" và bong bóng 💧 | e2e |
   | TC-T8.13 | negative | mở bản build thật với tham số chọn bản lưu mẫu | không có tác dụng, vào game bình thường | e2e |
+  | TC-T8.14 | positive | chụp nhân vật Nam và Nữ với từng biểu cảm của BR13, trừ ngồi nghỉ | mỗi biểu cảm ra một ảnh khác nhau, bong bóng nằm cạnh đầu và không che tên | e2e |
 
-- **Out of scope:** hình đầy đủ của các dáng (T15); AC-FR11.5 kiểm hàm chọn biểu cảm với trạng thái nghỉ giả, kiểm thật ở T11
-- **Files:** `src/core/qte.ts`, `src/core/mood.ts`, `src/core/game.ts`, `src/render/bubble.ts`, `src/ui/qteBar.ts`, `tests/core/qte.test.ts`, `tests/core/mood.test.ts`, `tests/fixtures/play-normal.json`, `tests/fixtures/play-tired.json`, `src/main.ts`, `tests/e2e/fishing.spec.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
-- **Verify:** `npm test -- qte mood && npm run test:e2e -- fishing` rồi chủ dự án chơi thử; mọi test đạt, exit 0
+- **Out of scope:** dáng ngồi (T11), bộ đồ 2 và 3 (T15); AC-FR11.5 kiểm hàm chọn biểu cảm với trạng thái nghỉ giả, kiểm thật ở T11
+- **Files:** `src/art/character.ts`, `src/render/renderer.ts`, `tests/e2e/art.spec.ts`, `src/core/qte.ts`, `src/core/mood.ts`, `src/core/game.ts`, `src/render/bubble.ts`, `src/ui/qteBar.ts`, `tests/core/qte.test.ts`, `tests/core/mood.test.ts`, `tests/fixtures/play-normal.json`, `tests/fixtures/play-tired.json`, `src/main.ts`, `tests/e2e/fishing.spec.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
+- **Verify:** `npm test -- qte mood && npm run test:e2e -- fishing art` rồi chủ dự án chơi thử; mọi test đạt, exit 0
 - **Edge cases:** none
 - **Blocked by:** T7, T9
-- **Blocks:** T11, T15, T16, T17
+- **Blocks:** T11, T15, T17
 - **Parallel?** no
 - **Status:** todo
 
@@ -368,15 +487,15 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Parallel?** no
 - **Status:** todo
 
-### T10 — Mua, sửa cần và lấy mồi ở Lão Ngư
+### T10 — Mua, sửa cần và lấy mồi ở Lão Ngư và Tiệm Câu
 
 - **Kind:** behavior
 - **Priority:** Must
 - **Size:** M
-- **Covers:** FR12, FR13, FR14, BR3, BR14, AC-FR12.1, AC-FR12.2, AC-FR13.1, AC-FR13.2, AC-FR13.3, AC-FR13.4, AC-FR14.1, AC-FR14.2, AC-FR14.3, AC-FR14.4
+- **Covers:** FR12, FR13, FR14, BR3, BR14, AC-FR12.1, AC-FR12.2, AC-FR13.1, AC-FR13.2, AC-FR13.3, AC-FR13.4, AC-FR14.1, AC-FR14.2, AC-FR14.3, AC-FR14.4, FR31, AC-FR31.1, AC-FR31.2, AC-FR31.3
 - **Goal:** Người chơi nâng cấp cần, sửa cần, mua và đổi mồi. Hết Xu vẫn có đường câu tiếp.
 - **Acceptance criteria:**
-  - SPEC: AC-FR12.1, AC-FR12.2, AC-FR13.1, AC-FR13.2, AC-FR13.3, AC-FR13.4, AC-FR14.1, AC-FR14.2, AC-FR14.3, AC-FR14.4
+  - SPEC: AC-FR12.1, AC-FR12.2, AC-FR13.1, AC-FR13.2, AC-FR13.3, AC-FR13.4, AC-FR14.1, AC-FR14.2, AC-FR14.3, AC-FR14.4, AC-FR31.1, AC-FR31.2, AC-FR31.3
   - và các test case riêng của ticket: TC-T10.11
 - **Test cases:**
 
@@ -392,10 +511,13 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T10.8 | positive | AC-FR14.2: mồi cơm 0; xin mồi cơm | có 5 mồi cơm, Xu không đổi | unit |
   | TC-T10.9 | negative | AC-FR14.3: mồi cơm 1; mở mục mồi | nút xin mồi cơm mờ | unit |
   | TC-T10.10 | positive | AC-FR14.4: có 10 mồi cơm, 2 mồi trùn; chọn mồi trùn rồi quăng câu | còn 1 mồi trùn, 10 mồi cơm | unit |
-  | TC-T10.11 | negative | gửi `buyRod` khi không đứng cạnh Lão Ngư | `rejected` với `not_here`, Xu không đổi | unit |
+  | TC-T10.11 | negative | gửi `buyRod` khi không đứng ở Lão Ngư hoặc Tiệm Câu | `rejected` với `not_here`, Xu không đổi | unit |
+  | TC-T10.12 | positive | AC-FR31.1: ở phố, 600 Xu; click Tiệm Câu, mua Cần trúc | nhân vật đi tới nơi rồi cửa hàng mới mở; hàng và giá giống hệt Lão Ngư; còn 100 Xu, có Cần trúc 60/60 | unit, e2e |
+  | TC-T10.13 | negative | AC-FR31.2: ở phố, 499 Xu; mở Tiệm Câu, xem Cần trúc | nút mua mờ, ghi thiếu 1 Xu, Xu không đổi | e2e |
+  | TC-T10.14 | positive | AC-FR31.3: ở Tiệm Câu, Cần tre 0/30, 0 Xu, hết mồi cơm; sửa miễn phí rồi xin mồi cơm | Cần tre 10/30, có 5 mồi cơm, vẫn 0 Xu | unit, e2e |
 
 - **Out of scope:** đồ ăn, bán cá
-- **Files:** `src/core/economy.ts`, `src/core/game.ts`, `src/ui/rodShop.ts`, `src/ui/inventory.ts`, `tests/core/shop.test.ts`, `tests/e2e/shops.spec.ts`, `src/main.ts`
+- **Files:** `src/core/economy.ts`, `src/core/game.ts`, `src/ui/rodShop.ts`, `src/ui/inventory.ts`, `tests/core/shop.test.ts`, `tests/e2e/shops.spec.ts`, `src/main.ts`, `src/core/types.ts`
 - **Verify:** `npm test -- shop && npm run test:e2e -- shops`; mọi test đạt, exit 0
 - **Edge cases:** EC1
 - **Blocked by:** T7
@@ -408,10 +530,10 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Kind:** behavior
 - **Priority:** Must
 - **Size:** M
-- **Covers:** FR15, FR17, FR11, AC-FR15.1, AC-FR15.2, AC-FR17.1, AC-FR17.2, AC-FR17.3
+- **Covers:** FR15, FR17, FR11, AC-FR15.1, AC-FR15.2, AC-FR17.1, AC-FR17.2, AC-FR17.3, AC-FR17.4
 - **Goal:** Người chơi hồi thể lực và độ no bằng đồ ăn hoặc ngồi nghỉ miễn phí.
 - **Acceptance criteria:**
-  - SPEC: AC-FR15.1, AC-FR15.2, AC-FR17.1, AC-FR17.2, AC-FR17.3
+  - SPEC: AC-FR15.1, AC-FR15.2, AC-FR17.1, AC-FR17.2, AC-FR17.3, AC-FR17.4
   - và các test case riêng của ticket: TC-T11.5–TC-T11.7
 - **Test cases:**
 
@@ -421,13 +543,14 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T11.2 | negative | AC-FR15.2: túi có 10 món; mua Nước lọc | chỉ có "Dùng ngay", túi vẫn 10 món | unit, e2e |
   | TC-T11.3 | positive | AC-FR17.1: thể lực 0, độ no 10; ngồi gốc cây 30 giây | thể lực 20, độ no 20 | unit |
   | TC-T11.4 | negative | AC-FR17.2: đang ngồi được 2 giây; đứng dậy đi chỗ khác | không hồi gì, trạng thái nghỉ kết thúc | unit |
-  | TC-T11.5 | positive | túi có Bánh mì, đang ở làng | dùng được, túi bớt 1, chỉ số tăng tối đa 100 | unit |
+  | TC-T11.5 | positive | túi có Bánh mì, đang ở phố | dùng được, túi bớt 1, chỉ số tăng tối đa 100 | unit |
   | TC-T11.6 | negative | đang chờ cá, dùng món trong túi | `rejected` với `busy` | unit |
-  | TC-T11.7 | positive | AC-FR11.5 với nghỉ thật: thể lực 20, đi tới gốc cây | biểu cảm là ngồi nghỉ | unit |
+  | TC-T11.7 | positive | AC-FR11.5 với nghỉ thật: thể lực 20, đi tới gốc cây | biểu cảm là ngồi nghỉ; ảnh vẽ ra là dáng ngồi, nhắm mắt | unit, e2e |
   | TC-T11.8 | positive | AC-FR17.3: thể lực 0, độ no 10, đang ngồi gốc cây; mở Hành trang trong 30 giây rồi đóng | thể lực 20, độ no 20, vẫn đang ngồi | unit |
+  | TC-T11.9 | edge | AC-FR17.4: thể lực 0, độ no 10, đang ngồi được 6 giây; ẩn tab 60 giây, quay lại rồi ngồi thêm 3 giây | thể lực 6, độ no 13, vẫn đang ngồi | unit |
 
 - **Out of scope:** cách hồi khác ngoài đồ ăn và gốc cây
-- **Files:** `src/core/economy.ts`, `src/core/game.ts`, `src/core/rest.ts`, `src/ui/foodShop.ts`, `src/ui/inventory.ts`, `tests/core/food.test.ts`, `tests/core/rest.test.ts`, `tests/e2e/shops.spec.ts`, `src/main.ts`
+- **Files:** `src/art/character.ts`, `src/render/renderer.ts`, `src/core/economy.ts`, `src/core/game.ts`, `src/core/rest.ts`, `src/ui/foodShop.ts`, `src/ui/inventory.ts`, `tests/core/food.test.ts`, `tests/core/rest.test.ts`, `tests/e2e/shops.spec.ts`, `src/main.ts`
 - **Verify:** `npm test -- food rest && npm run test:e2e -- shops`; mọi test đạt, exit 0
 - **Edge cases:** EC2
 - **Blocked by:** T8, T10
@@ -453,9 +576,9 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T12.2 | positive | AC-FR16.2: giỏ có 3 con giá 42, 60, 450; bán tất cả | +552 Xu, giỏ rỗng | unit, e2e |
   | TC-T12.3 | negative | AC-FR16.3: giỏ rỗng; mở Thương Lái | hiện "Giỏ chưa có cá", nút bán mờ, Xu không đổi | unit, e2e |
   | TC-T12.4 | positive | AC-FR29.1: trên cầu ở Hồ Sinh Thái; bấm nút Thương Lái | nhân vật đi tới Thương Lái, tới nơi mới mở cửa hàng | e2e |
-  | TC-T12.5 | negative | AC-FR29.2: ở làng; nhìn 3 nút nhanh | cả 3 mờ, bấm không có tác dụng | e2e |
+  | TC-T12.5 | negative | AC-FR29.2: ở phố; nhìn 3 nút nhanh, rồi bấm từng nút | nút đầu ghi "Tiệm Câu" và đi tới đó; hai nút kia mờ, bấm không có tác dụng | e2e |
   | TC-T12.6 | negative | gửi `sellFish` với vị trí không có trong giỏ | `rejected`, Xu không đổi | unit |
-  | TC-T12.7 | positive | AC-FR19.1 bằng thao tác thật: trả phí vào Hồ Hoàng Hôn, câu được cá, bán 1 con, mua 1 món đồ ăn, quay lại hồ rồi F5 | Xu, giỏ, túi, cần, chỉ số và cảnh giữ nguyên; không trả phí lần hai | e2e |
+  | TC-T12.7 | positive | AC-FR19.1 bằng thao tác thật: trả phí vào Hồ Mũi Đá, câu được cá, bán 1 con, mua 1 món đồ ăn, quay lại hồ rồi F5 | Xu, giỏ, túi, cần, chỉ số và cảnh giữ nguyên; không trả phí lần hai | e2e |
   | TC-T12.8 | negative | duyệt mọi lệnh trong hợp đồng của Game; mỗi lệnh phải được ghi rõ là có hay không đổi tiến độ | lệnh đổi tiến độ nào cũng yêu cầu lưu; lệnh chưa được ghi thì test trượt, nên ticket sau thêm lệnh phải bổ sung | unit |
 
 - **Out of scope:** nâng cấp giá bán, thương lượng
@@ -489,7 +612,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T13.6 | positive | việc "1 con Hiếm hoặc VIP": câu 1 VIP | xong | unit |
   | TC-T13.7 | positive | việc "bán được 500 Xu": bán 300 rồi 250 Xu | xong; tiền thưởng không được tính vào số Xu bán | unit |
   | TC-T13.8 | positive | việc "5 con ở Hồ Sinh Thái": câu 4 con ở đó, 1 con ở hồ khác | đang 4/5 | unit |
-  | TC-T13.9 | positive | click bảng nhiệm vụ ở làng; bấm nút Nhiệm vụ trên HUD khi ở hồ | cả hai cách đều thấy 3 việc và tiến độ | e2e |
+  | TC-T13.9 | positive | click bảng nhiệm vụ ở phố; bấm nút Nhiệm vụ trên HUD khi ở hồ | cả hai cách đều thấy 3 việc và tiến độ | e2e |
   | TC-T13.10 | edge | AC-FR18.5: việc cũ "câu 10 con" đang 9/10, quăng câu lúc 23:59; việc mới có "câu 10 con"; câu được cá lúc 0:00 | việc cũ không được thưởng; việc mới là 1/10 | unit |
   | TC-T13.11 | edge | thắng QTE nhưng có 1 lần sai phím | không tính vào việc "thắng 5 QTE không sai phím" | unit |
   | TC-T13.12 | negative | mở lại game cùng ngày | không bốc lại, không thưởng lần hai | unit |
@@ -499,7 +622,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 
 - **Out of scope:** loại việc khác ngoài 6 loại của BR16
 - **Files:** `src/core/quests.ts`, `src/core/game.ts`, `src/ui/questBoard.ts`, `tests/core/quests.test.ts`, `tests/e2e/quests.spec.ts`, `src/main.ts`, `src/ui/hud.ts`, `src/ui/actionBar.ts`, `src/ui/preview.ts`, `ui-preview.html`, `tests/e2e/ui.spec.ts`, `vite.config.ts`
-- **Verify:** `npm test -- quests && npm run test:e2e -- quests`; mọi test đạt, exit 0
+- **Verify:** `npm test -- quests && npm run test:e2e -- quests ui`; mọi test đạt, exit 0
 - **Edge cases:** EC5, EC6
 - **Blocked by:** T12
 - **Blocks:** T14, T21
@@ -515,7 +638,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Goal:** Người chơi làm lại từ đầu an toàn, và mở hai tab không làm hỏng tiến độ.
 - **Acceptance criteria:**
   - SPEC: AC-FR21.1, AC-FR21.2, AC-FR21.3, AC-FR22.1, AC-FR22.2, AC-FR22.3
-  - và các test case riêng của ticket: TC-T14.7–TC-T14.8
+  - và các test case riêng của ticket: TC-T14.7–TC-T14.10
 - **Test cases:**
 
   | ID | Type | Given / input | Expected | Level |
@@ -525,9 +648,11 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T14.3 | edge | AC-FR21.3: tab A đang QTE; mở tab B, sau đó đóng B và tải lại tab A | lượt ở A bị hủy, chỉ mất mồi; tab A chơi tiếp được | e2e |
   | TC-T14.4 | positive | AC-FR22.1: 9.000 Xu, đã nhận thưởng 1 việc hôm nay; chơi lại từ đầu và xác nhận | về màn tạo nhân vật, sau đó 500 Xu; việc đã thưởng vẫn đánh dấu xong; số phiên và ngày chơi giữ nguyên; kỷ lục về 0 | unit, e2e |
   | TC-T14.5 | negative | AC-FR22.2: bảng xác nhận đang mở; bấm "Thôi" | không có gì thay đổi | unit, e2e |
-  | TC-T14.6 | edge | AC-FR22.3: việc trong ngày là câu 5 con ở Hồ Nguyệt Quang, đang 3/5; chơi lại từ đầu | việc đổi thành Hồ Sinh Thái, vẫn 3/5 | unit, e2e |
+  | TC-T14.6 | edge | AC-FR22.3: việc trong ngày là câu 5 con ở Hồ Tròn, đang 3/5; chơi lại từ đầu | việc đổi thành Hồ Sinh Thái, vẫn 3/5 | unit, e2e |
   | TC-T14.7 | negative | sau khi chơi lại, F5 ở màn tạo nhân vật | ván cũ không quay lại, phần giữ lại còn nguyên | e2e |
   | TC-T14.8 | negative | ghi phần giữ lại thất bại | bản lưu cũ không bị xóa, có báo lỗi | unit |
+  | TC-T14.9 | negative | bản trên đĩa cũ hơn ván đang chơi; `reset` ghi lỗi | ván đang chơi còn nguyên Xu mới, không tải lại trang, có báo lỗi | unit |
+  | TC-T14.10 | edge | hết chỗ nên không ghi được khóa chủ sở hữu, không có tab khác | vẫn mở được bản lưu; `write` trả `failed`, không báo "đang mở ở tab khác" | unit |
 
 - **Out of scope:** xuất hoặc nhập file lưu; việc đếm phiên (T19): ở đây dùng bản lưu mẫu đã có sẵn thống kê
 - **Files:** `src/core/reset.ts`, `src/core/game.ts`, `src/platform/saveStore.ts`, `src/ui/notices.ts`, `src/ui/settings.ts`, `tests/core/reset.test.ts`, `tests/platform/saveStore.test.ts`, `tests/e2e/tabs.spec.ts`, `tests/e2e/save.spec.ts`, `src/main.ts`
@@ -544,7 +669,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Priority:** Must
 - **Size:** L
 - **Covers:** FR23, FR11, AC-FR23.1, AC-FR23.2
-- **Goal:** Đủ 6 bộ đồ, 7 dáng, 8 mặt theo phong cách đã duyệt ở T2. Người chơi đổi đồ miễn phí.
+- **Goal:** Thêm bộ đồ 2 và 3 cho Nam và Nữ, dùng được với mọi dáng và mặt đã có, theo phong cách đã duyệt ở Q82. Người chơi đổi đồ miễn phí.
 - **Acceptance criteria:**
   - SPEC: AC-FR23.1, AC-FR23.2
   - và các test case riêng của ticket: TC-T15.3–TC-T15.5
@@ -555,41 +680,16 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T15.1 | positive | AC-FR23.1: Nam, bộ đồ 1; đổi sang Nữ, bộ đồ 2 | hình đổi ngay, Xu không đổi, F5 vẫn giữ | e2e |
   | TC-T15.2 | negative | AC-FR23.2: đang chờ cá; bấm vào nhân vật ở góc màn hình | không mở bảng đổi đồ | e2e |
   | TC-T15.3 | positive | tạo nhân vật Nữ, bộ đồ 2 rồi vào hồ | nhân vật trong game là Nữ, bộ đồ 2, có dáng đi và dáng cầm cần | e2e |
-  | TC-T15.4 | positive | ghép 6 bộ đồ × 7 dáng × 8 mặt | không thiếu mảnh, không vượt khung | unit |
+  | TC-T15.4 | positive | chụp trên `preview.html` 6 bộ đồ ở cả 7 dáng, và 8 mặt trên mỗi nhân vật | vẽ được mọi tổ hợp, 6 bộ đồ khác nhau ở mọi dáng | e2e |
   | TC-T15.5 | manual | chủ dự án xem đủ bộ | Nam/Nữ và 6 bộ khác hẳn nhau, nhận ra biểu cảm trong 1 giây; sau 3 vòng không đạt thì chuyển phương án dự phòng (Q77) | manual |
 
 - **Out of scope:** NPC, cảnh, cá
-- **Files:** `src/art/pieces.ts`, `src/art/outfits/*.ts`, `src/ui/outfitPanel.ts`, `src/render/renderer.ts`, `src/core/profile.ts`, `src/core/game.ts`, `tests/art/character.test.ts`, `tests/e2e/start.spec.ts`, `src/main.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`, `src/art/bakeCharacter.ts`
-- **Verify:** `npm test -- tests/art && npm run test:e2e -- start` rồi mở `preview.html`; mọi test đạt, exit 0
+- **Files:** `src/art/preview.ts`, `tests/e2e/art.spec.ts`, `src/art/character.ts`, `src/art/looks.ts`, `src/ui/outfitPanel.ts`, `src/render/renderer.ts`, `src/core/profile.ts`, `src/core/game.ts`, `tests/art/character.test.ts`, `tests/e2e/start.spec.ts`, `src/main.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
+- **Verify:** `npm test -- tests/art && npm run test:e2e -- start art` rồi mở `preview.html`; mọi test đạt, exit 0
 - **Edge cases:** none
-- **Blocked by:** T2, T8
+- **Blocked by:** T8, T26
 - **Blocks:** T23
 - **Parallel?** no
-- **Status:** todo
-
-### T16 — Vẽ 4 cảnh và 3 NPC
-
-- **Kind:** behavior
-- **Priority:** Must
-- **Size:** L
-- **Covers:** FR3, FR4
-- **Goal:** Thay hình tạm bằng làng, 3 hồ và 3 NPC, theo phong cách đã duyệt ở T2.
-- **Acceptance criteria:**
-  - mọi test case dưới đây đạt
-- **Test cases:**
-
-  | ID | Type | Given / input | Expected | Level |
-  |----|------|---------------|----------|-------|
-  | TC-T16.1 | positive | so điểm đứng của NPC, cây, cổng, vùng câu, cầu với sơ đồ cảnh | hình vẽ đúng tọa độ trong `scenes.ts` | unit |
-  | TC-T16.2 | manual | chủ dự án xem 4 cảnh | nhận ra ngay đang ở cảnh nào; sau 3 vòng không đạt thì chuyển phương án dự phòng (Q77) | manual |
-
-- **Out of scope:** hoạt ảnh ngoài mặt nước, lá rơi và đom đóm
-- **Files:** `src/art/scenes/*.ts`, `src/art/npcs.ts`, `src/render/renderer.ts`, `tests/art/scenes.test.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
-- **Verify:** `npm test -- tests/art` rồi mở `preview.html`; mọi test đạt, exit 0
-- **Edge cases:** none
-- **Blocked by:** T2, T5, T8
-- **Blocks:** T23
-- **Parallel?** yes
 - **Status:** todo
 
 ### T17 — Vẽ 16 loài cá và hiện trong kết quả, giỏ, cửa hàng
@@ -605,15 +705,15 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 
   | ID | Type | Given / input | Expected | Level |
   |----|------|---------------|----------|-------|
-  | TC-T17.1 | positive | duyệt 16 loài trong bảng cá | mỗi loài có hình riêng, không trùng nhau | unit |
+  | TC-T17.1 | positive | chụp trên `preview.html` hình của 16 loài trong bảng cá | mỗi loài có hình riêng, không trùng nhau | e2e |
   | TC-T17.2 | positive | câu được Cá rô rồi mở Thương Lái | cùng một hình ở thông báo, Hành trang và cửa hàng | e2e |
   | TC-T17.3 | manual | chủ dự án xem 16 hình | phân biệt được các loài; sau 3 vòng không đạt thì chuyển phương án dự phòng (Q77) | manual |
 
 - **Out of scope:** hoạt ảnh cá
-- **Files:** `src/art/fish.ts`, `src/ui/notices.ts`, `src/ui/inventory.ts`, `src/ui/fishShop.ts`, `tests/art/fish.test.ts`, `tests/e2e/shops.spec.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
-- **Verify:** `npm test -- tests/art && npm run test:e2e -- shops` rồi mở `preview.html`; mọi test đạt, exit 0
+- **Files:** `src/art/preview.ts`, `tests/e2e/art.spec.ts`, `src/art/fish.ts`, `src/ui/notices.ts`, `src/ui/inventory.ts`, `src/ui/fishShop.ts`, `tests/art/fish.test.ts`, `tests/e2e/shops.spec.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
+- **Verify:** `npm test -- tests/art && npm run test:e2e -- shops art` rồi mở `preview.html`; mọi test đạt, exit 0
 - **Edge cases:** none
-- **Blocked by:** T2, T8, T12
+- **Blocked by:** T8, T12, T26
 - **Blocks:** T23
 - **Parallel?** no
 - **Status:** todo
@@ -677,7 +777,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T19.14 | negative | ở màn tạo nhân vật 60 giây | thời gian đó không được cộng | unit |
 
 - **Out of scope:** gửi số liệu tự động
-- **Files:** `src/core/telemetry.ts`, `src/core/game.ts`, `src/ui/statsPanel.ts`, `src/ui/crashScreen.ts`, `src/main.ts`, `tests/core/telemetry.test.ts`, `tests/e2e/stats.spec.ts`, `src/ui/hud.ts`
+- **Files:** `src/core/telemetry.ts`, `src/core/game.ts`, `src/ui/statsPanel.ts`, `src/ui/crashScreen.ts`, `src/main.ts`, `tests/core/telemetry.test.ts`, `tests/e2e/stats.spec.ts`, `src/ui/hud.ts`, `src/core/types.ts`
 - **Verify:** `npm test -- telemetry && npm run test:e2e -- stats`; mọi test đạt, exit 0
 - **Edge cases:** none
 - **Blocked by:** T7
@@ -691,14 +791,14 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Priority:** Must
 - **Size:** S
 - **Covers:** FR2, AC-FR2.1, AC-FR2.2
-- **Goal:** Người chơi mới biết đi vào cổng Hồ Sinh Thái, câu, bán và nghỉ; ai biết rồi thì bỏ qua.
+- **Goal:** Người chơi mới biết ra bến xe đi Hồ Sinh Thái, câu, bán và nghỉ; ai biết rồi thì bỏ qua.
 - **Acceptance criteria:**
   - SPEC: AC-FR2.1, AC-FR2.2
 - **Test cases:**
 
   | ID | Type | Given / input | Expected | Level |
   |----|------|---------------|----------|-------|
-  | TC-T20.1 | positive | AC-FR2.1: vừa tạo nhân vật; xem hết các bảng | bảng cuối chỉ tới cổng Hồ Sinh Thái; tải lại không tự hiện lại | e2e |
+  | TC-T20.1 | positive | AC-FR2.1: vừa tạo nhân vật; xem hết các bảng | bảng cuối chỉ tới bến xe đi Hồ Sinh Thái; tải lại không tự hiện lại | e2e |
   | TC-T20.2 | negative | AC-FR2.2: hướng dẫn đang mở; bấm "Bỏ qua" | đóng ngay, không có thưởng hay mất gì; nút "?" mở lại được | e2e |
 
 - **Out of scope:** hướng dẫn tương tác từng bước
@@ -724,7 +824,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | ID | Type | Given / input | Expected | Level |
   |----|------|---------------|----------|-------|
   | TC-T21.1 | positive | 1.000 ván, mỗi ván 500 lượt, chọn hành động hợp lệ ngẫu nhiên. Kẹt nghĩa là không quăng câu được dù đã thử: bán hết cá, xin mồi cơm, sửa cần kể cả miễn phí, đổi sang Cần tre, nghỉ 60 giây | 0 ván kẹt | simulation |
-  | TC-T21.2 | positive | thắng 85%, 18 giây mỗi lượt; thắng 60%, 25 giây mỗi lượt. Cả hai: mồi cơm, luôn sửa cần, mua đồ ăn bù thể lực, có 500 Xu nhiệm vụ của 1 ngày, 1.500 ván, hạt giống cố định; mua theo thứ tự rẻ trước: Cần trúc, Hồ Hoàng Hôn, Cần sắt, Hồ Nguyệt Quang, Cần carbon, Cần VIP; luôn câu ở hồ tốt nhất đã mở mãi | trung vị nằm trong 90–190 phút | simulation |
+  | TC-T21.2 | positive | thắng 85%, 18 giây mỗi lượt; thắng 60%, 25 giây mỗi lượt. Cả hai: mồi cơm, luôn sửa cần, mua đồ ăn bù thể lực, có 500 Xu nhiệm vụ của 1 ngày, 1.500 ván, hạt giống cố định; mua theo thứ tự rẻ trước: Cần trúc, Hồ Mũi Đá, Cần sắt, Hồ Tròn, Cần carbon, Cần VIP; luôn câu ở hồ tốt nhất đã mở mãi | trung vị nằm trong 90–190 phút | simulation |
   | TC-T21.3 | edge | bắt đầu với Cần tre 0/30, 0 Xu, 0 mồi, giỏ rỗng, thể lực 0 | câu lại được | simulation |
   | TC-T21.4 | manual | chủ dự án chơi thử mốc M3 trong 15 phút | ghi nhận xét về độ khó và tốc độ kiếm Xu vào file verify | manual |
 
@@ -780,19 +880,19 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | ID | Type | Given / input | Expected | Level |
   |----|------|---------------|----------|-------|
   | TC-T23.1 | negative | bản build thật chạy sau middleware ở máy cục bộ, chơi 1 lượt câu, mở mọi bảng | 0 lỗi CSP, 0 lỗi console, 0 request tới tên miền khác | e2e |
-  | TC-T23.2 | positive | câu cá 60 giây trên Chromium ở máy phát triển | trung bình từ 58 FPS, 95% khung dưới 20 ms | e2e |
+  | TC-T23.2 | positive | câu cá 60 giây ở Hồ Tròn lúc 18:45, khung phóng 1,63 lần, trên Chromium ở máy phát triển | trung bình từ 58 FPS, 95% khung dưới 20 ms | e2e |
   | TC-T23.3 | positive | mạng 10 Mbps, chưa có bộ nhớ đệm | chơi được trong 3 giây | e2e |
-  | TC-T23.4 | positive | đứng ở chỗ câu, chỉ dùng bàn phím | chơi trọn 1 lượt câu | e2e |
+  | TC-T23.4 | positive | chỉ dùng bàn phím: đứng ở chỗ câu chơi 1 lượt; mở và đóng từng bảng | chơi trọn 1 lượt; mọi bảng có nút được chọn khi mở, Tab không ra ngoài, Esc đóng trừ bảng bắt buộc | e2e |
   | TC-T23.5 | negative | click nút HUD rồi bấm Space; gõ tên có chữ W | nút không bị bấm lại; chữ W vào ô tên | e2e |
   | TC-T23.6 | positive | bảng màu chữ và nền | tương phản từ 4.5:1, chữ từ 12px | unit |
-  | TC-T23.7 | manual | Edge, bản liền trước của Chrome và Firefox, laptop thật | chủ dự án tự thử theo danh sách kiểm: 0 lỗi console, chơi trọn 1 lượt; trên laptop 4 nhân, 8 GB RAM, card tích hợp: chơi 15 phút, và bật bộ đếm ở bản build test trong 60 giây câu cá, ghi FPS trung bình và phân vị 95 (ngưỡng: từ 58 FPS, dưới 20 ms) vào file verify | manual |
+  | TC-T23.7 | manual | Edge, bản liền trước của Chrome và Firefox, laptop thật | chủ dự án tự thử theo danh sách kiểm: 0 lỗi console, chơi trọn 1 lượt; trên laptop 4 nhân, 8 GB RAM, card tích hợp: chơi 15 phút, và bật bộ đếm ở bản build test trong 60 giây câu cá ở Hồ Tròn lúc 18:45, ghi FPS trung bình và phân vị 95 (ngưỡng: từ 58 FPS, dưới 20 ms) vào file verify | manual |
   | TC-T23.8 | positive | tắt tiếng, chơi 1 lượt, chơi lại từ đầu, tạo nhân vật mới | vẫn tắt tiếng, số phiên và ngày chơi giữ nguyên, hướng dẫn hiện lại | e2e |
 
 - **Out of scope:** Safari, mobile
 - **Files:** phần chậm hoặc lỗi trong `src/`, `tests/e2e/network.spec.ts`, `tests/e2e/performance.spec.ts`, `tests/e2e/keyboard.spec.ts`, `tests/ui/contrast.test.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`, `tests/e2e/save.spec.ts`, `playwright.config.ts`
 - **Verify:** `npm run test:e2e` (toàn bộ, Chromium và Firefox) và `npm test -- contrast`; mọi test đạt, exit 0
 - **Edge cases:** none
-- **Blocked by:** T14, T15, T16, T17, T18, T19, T20, T22
+- **Blocked by:** T14, T15, T26, T17, T18, T19, T20, T22
 - **Blocks:** T24
 - **Parallel?** no
 - **Status:** todo

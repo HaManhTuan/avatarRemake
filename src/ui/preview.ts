@@ -2,7 +2,8 @@
 import { bakeCharacter } from '../art/bakeCharacter.ts';
 import { drawFrame, drawName, toCanvas } from '../art/canvas.ts';
 import { type Face, loadArt, piece, type Pose } from '../art/pieces.ts';
-import { drawEcoLake, ECO_NPCS, ECO_SPOTS } from '../art/scenes/ecoLake.ts';
+import { bakeScene, flatten } from '../art/bakeScene.ts';
+import { SCENES } from '../core/data/scenes.ts';
 import { type ActionBarProps, createActionBar } from './actionBar.ts';
 import { h } from './dom.ts';
 import { createHud, type HudProps } from './hud.ts';
@@ -12,13 +13,10 @@ import { questBoard } from './questBoard.ts';
 import { rodShop } from './rodShop.ts';
 
 await loadArt();
-const lake = toCanvas(drawEcoLake());
+const lake = toCanvas(flatten(bakeScene('lake_eco')));
 const boy = bakeCharacter({ gender: 'male', outfit: 1 });
-const npcs = [
-  [bakeCharacter({ gender: 'male', outfit: 'LaoNgu' }).frame('stand', 'normal'), ECO_NPCS.rod],
-  [bakeCharacter({ gender: 'female', outfit: 'HangRong' }).frame('stand', 'normal'), ECO_NPCS.food],
-  [bakeCharacter({ gender: 'male', outfit: 'ThuongLai' }).frame('stand', 'normal'), ECO_NPCS.fish],
-] as const;
+const NPC_LOOKS = [{ gender: 'male', outfit: 'LaoNgu' }, { gender: 'female', outfit: 'HangRong' }, { gender: 'male', outfit: 'ThuongLai' }] as const;
+const npcs = SCENES.lake_eco.npcs.map((at, i) => [bakeCharacter(NPC_LOOKS[i]!).frame('stand', 'normal'), at] as const);
 const noop = () => {};
 
 const HUD: HudProps = { sceneName: 'Hồ Sinh Thái', xu: 1240, stamina: 76, satiety: 58, durability: 41, durabilityMax: 60, baitName: 'Mồi cơm', baitCount: 9, basketCount: 3 };
@@ -41,7 +39,7 @@ function sample(s: Sample) {
   ctx.scale(2, 2);
   ctx.drawImage(lake, 0, 0);
   for (const [who, at] of npcs) drawFrame(ctx, who, at.x, at.y);
-  const { x, y } = ECO_SPOTS.left;
+  const { x, y } = { x: 80, y: 182 };
   drawFrame(ctx, boy.frame(s.pose, s.face), x, y);
   drawName(ctx, 'Bờm_9x', x, y);
   if (s.bubble) ctx.drawImage(toCanvas(piece(`bubble/${s.bubble}`)), x + 10, y - 74);

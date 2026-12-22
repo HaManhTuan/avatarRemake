@@ -1,6 +1,8 @@
 import { FRAME } from './bakeCharacter.ts';
 import type { Pixels } from './pixelArt.ts';
 
+const baked = new WeakMap<Pixels, HTMLCanvasElement>();
+
 /** Đưa hình điểm ảnh vào một canvas để trình duyệt chép được. */
 export function toCanvas(p: Pixels): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -15,7 +17,9 @@ export function drawFrame(ctx: CanvasRenderingContext2D, frame: Pixels, x: numbe
   ctx.save();
   ctx.translate(x, y);
   if (faceLeft) ctx.scale(-1, 1);
-  ctx.drawImage(toCanvas(frame), -FRAME.anchorX, -FRAME.anchorY);
+  let image = baked.get(frame);
+  if (!image) baked.set(frame, (image = toCanvas(frame)));
+  ctx.drawImage(image, -FRAME.anchorX, -FRAME.anchorY);
   ctx.restore();
 }
 

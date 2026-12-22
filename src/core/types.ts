@@ -2,7 +2,7 @@ import type { BaitId } from './data/baits.ts';
 import type { FoodId } from './data/foods.ts';
 import type { LakeId } from './data/lakes.ts';
 import type { RodId } from './data/rods.ts';
-import type { CaughtFish, DayStats, Gender, Profile, Quest, Save, SceneId } from './save.ts';
+import type { Carry, CaughtFish, DayStats, Gender, Profile, Quest, Save, SceneId } from './save.ts';
 
 export type Arrow = 'up' | 'down' | 'left' | 'right';
 export type Facing = 'left' | 'right';
@@ -13,7 +13,7 @@ export interface Point {
 
 export type NpcId = 'rod_shop' | 'food_shop' | 'fish_shop';
 /** Vật thể click được trong cảnh; đi tới nơi thì tương tác. */
-export type TargetId = NpcId | 'tree' | 'bridge' | 'quest_board' | 'gate_village' | `gate_${LakeId}`;
+export type TargetId = NpcId | 'tree' | 'quest_board' | 'gate_village' | `gate_${LakeId}`;
 export type PanelId = NpcId | 'gate' | 'quests' | 'inventory' | 'stats' | 'outfit' | 'settings' | 'guide';
 
 export type Command =
@@ -53,9 +53,6 @@ export interface Rejection {
 export type Allowed = { ok: true } | ({ ok: false } & Rejection);
 
 export type TurnOutcome = 'won' | 'lost' | 'missed';
-
-/** Phần giữ lại khi chơi lại từ đầu (BR17). */
-export type Carry = Pick<Save, 'quests' | 'telemetry' | 'settings'>;
 
 export type GameEvent =
   | { type: 'profileCreated' }
@@ -100,6 +97,8 @@ export interface GameView {
   float: Readonly<Point> | null;
   mood: Readonly<Mood>;
   openPanel: PanelId | null;
+  /** Hồ của bảng phí đang mở. */
+  gate: LakeId | null;
   hud: Readonly<{
     xu: number; stamina: number; hunger: number; durability: number; maxDurability: number;
     baitId: BaitId; baitCount: number; basketCount: number; sceneName: string;

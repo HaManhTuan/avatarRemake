@@ -1,10 +1,10 @@
 import { blank, flipRows, fromRows, mirrored, type Palette, type Pixels, stamp } from './pixelArt.ts';
 
 export type Gender = 'male' | 'female';
-export type Pose = 'stand' | 'rod' | 'droop' | 'lean';
+export type Pose = 'stand' | 'walk1' | 'pass' | 'walk2' | 'rod' | 'droop' | 'lean';
 export type Face = 'normal' | 'yawn' | 'happy' | 'sad' | 'shock' | 'tired';
 
-export const SAMPLE_POSES: Pose[] = ['stand', 'rod', 'droop', 'lean'];
+export const SAMPLE_POSES: Pose[] = ['stand', 'walk1', 'pass', 'walk2', 'rod', 'droop', 'lean'];
 export const SAMPLE_FACES: Face[] = ['normal', 'yawn', 'happy', 'sad', 'shock', 'tired'];
 
 // ---- Màu dùng chung ----
@@ -138,13 +138,92 @@ function drawFace(gender: Gender, face: Face): Pixels {
 interface Outfit {
   palette: Palette;
   body: string[]; // 18x24
+  /** Số dòng đầu của `body` giữ nguyên khi đi; phần dưới thay bằng chân bước. */
+  hem: number;
+  /** Chân nhìn chếch, mặt quay sang phải. Bước sải thấp hơn một dòng vì người nhún xuống. */
+  legs: { stride: string[]; pass: string[] };
   hairFront: string[]; // 26 rộng
   hairBack?: string[]; // 32 rộng
 }
 
+const SHORTS: Pick<Outfit, 'hem' | 'legs'> = {
+  hem: 10,
+  legs: {
+    stride: [
+      '..KLLLLLLLLLLLLK..',
+      '..KLLLLLLLLLLLLK..',
+      '.KlllLLLLLLLLLLK..',
+      'KllllKKKLLLLLLLK..',
+      'KlllK...KLLLLLLK..',
+      'KssK.....KKSSSSK..',
+      'KssK.......KSSSK..',
+      'KWWK........KSSK..',
+      'KOOK........KWWK..',
+      'KOOOK.......KOOOK.',
+      'KWOOK.......KOOOOK',
+      '.KKKK.......KWWWWK',
+      '............KKKKKK',
+    ],
+    pass: [
+      '..KLLLLLLLLLLLLK..',
+      '...KLLLLLLLLLLK...',
+      '...KLLLLLLLLLLK...',
+      '...KllLLLLLLLK....',
+      '..KllllKLLLLLK....',
+      '..KssKKKSSSSK.....',
+      '.KssK..KSSSK......',
+      'KOWK...KSSSK......',
+      'KOOK...KsSSK......',
+      'KOOK...KWWWK......',
+      '.KK....KOOOOK.....',
+      '.......KOOOOOK....',
+      '.......KWWWWWK....',
+      '.......KKKKKKK....',
+    ],
+  },
+};
+const SKIRT: Pick<Outfit, 'hem' | 'legs'> = {
+  hem: 16,
+  legs: {
+    stride: [
+      '..KssK....KSSK....',
+      '.KssK......KSSK...',
+      'KWWK........KWWK..',
+      'KOOK........KOOOK.',
+      'KOOOK.......KOOOOK',
+      '.KKKK.......KOOOOK',
+      '............KKKKKK',
+    ],
+    pass: [
+      '...KssKKSSK.......',
+      '..KssK.KSSK.......',
+      '.KWWK..KSSK.......',
+      '.KOOK..KWWK.......',
+      '.KOOK..KWWK.......',
+      '..KK...KOOOK......',
+      '.......KOOOOK.....',
+      '.......KKKKKK.....',
+    ],
+  },
+};
+/** Đổi chân trước với chân sau: chân ở xa luôn sẫm hơn. */
+const SWAP: Record<string, string> = { L: 'l', l: 'L', S: 's', s: 'S' };
+const otherLeg = (rows: string[]) => rows.map((r) => r.replace(/[LlSs]/g, (c) => SWAP[c]!));
+
+/** Thân theo dáng; ngoài lúc đi thì mọi dáng dùng chung một thân. */
+export function bodyRows(o: Outfit, pose: Pose): string[] {
+  const top = o.body.slice(0, o.hem);
+  if (pose === 'walk1') return [...top, ...o.legs.stride];
+  if (pose === 'walk2') return [...top, ...otherLeg(o.legs.stride)];
+  if (pose === 'pass') return [...top, ...o.legs.pass];
+  return o.body;
+}
+export const isWalk = (pose: Pose): boolean => pose === 'walk1' || pose === 'walk2' || pose === 'pass';
+
 const OUTFITS: Record<'male1' | 'female1', Outfit> = {
   // Áo thun kẻ, quần lửng
   male1: {
+    ...SHORTS,
     palette: {
       A: '#3f8fe0', a: '#2b69b4', B: '#ffffff', L: '#c98a45', l: '#a06a30', O: '#e2473f', Y: '#ffd34d',
       H: '#4b3026', h: '#33201a', i: '#7d5540',
@@ -195,6 +274,7 @@ const OUTFITS: Record<'male1' | 'female1', Outfit> = {
   },
   // Váy yếm, tóc hai chùm
   female1: {
+    ...SKIRT,
     palette: {
       A: '#ff6f9f', a: '#d94a7c', B: '#fff4e0', L: '#ff6f9f', l: '#d94a7c', O: '#b23a6a', Y: '#ffd34d',
       H: '#b8632c', h: '#8a441c', i: '#e59a55',
@@ -265,6 +345,7 @@ const OUTFITS: Record<'male1' | 'female1', Outfit> = {
 const NPCS: Record<string, Outfit> = {
   maleLaoNgu: {
     palette: { A: '#7a8f9c', a: '#5c707d', B: '#8fa5b2', L: '#5a6b52', l: '#43523e', O: '#8a5630', Y: '#f2d58a', y: '#d3aa58', H: '#e8edf0', h: '#b9c4ca', w: '#cfd8dc' },
+    ...SHORTS,
     body: OUTFITS.male1.body,
     hairFront: mirrored([
       '............K',
@@ -296,6 +377,7 @@ const NPCS: Record<string, Outfit> = {
   },
   femaleHangRong: {
     palette: { A: '#8a5fc0', a: '#6a449c', B: '#c9a8ea', L: '#33304a', l: '#33304a', O: '#5a3820', Y: '#f2d58a', y: '#d3aa58', H: '#3a2620', h: '#251713' },
+    ...SKIRT,
     body: OUTFITS.female1.body,
     hairFront: mirrored([
       '............K',
@@ -319,6 +401,7 @@ const NPCS: Record<string, Outfit> = {
   },
   maleThuongLai: {
     palette: { A: '#e8a33c', a: '#c07f22', B: '#fff4e0', L: '#3d5a80', l: '#2c4361', O: '#5a3820', R: '#2f7d5a', r: '#215c41', Y: '#ffd34d', H: '#3a2620', h: '#251713' },
+    ...SHORTS,
     body: OUTFITS.male1.body,
     hairFront: mirrored([
       '.............',
@@ -347,6 +430,7 @@ const NPCS: Record<string, Outfit> = {
 
 // ---- Tay, theo dáng. Vẽ tay trái; tay phải soi gương nếu không khai báo riêng ----
 const ARM_DOWN = ['.KKK', 'KAAK', 'KAAK', 'KAAK', 'KaaK', 'KSSK', 'KSSK', 'KSSK', 'KssK', '.KK.'];
+const ARM_SWING = ['...KKK', '..KAAK', '..KAAK', '.KAAK.', '.KSSK.', 'KSSK..', 'KSSK..', '.KK...'];
 const ARM_UP = ['.KK...', 'KSSK..', 'KSSK..', '.KSSK.', '.KSAAK', '..KAAA', '...KKK'];
 const ARM_FRONT = ['KKKKKKKKK.', 'AAAAKSSSSK', 'AAAAKSSSSK', 'KKKKKKKKK.'];
 
@@ -363,6 +447,25 @@ interface PoseDef {
 
 export const POSES: Record<Pose, PoseDef> = {
   stand: {
+    head: { x: 5, y: 6 },
+    body: { x: 7, y: 22 },
+    armLeft: { rows: ARM_DOWN, x: 6, y: 24 },
+    armRight: { rows: flipRows(ARM_DOWN), x: 22, y: 24 },
+  },
+  // Tay đánh ngược với chân: nhịp 1 dang ra hai phía, nhịp 2 khép vào trước bụng.
+  walk1: {
+    head: { x: 5, y: 7 },
+    body: { x: 7, y: 23 },
+    armLeft: { rows: ARM_SWING, x: 3, y: 25 },
+    armRight: { rows: flipRows(ARM_SWING), x: 22, y: 25 },
+  },
+  walk2: {
+    head: { x: 5, y: 7 },
+    body: { x: 7, y: 23 },
+    armLeft: { rows: flipRows(ARM_SWING), x: 7, y: 25 },
+    armRight: { rows: ARM_SWING, x: 19, y: 25 },
+  },
+  pass: {
     head: { x: 5, y: 6 },
     body: { x: 7, y: 22 },
     armLeft: { rows: ARM_DOWN, x: 6, y: 24 },
@@ -427,13 +530,22 @@ export async function loadArt(): Promise<void> {
   if (cache.size) return;
   cache.set('head', fromRows(HEAD, BASE));
   for (const g of ['male', 'female'] as const)
-    for (const face of SAMPLE_FACES) cache.set(`face/${g}/${face}`, drawFace(g, face));
+    for (const face of SAMPLE_FACES) {
+      const front = drawFace(g, face);
+      cache.set(`face/${g}/${face}`, front);
+      // quay mặt chếch theo hướng đi
+      const turned = blank(front.width, front.height);
+      stamp(turned, front, 2, 0);
+      // phần khuất sau má bên kia
+      for (let y = 0; y < turned.height; y++) turned.data.fill(0, (y * 20 + (y < 7 ? 19 : 17)) * 4, (y + 1) * 20 * 4);
+      cache.set(`face/${g}/${face}/turned`, turned);
+    }
   for (const [name, o] of Object.entries({ ...OUTFITS, ...NPCS })) {
     const pal = { ...BASE, ...o.palette };
-    cache.set(`${name}/body`, fromRows(o.body, pal));
     cache.set(`${name}/hairFront`, fromRows(o.hairFront, pal));
     if (o.hairBack) cache.set(`${name}/hairBack`, fromRows(o.hairBack, pal));
     for (const pose of SAMPLE_POSES) {
+      cache.set(`${name}/body/${pose}`, fromRows(bodyRows(o, pose), pal));
       cache.set(`${name}/armLeft/${pose}`, fromRows(POSES[pose].armLeft.rows, pal));
       cache.set(`${name}/armRight/${pose}`, fromRows(POSES[pose].armRight.rows, pal));
     }

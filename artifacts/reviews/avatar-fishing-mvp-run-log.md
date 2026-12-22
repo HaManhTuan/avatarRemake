@@ -11,12 +11,12 @@ The status table is updated in place (one row per phase). **Entries are append-o
 |-------|-------|----------------|--------|-------|
 | discover | `discover` | `/wf:greenfield` | done | Q1–Q72, SPEC đã duyệt |
 | lock-scope | `lock-scope` | `/wf:greenfield` | done | phạm vi nằm trong SPEC đã duyệt |
-| design | `write-design` | `/wf:greenfield` | done | DESIGN và 3 ADR đã duyệt |
-| artifact review | `artifact-review` | `/wf:greenfield` | done | vòng 1 spec, 2–3 design, 4–5 plan: 0 blocker còn mở, 67/67 finding đã sửa |
+| design | `write-design` | `/wf:greenfield` | doing | bản Q82–Q90 và ADR 0004 chờ user duyệt |
+| artifact review | `artifact-review` | `/wf:greenfield` | done | vòng 1 spec, 2–3 design, 4–5 plan, 6–9 sửa đổi: vòng 10 sau Q82–Q90: 0 blocker còn mở, 133/133 finding đã sửa |
 | plan | `write-plan` | `/wf:greenfield` | done | user duyệt 2026-12-22 |
 | risks | `risk-assess` | `/wf:greenfield` | done | user duyệt 2026-12-22 |
 | tickets | `to-tickets` | `/wf:greenfield` | done | user duyệt 2026-12-22 |
-| implement | `implement` | `/wf:greenfield` | doing | T1, T2 |
+| implement | `implement` | `/wf:greenfield` | doing | T1–T5 xong, tiếp theo T25, T16, T26 rồi T6; chờ duyệt tài liệu |
 | review | `dual-review` | | todo | |
 | verify | `verify` | | todo | |
 | ship | `ship` | | todo | |
@@ -150,3 +150,59 @@ The status table is updated in place (one row per phase). **Entries are append-o
 - **Skill:** `implement`, `tdd`
 - **Outcome:** Có hợp đồng của Game, bảng số, bản lưu, nguồn ngẫu nhiên và đồng hồ. Mô phỏng ra 89 phút, dưới ngưỡng 90; chủ dự án chọn Cần VIP 63.000 Xu (Q78). typecheck exit 0, 60 unit, 1 mô phỏng, 22 e2e qua. SPEC đổi giá nên đang review lại.
 - **Artifacts:** `src/core/`, `tests/core/`, `tests/sim/tables.test.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
+
+### 2026-12-22 — review vòng 7 và 8, bắt đầu T4
+
+- **Entry command:** _(implicit — user nói "Đã commit xong, làm tiếp T4")_
+- **Skill:** `artifact-review`, `implement`, `tdd`
+- **Outcome:** SPEC: 4 minor. DESIGN: 2 major, 3 minor. Đã sửa cả 9, gồm Q79, Q80. Chốt hợp đồng `createGame` trước khi viết T4.
+- **Artifacts:** `artifacts/reviews/avatar-fishing-mvp-spec-review.md`, `artifacts/specs/avatar-fishing-mvp.md`, `artifacts/designs/avatar-fishing-mvp.md`
+
+### 2026-12-22 — T4
+
+- **Entry command:** _(implicit — user nói "Đã commit xong, làm tiếp T4")_
+- **Skill:** `implement`, `tdd`
+- **Outcome:** Tạo nhân vật, tự lưu, mở lại, báo bản lưu hỏng hoặc bị chặn. typecheck exit 0, 86 unit, 1 mô phỏng, 36 e2e qua. Thêm `snapshot()` vào Game so với DESIGN; đã ghi vào DESIGN, đang review lại.
+- **Artifacts:** `src/core/game.ts`, `src/platform/`, `src/render/renderer.ts`, `src/ui/createProfile.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
+
+### 2026-12-22 — review vòng 9, TC-T4.11 và T5
+
+- **Entry command:** _(implicit — tiếp tục sau T4)_
+- **Skill:** `artifact-review`, `implement`, `tdd`
+- **Outcome:** DESIGN vòng 9: 1 major, 3 minor, đã sửa cả 4. Tự lưu dừng hẳn khi game gặp lỗi. Đi lại, cổng và phí vào 3 hồ chạy được; cảnh hồ tách lớp mà hình không đổi. typecheck exit 0, 121 unit, 1 mô phỏng, 54 e2e qua. Làng, 2 hồ sau và dáng đi còn là hình tạm (T15, T16).
+- **Artifacts:** `src/core/world.ts`, `src/core/lakes.ts`, `src/core/data/scenes.ts`, `src/art/bakeScene.ts`, `src/render/`, `src/ui/gatePanel.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
+
+### 2026-12-22 — vẽ lại cổng làng, thêm dáng bước đi
+
+- **Entry command:** _(implicit — user nói "Cổng làng quá xấu và sơ xài… tôi cần rõ action bươc đi như game avatar")_
+- **Skill:** `implement`, `tdd`
+- **Outcome:** Vẽ lại cảnh làng với 3 cổng, thêm 3 dáng đi. typecheck exit 0, 125 unit, 1 mô phỏng, 54 e2e qua. Làm sớm một phần T15, T16 theo yêu cầu của user. Lệch tài liệu, chưa sửa SPEC và DESIGN: DESIGN ghi 2 dáng đi, giờ là 3; SPEC ghi chưa vẽ thêm hình trước khi chơi thử QTE. Chờ user duyệt hình.
+- **Artifacts:** `src/art/scenes/village.ts`, `src/art/scenes/kit.ts`, `src/art/pieces.ts`, `src/render/gait.ts`, `artifacts/reviews/art-samples/`
+
+### 2026-12-22 — mẫu phong cách hiện đại, vòng 1
+
+- **Entry command:** _(implicit — user nói "Tôi muốn thay đổi hết thành phong cách hiện đại…", rồi "Nét mịn độ phân giải cao, bạn vẽ mẫu trước đi")_
+- **Skill:** _(mẫu thử hình, chưa nối vào game)_
+- **Outcome:** Trang mẫu riêng: góc công viên hồ câu trong thành phố, 2 nhân vật cử động theo khớp, có buổi tối. Vẫn dùng Canvas 2D, không thêm engine. typecheck exit 0, unit qua; không chạy lại e2e vì code game không đổi. Nếu user duyệt thì phải sửa SPEC, DESIGN và ADR về hình rồi review lại.
+- **Artifacts:** `modern-preview.html`, `src/proto/`, `artifacts/reviews/art-samples/`
+
+### 2026-12-22 — mẫu phong cách hiện đại, vòng 2
+
+- **Entry command:** _(implicit — user gửi 2 ảnh game cũ và nói "Phong cách hiện đại như vậy. hơn nữa chỗ cổng lang thay bằng bến xe bus như bản game cũ")_
+- **Skill:** _(mẫu thử hình, chưa nối vào game)_
+- **Outcome:** Khu phố có bến xe buýt và hồ câu, vẽ mới theo bố cục ảnh. Một bến xe buýt thay 3 cổng, chọn hồ bằng bảng tuyến; đây là đổi luồng FR4 nên cần Amendment. Hồ dùng đúng sơ đồ `scenes.ts`. typecheck exit 0, 125 unit, 1 mô phỏng, 54 e2e của game qua; mẫu chưa có test tự động. Chờ user duyệt.
+- **Artifacts:** `modern-preview.html`, `src/proto/`, `artifacts/reviews/art-samples/`
+
+### 2026-12-22 — mẫu phong cách hiện đại, vòng 3
+
+- **Entry command:** _(implicit — user gửi ảnh hồ mũi đất, nói "1 hồ có cầu, 1 hồ như ảnh trên, 1 hồ tròn và người câu có thể câu xung quanh . Còn hoàng hôn, đêm, ngày thì auto theo thời gian thực khi người dùng chơi")_
+- **Skill:** _(mẫu thử hình, chưa nối vào game)_
+- **Outcome:** Ba hồ có sơ đồ riêng, trời đổi theo giờ máy. Trái với Q73 (3 hồ chung sơ đồ) và BR6 (3 chỗ câu), hồ tròn cần luật đi vòng mà `world.ts` chưa có; phải ghi Amendment cho SPEC và DESIGN nếu user duyệt. typecheck exit 0, 125 unit, 1 mô phỏng, 54 e2e của game qua; mẫu chưa có test tự động.
+- **Artifacts:** `modern-preview.html`, `src/proto/`, `artifacts/reviews/art-samples/`
+
+### 2026-12-22 — sửa SPEC, DESIGN, PLAN, TICKETS theo phong cách hiện đại
+
+- **Entry command:** _(implicit — user nói "ok. Dồng ý tất cả", rồi "dùng agent game-ui-ux verify lại để cho hợp lý")_
+- **Skill:** `artifact-review` vòng 10, `game-ui-ux`
+- **Outcome:** Thêm Q82–Q90, FR30, FR31, BR20, ADR 0004, T25, T26; T16 viết lại. 0 blocker, 11 major, 17 minor, đã sửa cả 28 cùng 7 điểm giao diện. Lint ok. SPEC, DESIGN, PLAN ở trạng thái draft, chờ user duyệt. `npm test` trượt 2 test vì tên hồ, T25 sửa. Code game không đổi.
+- **Artifacts:** `artifacts/{research,specs,designs,plans,tickets}/avatar-fishing-mvp.md`, `docs/adr/0004-hinh-net-min-ve-theo-khop.md`, `GLOSSARY.md`

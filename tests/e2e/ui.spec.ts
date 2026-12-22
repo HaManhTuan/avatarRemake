@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test';
-import { expect, test } from '../setup.ts';
+import { CSP, expect, test } from '../setup.ts';
 
 // Trang mẫu giao diện, chỉ có trong bản build test. Dữ liệu mẫu, chưa nối luật game.
 test.beforeEach(async ({ page }) => {
@@ -73,7 +73,7 @@ test('chạy được dưới CSP chỉ cho cùng tên miền', async ({ page })
     const res = await route.fetch();
     // bỏ <style> riêng của trang mẫu; game thật không có
     const body = (await res.text()).replace(/<style>[\s\S]*?<\/style>/, '');
-    await route.fulfill({ response: res, body, headers: { ...res.headers(), 'content-security-policy': "default-src 'self'; img-src 'self' data:" } });
+    await route.fulfill({ response: res, body, headers: { ...res.headers(), 'content-security-policy': CSP } });
   });
   await page.reload();
   await page.waitForSelector('body[data-ready]');

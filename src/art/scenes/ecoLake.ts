@@ -1,81 +1,26 @@
-import { blank, fromRows, type Palette, type Pixels, plot, stamp } from '../pixelArt.ts';
+import { SCENES } from '../../core/data/scenes.ts';
+import type { SceneArt } from '../bakeScene.ts';
+import { blank, fromRows, type Pixels, stamp } from '../pixelArt.ts';
+import { BASKET, BOAT, brushes, dither, DUCK, H, HOUSE, noise, PALM, PROPS, W } from './kit.ts';
 
-const W = 480;
-const H = 240;
-
-/** Chỗ đứng câu, tính theo bàn chân: hai bờ và trên cầu. `face` là hướng quay mặt ra ao. */
-export const ECO_SPOTS = {
-  left: { x: 80, y: 182, face: 'right' },
-  right: { x: 400, y: 182, face: 'left' },
-  bridge: { x: 240, y: 142, face: 'right' },
-} as const;
-/** Chỗ đứng của 3 NPC. */
-export const ECO_NPCS = { rod: { x: 424, y: 116 }, food: { x: 224, y: 232 }, fish: { x: 340, y: 232 } } as const;
-
-const PROPS: Palette = {
-  K: '#4a2a20', B: '#a86c3b', b: '#7c4e2c', D: '#d39a5c', Y: '#f2d58a', y: '#d3aa58', W: '#ffffff', w: '#dfe8ea', R: '#e2473f', r: '#b2322d',
-  G: '#4fab45', g: '#2c7434', L: '#7fd055', O: '#f5a02c', P: '#ff8fb4', S: '#c5ccd4', s: '#8b939e', C: '#6cc6f5', c: '#3a8fc4',
-};
-const DUCK = ['..KKK.....', '.KWWWK....', 'OOWKWK...K', '.OWWWKKKKW', '..KWWWWWWK', '..KWWwwWWK', '...KWWWWK.', 'wwwwwwwwww'];
-const PALM = [
-  '....ggg..gGg....', '..gGGGGgGGGGgg..', '.gGGgGGGGGgGGGg.', 'gGg.gGgbgGgg.gGg', 'gg.gGg.bb.gGg.gg', 'g..gg..bB..gg..g', '...g...bB...g...',
-  '.......bB.......', '......bB........', '......bB........', '......bB........', '.....bB.........', '.....bB.........', '.....bB.........',
-];
-const HOUSE = [
-  '......YYYYYYYY......', '....YYYyYYYyYYYY....', '..YYYyYYYYYYyYYYYY..', '.YYYYYYyYYYYYYyYYYY.', 'YYyYYYYYYYyYYYYYYyYY', 'yyyyyyyyyyyyyyyyyyyy',
-  '..wWWWWWWWWWWWWWWw..', '..wWWbbWWbbbWWbbWw..', '..wWWbbWWbbbWWbbWw..', '..wWWWWWWbbbWWWWWw..', '..wwwwwwwbbbwwwwww..',
-];
-const BOAT = [
-  '..............KK..................', '..............KB..................', '.........KKKKKKKKKKKK.............', '........KYYyYYyYYyYYyK............', '.......KYYyYYyYYyYYyYYK...........',
-  '......KYYyYYyYYyYYyYYyYK..........', '......KyyyyyyyyyyyyyyyyK..........', 'KK....KbK....KRRK....KbK.......KK.', 'KBKK..KbK....KRRK....KbK....KKKBK.', '.KDBKKKKKKKKKKKKKKKKKKKKKKKKBBDK..',
-  '..KDDDDDDDDDDDDDDDDDDDDDDDDDDDK...', '...KBBBBBBBBBBBBBBBBBBBBBBBBBK....', '....KKbbbbbbbbbbbbbbbbbbbbbKK.....', '......KKKKKKKKKKKKKKKKKKKKK.......',
-];
-const BASKET = ['..KKKKKKK..', '.KCCcCCcCK.', 'KcCCCcCCCcK', 'KKKKKKKKKKK', 'KBDBDBDBDBK', 'KDBDBDBDBDK', '.KDBDBDBDK.', '..KKKKKKK..'];
-
-/** Số giả ngẫu nhiên cố định, để cảnh luôn giống nhau. */
-const noise = (x: number, y: number) => {
-  let n = Math.imul(Math.floor(x), 374761393) ^ Math.imul(Math.floor(y), 668265263);
-  n = Math.imul(n ^ (n >>> 15), 1274126177);
-  n = Math.imul(n ^ (n >>> 13), 2246822519);
-  return ((n ^ (n >>> 16)) >>> 0) / 2 ** 32;
-};
-// Ma trận Bayer 4x4 để chuyển màu kiểu pixel
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const dither = (x: number, y: number) => (BAYER[(y & 3) * 4 + (x & 3)]! + 0.5) / 16;
+const { npcs, props, lake } = SCENES.lake_eco;
+const { pond, bridge, tree, gate } = lake!;
+const place = <T extends { id: string }>(items: T[], id: T['id']) => items.find((i) => i.id === id)!;
 
 /** Hồ Sinh Thái: ao làng viền đá nhìn chếch từ trên, cầu tre nối hai bờ. */
-export function drawEcoLake(): Pixels {
-  const p = blank(W, H);
-  const dot = (x: number, y: number, c: string) => plot(p, Math.round(x), Math.round(y), c);
-  const rect = (x: number, y: number, w: number, h: number, c: string) => {
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dot(x + i, y + j, c);
-  };
-  const disc = (cx: number, cy: number, rx: number, ry: number, c: string) => {
-    for (let y = -Math.ceil(ry); y <= ry; y++)
-      for (let x = -Math.ceil(rx); x <= rx; x++) if ((x / rx) ** 2 + (y / ry) ** 2 <= 1) dot(cx + x, cy + y, c);
-  };
-  const bands = (y0: number, y1: number, colors: string[]) => {
-    for (let y = y0; y < y1; y++)
-      for (let x = 0; x < W; x++) {
-        const t = ((y - y0) / (y1 - y0)) * (colors.length - 1);
-        dot(x, y, colors[Math.min(colors.length - 1, Math.floor(t + dither(x, y)))]!);
-      }
-  };
+export function drawEcoLake(): SceneArt {
+  return { background: drawBackground(), props: { cart: drawCart(), stall: drawStall() } };
+}
 
+function drawBackground(): Pixels {
+  const p = blank(W, H);
+  const { dot, rect, disc, bands, blob, roof } = brushes(p);
   /** Khoảng cách tới viền ao bo góc; âm là ở trong nước. */
-  const pond = { x0: 98, x1: 382, y0: 84, y1: 196, r: 26 };
   const sdf = (x: number, y: number) => {
     const dx = Math.abs(x - (pond.x0 + pond.x1) / 2) - (pond.x1 - pond.x0) / 2 + pond.r;
     const dy = Math.abs(y - (pond.y0 + pond.y1) / 2) - (pond.y1 - pond.y0) / 2 + pond.r;
     return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - pond.r;
   };
-  const blob = (x: number, y: number, r: number, k = 0.85) => {
-    disc(x, y, r + 1, r * k + 1, '#23582f');
-    disc(x, y, r, r * k, '#378a3d');
-    disc(x - 1, y - r * 0.2, r * 0.75, r * k * 0.65, '#4fab45');
-    disc(x - r * 0.25, y - r * 0.4, r * 0.4, r * k * 0.3, '#7fd055');
-  };
-
   // Trời, mây
   bands(0, 44, ['#6cc6f5', '#9adcf9', '#d3f3fb']);
   for (const [x, y, s] of [[92, 12, 0.7], [330, 10, 0.8], [196, 20, 0.45]] as const)
@@ -96,13 +41,6 @@ export function drawEcoLake(): Pixels {
   for (const x of [120, 300, 372]) stamp(p, fromRows(HOUSE, PROPS), x, 39);
   for (const x of [104, 150, 346, 398]) stamp(p, fromRows(PALM, PROPS), x, 32);
   // đình: mái ngói cong hai tầng, cột gỗ
-  const roof = (cx: number, y: number, w: number, hgt: number) => {
-    for (let r = 0; r < hgt; r++) {
-      const half = w - (hgt - r) * 2.2;
-      for (let x = -half; x <= half; x++) dot(cx + x, y + r, r === 0 || Math.abs(x) > half - 1 ? '#6e2a20' : (x + r) & 2 ? '#c9553a' : '#b2452f');
-    }
-    for (const k of [-1, 1]) for (let e = 0; e < 5; e++) rect(cx + k * (w - 2 + e), y + hgt - 1 - e * 0.8, 1, 2, '#6e2a20');
-  };
   rect(210, 36, 60, 16, '#6b4327');
   rect(212, 37, 56, 15, '#f3e2b8');
   for (let x = 213; x < 268; x += 9) rect(x, 37, 3, 15, '#8d3a2a');
@@ -199,7 +137,7 @@ export function drawEcoLake(): Pixels {
   for (const [x, y] of [[176, 100], [192, 106], [292, 172]] as const) stamp(p, fromRows(DUCK, PROPS), x, y);
 
   // Cầu tre nối hai bờ
-  const [bx, bw, by] = [84, 312, 142];
+  const [bx, bw, by] = [bridge.x0, bridge.x1 - bridge.x0, bridge.y0 + 11];
   for (let x = bx + 26; x < bx + bw - 10; x += 37) {
     for (const k of [0, 5]) {
       rect(x + k, by + 6, 4, 15, '#4a2a20');
@@ -252,7 +190,7 @@ export function drawEcoLake(): Pixels {
   }
 
   // Cây đa và ghế đá, chỗ ngồi nghỉ ở bờ trái
-  const [tx, ty] = [24, 132];
+  const { x: tx, y: ty } = tree;
   disc(tx, ty, 25, 5, '#4fa53c');
   for (let y = 88; y <= ty; y++) {
     const w = 7 + Math.max(0, y - ty + 12) * 0.6;
@@ -282,7 +220,7 @@ export function drawEcoLake(): Pixels {
   rect(31, 151, 5, 6, '#8b939e');
 
   // Lều Lão Ngư ở bờ phải
-  const hut = { x: 438, y: 114 };
+  const hut = { x: place(npcs, 'rod_shop').x + 14 };
   rect(hut.x + 2, 82, 28, 34, '#4a2a20');
   rect(hut.x + 3, 83, 26, 32, '#c98a4c');
   for (let x = 6; x < 29; x += 5) rect(hut.x + x, 83, 1, 32, '#a86c3b');
@@ -299,8 +237,26 @@ export function drawEcoLake(): Pixels {
   }
   for (const [x, y] of [[458, 140], [470, 130], [477, 146], [464, 152], [474, 160]] as const) blob(x, y, 7, 0.6);
 
-  // Xe đẩy của Cô Hàng Rong
-  const cart = { x: ECO_NPCS.food.x - 46 };
+  // Cổng tre về làng ở góc trái
+  for (const x of [gate.x0 + 4, gate.x1 - 12]) {
+    rect(x - 1, gate.y0 + 6, 7, 50, '#4a2a20');
+    rect(x, gate.y0 + 6, 5, 49, '#8fbf4d');
+    rect(x + 1, gate.y0 + 6, 1, 49, '#c4e57f');
+    for (let y = gate.y0 + 14; y < gate.y1 - 2; y += 9) rect(x, y, 5, 1, '#4f7a2c');
+  }
+  rect(-2, gate.y0, 50, 9, '#4a2a20');
+  rect(-1, gate.y0 + 1, 48, 7, '#d39a5c');
+  rect(-1, gate.y0 + 1, 48, 1, '#f0c288');
+  for (let i = 0; i < 4; i++) rect(14 + i, gate.y0 + 4 - i, 1, 1 + i * 2, '#e2473f');
+  rect(18, gate.y0 + 3, 12, 3, '#e2473f');
+  return p;
+}
+
+/** Xe đẩy của Cô Hàng Rong. */
+function drawCart(): Pixels {
+  const p = blank(W, H);
+  const { dot, rect, disc } = brushes(p);
+  const cart = place(props, 'cart');
   rect(cart.x + 14, 180, 3, 40, '#6b4327');
   for (let x = -22; x <= 22; x++) {
     const top = 185 - Math.sqrt(1 - (x / 23) ** 2) * 13;
@@ -318,9 +274,14 @@ export function drawEcoLake(): Pixels {
     disc(cart.x + x, 227, 4.5, 4.5, '#4a2a20');
     disc(cart.x + x, 227, 2, 2, '#c5ccd4');
   }
+  return p;
+}
 
-  // Quầy cân cá của Thương Lái
-  const stall = { x: ECO_NPCS.fish.x - 62 };
+/** Quầy cân cá của Thương Lái. */
+function drawStall(): Pixels {
+  const p = blank(W, H);
+  const { rect } = brushes(p);
+  const stall = place(props, 'stall');
   rect(stall.x, 212, 44, 18, '#4a2a20');
   rect(stall.x + 1, 213, 42, 4, '#f0c288');
   rect(stall.x + 1, 217, 42, 12, '#a86c3b');
@@ -334,18 +295,5 @@ export function drawEcoLake(): Pixels {
   }
   stamp(p, fromRows(BASKET, PROPS), stall.x + 4, 205);
   stamp(p, fromRows(BASKET, PROPS), stall.x - 13, 224);
-
-  // Cổng tre về làng ở góc trái
-  for (const x of [4, 36]) {
-    rect(x - 1, 184, 7, 50, '#4a2a20');
-    rect(x, 184, 5, 49, '#8fbf4d');
-    rect(x + 1, 184, 1, 49, '#c4e57f');
-    for (let y = 192; y < 232; y += 9) rect(x, y, 5, 1, '#4f7a2c');
-  }
-  rect(-2, 178, 50, 9, '#4a2a20');
-  rect(-1, 179, 48, 7, '#d39a5c');
-  rect(-1, 179, 48, 1, '#f0c288');
-  for (let i = 0; i < 4; i++) rect(14 + i, 182 - i, 1, 1 + i * 2, '#e2473f');
-  rect(18, 181, 12, 3, '#e2473f');
   return p;
 }
