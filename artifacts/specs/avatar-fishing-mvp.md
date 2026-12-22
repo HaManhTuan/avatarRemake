@@ -4,7 +4,7 @@
 - **Template:** v2
 - **Interview:** v2
 - **Profile:** full
-- **Status:** draft
+- **Status:** approved
 - **Date:** `2026-12-22`
 - **Owner:** tuanhm (chủ dự án)
 - **Supersedes:** none
@@ -291,7 +291,7 @@ Dự án làm lại khu câu cá trên web desktop, chơi một mình, tên "Khu
 | AC-FR5.6 | FR5 | negative | lần lượt: cạnh Lão Ngư ở Hồ Sinh Thái và Hồ Tròn; trên bờ chính của Hồ Mũi Đá; ở phố | nhìn nút Quăng câu | nút mờ; gợi ý lần lượt là ra sát mép nước hoặc lên cầu, ra sát mép nước, ra mũi đá, ra bến xe để tới hồ |
 | AC-FR5.7 | FR5 | negative | đang chọn mồi trùn, còn 0 mồi trùn, 5 mồi cơm | bấm Space | không quăng, không tự đổi mồi, báo chọn mồi khác hoặc mua thêm |
 | AC-FR5.8 | FR5 | positive | đủ mọi điều kiện, lần lượt đứng ở mọi chỗ câu của BR6 trong cả 3 hồ | bấm Space | chỗ nào cũng quăng được; nhân vật quay mặt ra nước; phao luôn rơi xuống nước |
-| AC-FR5.9 | FR5 | negative | ở mỗi hồ, đứng trên bờ nhưng xa mép nước | nhìn nút Quăng câu, rồi bấm Space | nút mờ, có gợi ý theo hồ như AC-FR5.6; dải chỗ câu gần nhất sáng lên trên cảnh; không quăng, mồi không đổi |
+| AC-FR5.9 | FR5 | negative | ở mỗi hồ, đứng trên bờ nhưng xa mép nước | nhìn nút Quăng câu, rồi bấm Space | nút mờ, có gợi ý theo hồ như AC-FR5.6; mặt nước cạnh chỗ câu gần nhất (không tính cầu) gợn sóng; click vào gợn sóng thì đi tới chỗ câu đó; không quăng, mồi không đổi |
 | AC-FR6.1 | FR6 | positive | dùng mồi cơm | quăng 1.000 lần (test) | mọi thời gian chờ nằm trong 3.0–6.0 giây |
 | AC-FR6.2 | FR6 | positive | dùng Mồi VIP | quăng 1.000 lần (test) | mọi thời gian chờ nằm trong 1.65–3.30 giây |
 | AC-FR6.3 | FR6 | negative | cá đang cắn | không bấm gì trong 2.5 giây | cá chạy, -1 độ bền, -4 thể lực, -3 độ no, giỏ không đổi |
@@ -703,9 +703,11 @@ Ranh giới duy nhất là lớp mật khẩu chung ở hosting. Giả định t
 | 2026-12-22 | Ẩn tab khi nghỉ thì không hồi (Q79); ghế đá cũng là chỗ nghỉ (Q80). Sửa FR17, State model; thêm AC-FR17.4, EC12. Ghi rõ nút nhanh NPC khi nghỉ và cổng Q71 | tuanhm chọn: "Không hồi", "Có, như gốc cây" |
 | 2026-12-22 | Phong cách hiện đại, nét mịn thay cho pixel và làng quê (Q82); bến xe buýt thay cổng làng (Q83); mỗi hồ một sơ đồ (Q84); trời theo giờ máy (Q85); vé xe, Tiệm Câu ở phố, đổi tên Hồ Hoàng Hôn thành Hồ Mũi Đá và Hồ Nguyệt Quang thành Hồ Tròn (Q86). Thêm FR30, FR31, AC-FR4.6, AC-FR30.1–AC-FR30.3, AC-FR31.1, AC-FR31.2, BR20, P11. Sửa UC1–UC4, FR3, FR4, FR29, BR5, BR6, BR19, các AC liên quan, bảng hồ, State model, SCR3–SCR6, NFR7, EC6, Constraints. Thay Q73, Q74 về bố cục chung và khung pixel | tuanhm đã đồng ý các quyết định: "ok. Dồng ý tất cả"; phần câu chữ và P11 chờ duyệt lại |
 | 2026-12-22 | Khung phóng theo cửa sổ (Q87); hỏi lại khi rời hồ bằng vé lượt (Q88); Tiệm Câu làm mọi việc của Lão Ngư (Q89); nút nhanh ở phố đưa tới Tiệm Câu, thay một phần Q63 (Q90). Thêm AC-FR3.4, AC-FR3.5, AC-FR4.7, AC-FR4.8, AC-FR31.3, EC13. Sửa FR3–FR5, FR26, FR29, FR31, AC-FR5.6, AC-FR5.9, AC-FR26.1, AC-FR29.2, AC-FR30.2, BR5, BR14, BR20, State model, SCR3–SCR5, NFR7 | tuanhm chọn: "Phóng theo cửa sổ", "Hỏi khi đã trả vé lượt", "Giống hẳn Lão Ngư", "Đi tới Tiệm Câu"; câu chữ chờ duyệt lại |
+| 2026-12-22 | Đang đi và đang chờ cá thì nút chính bỏ khung và chữ, chỉ còn hiệu ứng nhẹ (vệt sáng; phao gợn sóng). Chữ giữ cho trình đọc màn hình | tuanhm: "không cần hiển thị trạng thai đang đi,... đâu mà thay vào đó hiển thị gì đó kiểu hiện đại hơn" |
+| 2026-12-22 | Gợi ý chỗ câu đổi từ dải sáng sang gợn sóng trên mặt nước, click được. Sửa AC-FR5.9 | tuanhm: "đổi sang gợn sóng trên mặt nước đi" |
 
 ## Approval
 
 - **Approved by:** tuanhm
 - **Date:** 2026-12-22
-- **Notes:** "Duyệt SPEC, đồng ý cả P1–P10" là cho bản trước; bản có Q82–Q90 chờ duyệt
+- **Notes:** "Duyệt SPEC, đồng ý cả P1–P10" là cho bản trước; bản có Q82–Q90 chờ duyệt; bản theo Q82–Q90: "duyệt SPEC, DESIGN, PLAN và ADR 0004, làm T26 đi" (2026-12-22)

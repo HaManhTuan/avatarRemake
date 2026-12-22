@@ -45,8 +45,12 @@ export type RejectReason =
   | 'name_length' | 'name_chars' | 'not_enough_xu' | 'need_rod' | 'moving' | 'not_at_spot' | 'no_bait' | 'rod_broken' | 'no_stamina'
   | 'basket_full' | 'bag_full' | 'basket_empty' | 'already_owned' | 'rice_not_empty' | 'nothing_to_repair' | 'busy' | 'panel_open' | 'not_here';
 
+/** Đi đâu để có chỗ câu, khi `not_at_spot`. */
+export type SpotHint = 'shore' | 'shore_or_bridge' | 'cape' | 'bus';
+
 export interface Rejection {
   reason: RejectReason;
+  hint?: SpotHint;
   /** Số Xu còn thiếu, khi `not_enough_xu`. */
   missing?: number;
   /** Cần phải có, khi `need_rod`. */

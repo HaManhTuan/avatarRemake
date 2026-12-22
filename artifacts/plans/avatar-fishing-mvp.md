@@ -2,7 +2,7 @@
 
 - **Slug:** `avatar-fishing-mvp`
 - **Template:** v2
-- **Status:** draft
+- **Status:** approved
 - **Owner:** tuanhm
 - **SPEC:** `artifacts/specs/avatar-fishing-mvp.md`
 - **DESIGN:** `artifacts/designs/avatar-fishing-mvp.md`
@@ -525,4 +525,4 @@ Sensitive surface: auth (mật khẩu chung ở Cloudflare).
 
 - **Approved by:** tuanhm
 - **Date:** 2026-12-22
-- **Notes:** duyệt bản trước Q82; bản có S25, S16 và S26 chờ duyệt
+- **Notes:** duyệt bản trước Q82; bản có S25, S16 và S26 chờ duyệt; bản theo Q82–Q90: "duyệt SPEC, DESIGN, PLAN và ADR 0004, làm T26 đi" (2026-12-22)

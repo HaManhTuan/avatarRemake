@@ -23,5 +23,7 @@ export function startGame(options: { scene?: SceneId; change?: (s: Save) => void
   const wait = (ms: number) => ((now += ms), game.tick());
   /** Đi tới nơi rồi mới trả về. */
   const walk = (to: Point | TargetId) => (game.dispatch({ type: 'walkTo', to }), wait(60_000));
-  return { game, at, wait, walk };
+  /** Cho đồng hồ chạy mà không `tick`. */
+  const advance = (ms: number) => void (now += ms);
+  return { game, at, wait, walk, advance };
 }

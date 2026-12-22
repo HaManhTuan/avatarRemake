@@ -1,6 +1,6 @@
 # ADR 0004: Hình nét mịn vẽ bằng Canvas, nhân vật có khớp
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-22
 - **Deciders:** tuanhm
 - **Consulted:** không

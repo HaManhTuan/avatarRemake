@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { Save } from '../../src/core/save.ts';
 import { expect, test } from '../setup.ts';
-import { click, fixture, goTo, openRaw, ready, saved, settled, view } from './helpers.ts';
+import { arrivedByBus, click, fixture, goTo, openRaw, ready, saved, settled, view } from './helpers.ts';
 
 // đi bộ 82 đơn vị mỗi giây, một số ca đi nhiều chuyến
 test.describe.configure({ timeout: 60_000 });
@@ -126,4 +126,32 @@ test('TC-T25.9: Hồ Sinh Thái đi và về đều không mất Xu', async ({ p
   await take(page, 'Hồ Sinh Thái', 'Đi');
   await home(page);
   expect(await view(page)).toMatchObject({ scene: 'village', openPanel: null, hud: { xu: 500 } });
+});
+
+test('TC-T26.4: xe đang chạy thì click và phím không có tác dụng, xong chuyến thì mở khóa', async ({ page }) => {
+  await open(page, (s) => (s.currency.xu = 500));
+  await town(page);
+  await take(page, 'Hồ Mũi Đá', 'Đi một lượt 50 Xu');
+  await expect(page.locator('html[data-ride]')).toHaveCount(1);
+  await expect(page.locator('#frame')).toHaveAttribute('inert', '');
+  await expect(routes(page)).toHaveCount(0);
+  const before = await view(page);
+  expect(before).toMatchObject({ scene: 'lake_deep', hud: { xu: 450 } });
+  const box = (await page.locator('#scene').boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.9);
+  for (const key of ['Space', 'Enter', 'Escape', 'Tab']) await page.keyboard.press(key);
+  expect(await view(page)).toMatchObject({ phase: 'free', player: { x: before.player.x, y: before.player.y } });
+  await arrivedByBus(page);
+  await expect(page.locator('#frame')).not.toHaveAttribute('inert', '');
+});
+
+test('TC-T26.3: trả vé rồi F5 khi xe đang chạy thì đã ở hồ, chỉ mất phí một lần', async ({ page }) => {
+  await open(page, (s) => (s.currency.xu = 500));
+  await town(page);
+  await take(page, 'Hồ Mũi Đá', 'Đi một lượt 50 Xu');
+  await expect(page.locator('html[data-ride]')).toHaveCount(1);
+  await page.reload();
+  await page.waitForSelector(ready);
+  await expect(page.locator('html[data-ride]')).toHaveCount(0);
+  expect(await view(page)).toMatchObject({ scene: 'lake_deep', hud: { xu: 450 } });
 });

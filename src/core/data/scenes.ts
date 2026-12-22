@@ -1,5 +1,5 @@
 import type { SceneId } from '../save.ts';
-import type { Facing, NpcId, Point, TargetId } from '../types.ts';
+import type { Facing, NpcId, Point, SpotHint, TargetId } from '../types.ts';
 import { LAKES } from './lakes.ts';
 
 export interface Rect {
@@ -35,7 +35,14 @@ export type Walk =
   | { kind: 'ring'; area: Rect; shore: Ellipse };
 
 /** Chỗ câu (BR6): các hình chữ nhật, hoặc dải sát bờ hồ tròn tới `band` lần bán kính bờ. `face` là hướng quay ra nước; `null` thì giữ hướng đang quay. */
-export type Spot = { face: Facing | null } & ({ areas: Rect[] } | { band: number });
+export type Spot = { face: Facing | null } & (
+  | {
+      areas: Rect[];
+      /** Phao cách bàn chân bao xa: `x` về phía trước mặt, `y` xuống dưới. */
+      float: Point;
+    }
+  | { band: number }
+);
 
 export interface Scene {
   spawn: Point;
@@ -47,6 +54,8 @@ export interface Scene {
   /** Chỉ có ở hồ. */
   lake?: {
     spots: Partial<Record<SpotId, Spot>>;
+    /** Gợi ý khi đứng ngoài chỗ câu. */
+    hint: SpotHint;
     /** Mặt nước nhìn thấy trong hình. */
     pond: Rect & { r: number };
     /** Mặt cầu nhìn thấy trong hình; click lên đây thì lên cầu. */
@@ -102,10 +111,11 @@ const eco: Scene = {
     pond: { ...rect(98, 84, 382, 196), r: 26 },
     bridge: rect(84, 131, 396, 152),
     spots: {
-      left: { areas: [rect(78, 100, 88, 122), rect(78, 172, 88, 190)], face: 'right' },
-      right: { areas: [rect(392, 100, 402, 122), rect(392, 172, 402, 190)], face: 'left' },
-      bridge: { areas: [rect(89, 136, 391, 150)], face: null },
+      left: { areas: [rect(78, 100, 88, 122), rect(78, 172, 88, 190)], face: 'right', float: { x: 58, y: 1 } },
+      right: { areas: [rect(392, 100, 402, 122), rect(392, 172, 402, 190)], face: 'left', float: { x: 58, y: 1 } },
+      bridge: { areas: [rect(89, 136, 391, 150)], face: null, float: { x: 46, y: 33 } },
     },
+    hint: 'shore_or_bridge',
   },
 };
 
@@ -130,10 +140,11 @@ const cape: Scene = {
   lake: {
     pond: { ...rect(0, 75, 480, 210), r: 0 },
     spots: {
-      left: { areas: [rect(186, 104, 200, 198)], face: 'left' },
-      right: { areas: [rect(280, 104, 294, 198)], face: 'right' },
-      tip: { areas: [rect(200, 104, 280, 116)], face: null },
+      left: { areas: [rect(186, 104, 200, 198)], face: 'left', float: { x: 59, y: 4 } },
+      right: { areas: [rect(280, 104, 294, 198)], face: 'right', float: { x: 59, y: 4 } },
+      tip: { areas: [rect(200, 104, 280, 116)], face: null, float: { x: 42, y: -13 } },
     },
+    hint: 'cape',
   },
 };
 
@@ -156,6 +167,7 @@ const round: Scene = {
     // mặt nước nằm trong bờ đi được một khoảng
     pond: { ...rect(112, 98, 368, 194), r: 48 },
     spots: { ring: { band: 1.09, face: null } },
+    hint: 'shore',
   },
 };
 

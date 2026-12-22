@@ -4,6 +4,7 @@ import type { SceneId } from '../core/save.ts';
 import { box, type G, line, shape, vertical } from './brush.ts';
 import { type Layout, layoutOf, type StandingId } from './layout.ts';
 import * as k from './scenes/kit.ts';
+import { cityLights, type Light, type Sky, skyPainter } from './scenes/light.ts';
 
 const { W, H } = k;
 
@@ -244,11 +245,33 @@ export interface SceneArt {
   drawGround(g: G, time: number): void;
   /** Vật đứng theo tên trong `sceneProps`. */
   drawProp(g: G, id: StandingId): void;
+  /** Phủ hoàng hôn hoặc đêm; gọi sau người và vật, trước tên. */
+  drawSky(g: G, sky: Sky, time: number): void;
+}
+
+const warm = (x: number, y: number, r: number): Light => ({ x, y, r, color: '#ffb45e', a: 0.6 });
+const cool = (x: number, y: number, r: number): Light => ({ x, y, r, color: '#9fdcff', a: 0.45 });
+const lampGlow = (x: number, y: number): Light[] => [{ x, y: y - 124, r: 100, color: '#ffcf7a', a: 0.7 }, { x, y, r: 85, color: '#e79a45', a: 0.35 }];
+/** Quầng sáng ban đêm, đặt theo chỗ của đèn, quầy và bến xe. */
+function lightsOf({ lamp: at, busStop: stop, shop, cart, hut, bridge, water, cape }: Layout): Light[] {
+  if (shop) return [...lampGlow(at.x, at.y), ...lampGlow(W - at.x - 14, at.y), cool(stop.x - 28, stop.y - 68, 110), warm(shop.x + 64, shop.y + 126, 70), cool(shop.x + 160, shop.y + 112, 90)];
+  return [
+    ...lampGlow(at.x, at.y),
+    cool(stop.x - 4, stop.y - 40, 70),
+    warm(cart!.x + 32, cart!.y - 60, 90),
+    warm(hut!.x + 36, hut!.y - 38, 70),
+    // dãy đèn dọc thành cầu
+    ...(bridge ? Array.from({ length: Math.floor((bridge.x1 - bridge.x0 - 16) / 74) + 1 }, (_, i) => warm(bridge.x0 + 8 + i * 74, bridge.y0 - 24, 30)) : []),
+    // đài phun nước giữa hồ tròn
+    ...(water && !bridge && !cape ? [{ x: (water.x0 + water.x1) / 2, y: (water.y0 + water.y1) / 2 - 18, r: 110, color: '#7fd0ff', a: 0.5 }] : []),
+  ];
 }
 
 /** Vẽ sẵn các lớp ở `px` điểm ảnh thật cho mỗi đơn vị của khung 960x480. */
 export function bakeScene(id: SceneId, px: number): SceneArt {
-  const def = BUILD[id](layoutOf(SCENES[id]), SCENES[id]);
+  const layout = layoutOf(SCENES[id]);
+  const def = BUILD[id](layout, SCENES[id]);
+  const lights = lightsOf(layout);
   const bake = (x: number, y: number, w: number, h: number, draw: (g: G) => void) => {
     const canvas = document.createElement('canvas');
     canvas.width = Math.ceil(w * px);
@@ -262,6 +285,8 @@ export function bakeScene(id: SceneId, px: number): SceneArt {
   const far = bake(0, 0, W, H, k.far(def.shore));
   const ground = bake(0, 0, W, H, def.ground);
   const props = new Map(Object.entries(def.props).map(([name, p]) => [name as StandingId, bake(...p.box, p.draw)]));
+  const city = bake(0, 0, W, H, (g) => cityLights(g, def.shore, [ground, ...props.values()]));
+  const paintSky = skyPainter(def.shore, lights, city.canvas);
   const paste = (g: G, l: typeof far) => g.drawImage(l.canvas, l.x, l.y, l.w, l.h);
   return {
     drawGround(g, time) {
@@ -270,5 +295,6 @@ export function bakeScene(id: SceneId, px: number): SceneArt {
       paste(g, ground);
     },
     drawProp: (g, name) => paste(g, props.get(name)!),
+    drawSky: paintSky,
   };
 }

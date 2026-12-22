@@ -2,7 +2,7 @@
 
 - **Slug:** `avatar-fishing-mvp`
 - **Template:** v2
-- **Status:** draft
+- **Status:** approved
 - **Date:** `2026-12-22`
 - **Owner:** tuanhm
 - **SPEC:** `artifacts/specs/avatar-fishing-mvp.md`
@@ -108,7 +108,7 @@ flowchart LR
 | Hồ Mũi Đá (`lake_deep`) | lối trước hồ và mũi đá; các điểm nối nằm dọc chân mũi đá | `left`, `right`, `tip` (ba mép của mũi đá) |
 | Hồ Tròn (`lake_moon`) | vành quanh hồ | `ring` (dải sát mép nước, trọn vòng) |
 
-- `world.ts` có hai hàm cho phần câu: `fishingSpotAt(scene, at)` trả `SpotId` hoặc `null`, dùng cho BR6; `castFrom(scene, at, facing)` trả hướng quay và điểm phao rơi. Khi trả `not_at_spot`, `can` kèm `hint` là `shore`, `shore_or_bridge`, `cape` hoặc `bus`; UI đổi thành câu gợi ý (AC-FR5.6), Renderer tô sáng nhẹ dải chỗ câu gần nhất khi nhân vật ở hồ, đứng yên và ngoài chỗ câu. Phần chọn cá không nhận chỗ câu làm đầu vào (BR8).
+- `world.ts` có hai hàm cho phần câu: `fishingSpotAt(scene, at)` trả `SpotId` hoặc `null`, dùng cho BR6; `castFrom(scene, at, facing)` trả hướng quay và điểm phao rơi. Khi trả `not_at_spot`, `can` kèm `hint` là `shore`, `shore_or_bridge`, `cape` hoặc `bus`; UI đổi thành câu gợi ý (AC-FR5.6), Khi nhân vật ở hồ, đứng yên và ngoài chỗ câu, Renderer vẽ gợn sóng trên mặt nước cạnh chỗ câu gần nhất (`nearSpot` trong `world.ts`, không tính cầu); click vào gợn sóng thì đi tới chỗ câu đó. Phần chọn cá không nhận chỗ câu làm đầu vào (BR8).
 - Khi quăng, nhân vật quay mặt ra nước. Ở chỗ có hai phía đều là nước (trên cầu, ở đầu mũi đá) thì giữ hướng đang quay, trừ khi phao sẽ rơi ra ngoài nước. Ở Hồ Tròn, phao rơi về phía tâm hồ. Phao phải nằm trong nước, ngoài hình cầu và ngoài mũi đá; unit test duyệt mọi điểm của mọi chỗ câu với từng hướng (AC-FR5.8).
 - Điểm đứng của NPC, gốc cây, Tiệm Câu và bến xe nằm ngoài chỗ câu.
 - `world.ts` đổi điểm click thành đích: trúng vùng của vật thể thì đi tới điểm đứng của vật đó; trúng vùng đi được, gồm cả mặt cầu, thì đi tới đúng điểm đó; ngoài ra, kể cả click mặt nước cạnh cầu, thì tới bờ gần nhất, không lên cầu. Ở Hồ Tròn, click mặt nước thì tới điểm trên bờ cùng hướng nhìn từ tâm hồ (AC-FR3.3).
@@ -657,4 +657,4 @@ Không có cơ sở dữ liệu. localStorage có 4 khóa:
 
 - **Approved by:** tuanhm
 - **Date:** 2026-12-22
-- **Notes:** "Duyệt DESIGN, đồng ý cả 3 quyết định"; sửa khung nhân vật và chỗ câu theo Q73, Q74: "Duyệt hình mẫu, đồng ý cả hai thay đổi"; bản theo Q82–Q90 chờ duyệt
+- **Notes:** "Duyệt DESIGN, đồng ý cả 3 quyết định"; sửa khung nhân vật và chỗ câu theo Q73, Q74: "Duyệt hình mẫu, đồng ý cả hai thay đổi"; bản theo Q82–Q90 chờ duyệt; bản theo Q82–Q90: "duyệt SPEC, DESIGN, PLAN và ADR 0004, làm T26 đi" (2026-12-22)

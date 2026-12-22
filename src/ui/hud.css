@@ -117,6 +117,109 @@
   font-size: 13px;
 }
 
+/* Đang chờ việc tự xong: bỏ khung nút, chỉ còn hiệu ứng nhẹ trên thanh. */
+.cast[data-loading] {
+  background: none;
+  border-color: transparent;
+}
+
+.loader {
+  position: relative;
+  display: block;
+  width: 120px;
+  height: 28px;
+  animation: appear 0.4s ease 0.15s backwards;
+}
+
+.loader i {
+  position: absolute;
+  left: 50%;
+}
+
+/* Chờ cá: hai vòng gợn lan ra lần lượt, phao bập bềnh ở giữa. */
+[data-loading='wait'] i {
+  top: 14px;
+  width: 44px;
+  height: 12px;
+  margin-left: -22px;
+  border: 1px solid var(--foam);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ripple 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+[data-loading='wait'] i:nth-child(2) {
+  animation-delay: 1.2s;
+}
+
+[data-loading='wait'] i:nth-child(3) {
+  top: 8px;
+  width: 9px;
+  height: 11px;
+  margin-left: -4.5px;
+  border: 0;
+  background: linear-gradient(var(--float) 50%, #fff 0);
+  opacity: 1;
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+/* Đang đi: một vệt sáng mảnh lướt qua lại. */
+[data-loading='walk'] i {
+  display: none;
+}
+
+[data-loading='walk'] i:first-child {
+  display: block;
+  top: 13px;
+  width: 40px;
+  height: 2px;
+  margin-left: -20px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--foam), transparent);
+  animation: glide 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.8;
+    transform: scale(0.25);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+
+@keyframes glide {
+  from {
+    transform: translateX(-36px);
+  }
+  to {
+    transform: translateX(36px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader i {
+    animation: none !important;
+  }
+  [data-loading='wait'] i:first-child {
+    opacity: 0.5;
+  }
+}
+
 kbd {
   font: inherit;
   font-size: 12px;
@@ -145,7 +248,7 @@ kbd {
   left: 50%;
   width: 600px;
   margin-left: -300px;
-  padding: 16px 22px 10px;
+  padding: 12px 22px 8px;
   background: var(--deep);
   color: var(--foam);
   border: 2px solid var(--ink);
@@ -265,9 +368,16 @@ kbd {
   opacity: 0.25;
 }
 
+.qte[data-at='bottom'],
+.catch[data-at='bottom'] {
+  top: auto;
+  bottom: 14px;
+}
+
 .qte-warning {
-  margin: 8px -22px -10px;
-  padding: 5px 22px;
+  margin: 0 0 0 auto;
+  padding: 3px 10px;
+  border-radius: 8px;
   background: var(--float);
   color: var(--foam);
   font-weight: bold;

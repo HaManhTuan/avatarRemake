@@ -2,16 +2,18 @@ import { type Box, drawLook, layoutOf } from './art/index.ts';
 import { SCENES } from './core/data/scenes.ts';
 import { createGame } from './core/game.ts';
 import { seededRng } from './core/rng.ts';
-import type { Command } from './core/types.ts';
+import type { Arrow, Command } from './core/types.ts';
 import { createSaveStore } from './platform/saveStore.ts';
 import { createSession } from './platform/session.ts';
-import { attach } from './platform/input.ts';
+import { attach, attachArrows, attachSpace } from './platform/input.ts';
 import { createRenderer } from './render/renderer.ts';
+import { castButton, createActionBar } from './ui/actionBar.ts';
 import { createProfileForm } from './ui/createProfile.ts';
 import { attachFit } from './ui/fit.ts';
 import { corruptNotice, crashNotice, createBanner } from './ui/notices.ts';
 import { createPanelHost, show } from './ui/panelHost.ts';
 import { screenFor } from './ui/screens.ts';
+import { createTurnOverlay } from './ui/turnOverlay.ts';
 
 const stage = document.querySelector<HTMLElement>('#stage')!;
 const store = createSaveStore(() => window.localStorage);
@@ -46,8 +48,19 @@ const session = createSession({
 const scene = document.querySelector<HTMLCanvasElement>('#scene')!;
 const renderer = createRenderer(scene);
 attachFit(document.querySelector<HTMLElement>('#fit')!, document.querySelector<HTMLElement>('#frame')!, renderer.resize);
+const hourNow = () => {
+  const d = new Date();
+  return d.getHours() + d.getMinutes() / 60;
+};
 
-const send = (command: Command) => void session.send(command);
+const frameEl = document.querySelector<HTMLElement>('#frame')!;
+/** Xe đang chạy thì mọi lệnh của người chơi bị bỏ qua. */
+const send = (command: Command) => void (renderer.riding() || session.send(command));
+/** Khóa cả khung: click, phím và nút đều không tới được. */
+function lock(riding: boolean): void {
+  frameEl.inert = riding;
+  document.documentElement.toggleAttribute('data-ride', riding);
+}
 function askProfile(): void {
   const form = createProfileForm({
     drawLook,
@@ -73,11 +86,23 @@ if (opened.kind === 'corrupt') {
 }
 
 attach(scene, send);
+/** Nút chính và phím Space: cá đang cắn thì giật, còn lại là quăng. */
+const press = () => send({ type: session.view().phase === 'bite' ? 'hook' : 'cast' });
+attachSpace(press);
+const pressArrow = (key: Arrow) => send({ type: 'qteKey', key });
+attachArrows(pressArrow);
+const bar = createActionBar((action) => {
+  if (action === 'primary') press();
+  else if (action === 'up' || action === 'down' || action === 'left' || action === 'right') pressArrow(action);
+});
+document.querySelector('#bar')!.replaceWith(bar.el);
 const renderPanel = createPanelHost(stage, (view) => screenFor(view, send));
+const renderTurn = createTurnOverlay(stage);
 
 function crash(): void {
   if (session.stopped) return;
   session.stop();
+  lock(false);
   show(stage, crashNotice(() => location.reload()));
 }
 window.addEventListener('error', crash);
@@ -90,9 +115,12 @@ function frame(now = performance.now()): void {
   if (session.stopped) return;
   session.tick();
   const view = session.view();
-  labels = renderer.draw(view, now);
+  labels = renderer.draw(view, now, hourNow());
+  lock(renderer.riding());
   drawnAt = view.player && { x: view.player.x, y: view.player.y };
   renderPanel(view);
+  renderTurn(view, now);
+  bar.render({ mode: view.phase === 'qte' ? 'qte' : 'action', ...castButton(view), shopsEnabled: false, muted: view.settings.muted, primaryOnly: true });
   requestAnimationFrame(frame);
 }
 frame();

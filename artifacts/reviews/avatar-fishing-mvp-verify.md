@@ -216,3 +216,156 @@ Trên `2bf53f8` cộng thay đổi chưa commit ở `src/art/character.ts`, `src
 | Trông mượt | agent xem ảnh từng khung; **chủ dự án chưa xem trong game** |
 
 Chưa chạy: dual-review.
+
+## T26: trời theo giờ và xe buýt (2026-12-22)
+
+**Status:** các case tự động đạt; TC-T26.8 (thủ công) chưa làm. Trên `6bb30d2` cộng thay đổi chưa commit.
+
+| Command | Exit | Excerpt |
+|---------|------|---------|
+| `npm run typecheck` | 0 | không có lỗi |
+| `npm test` | 0 | 144 passed |
+| `npm run test:sim` | 0 | 1 passed |
+| `npm run test:e2e` | 0 | 101 passed, 1 skipped (đo FPS trên Firefox) |
+| `npm run build` | 0 | ok |
+
+| Tiêu chí | Bằng chứng |
+|---|---|
+| AC-FR30.1 | TC-T26.1: sky.test, sky.spec; trăng và đèn xem bằng ảnh chụp |
+| AC-FR30.2 | TC-T26.2: sky.test; e2e "giờ chạy tiếp thì trời tối dần" |
+| AC-FR4.7 | TC-T26.3: travel.spec |
+| TC-T26.4 | travel.spec, ride.test; nút HUD chưa kiểm vì HUD chưa nối vào game |
+| TC-T26.5 | ride.test; **phần giờ chơi chưa kiểm**, game chưa đếm giờ chơi |
+| TC-T26.6 | sky.spec, 4 cảnh x 4 thời điểm |
+| TC-T26.7 | xem bảng FPS |
+| TC-T26.8 | **chưa kiểm**: chủ dự án đo trên laptop |
+
+FPS, Hồ Tròn, khung 1,63 lần, máy phát triển:
+
+| Cách chạy | Trung bình | Phân vị 95 |
+|---|---|---|
+| Chromium headless, chạy một mình, 18:45 | 52,0 | 20 ms |
+| Chromium headless, trong bộ e2e song song, 18:45 | 41,5 | 32 ms |
+| Chromium có cửa sổ, 18:45 (trước các sửa nhỏ sau review) | 62,5 | 18 ms |
+
+Số headless thấp hơn ngưỡng 58 của TC-T26.8. Số có cửa sổ thì đạt. Chưa kiểm headless có dùng GPU không, nên chưa nói được gì về laptop đích.
+
+- **Sensitive surface:** none
+- **CI:** absent
+- **Nhìn bằng mắt:** agent xem ảnh bình minh, hoàng hôn, đêm (phố, Hồ Tròn) và xe buýt. Chưa ai chơi thử bằng tay.
+
+## T6: quăng câu, chờ cá và giật cần (2026-12-22)
+
+**Status:** các case tự động đạt. Chưa dual-review, chủ dự án chưa chơi thử. Trên `6bb30d2` cộng thay đổi chưa commit (gồm cả T26).
+
+| Command | Exit | Excerpt |
+|---------|------|---------|
+| `npm run typecheck` | 0 | không có lỗi |
+| `npm test` | 0 | 163 passed |
+| `npm run test:sim` | 0 | 1 passed |
+| `npm run test:e2e` | 0 | 131 passed, 1 skipped (đo FPS trên Firefox) |
+| `npm run build` | 0 | ok |
+
+`cast` là `tests/core/cast.test.ts`, `fishing` là `tests/e2e/fishing.spec.ts`.
+
+| Tiêu chí | Bằng chứng |
+|---|---|
+| AC-FR5.1 | TC-T6.1: cast, fishing |
+| AC-FR5.2 | TC-T6.2: cast, fishing |
+| AC-FR5.3 | TC-T6.3: cast, fishing |
+| AC-FR5.4 | TC-T6.4: cast, fishing |
+| AC-FR5.5 | TC-T6.5: cast, fishing |
+| AC-FR5.6 | TC-T6.6: cast, fishing (4 cảnh) |
+| AC-FR5.7 | TC-T6.7: cast, fishing |
+| AC-FR5.8 | TC-T6.15, TC-T6.17: cast duyệt mọi điểm chỗ câu (lưới 2 đơn vị) x 2 hướng; fishing chỉ thử 1 chỗ mỗi hồ |
+| AC-FR5.9 | TC-T6.16: cast, fishing; dải sáng kiểm bằng điểm ảnh ở Hồ Sinh Thái, xem ảnh ở Hồ Tròn |
+| AC-FR6.1 | TC-T6.8: cast, 1.000 lần |
+| AC-FR6.2 | TC-T6.9: cast, 1.000 lần |
+| AC-FR6.3 | TC-T6.10: cast, fishing |
+| AC-FR6.4 | TC-T6.11: cast, fishing |
+| AC-FR6.5 | TC-T6.12: cast (đồng hồ giả; chưa thử ẩn tab thật) |
+| AC-FR19.2 | TC-T6.13: fishing, F5 khi đang chờ; phần F5 khi QTE ở T7 |
+| TC-T6.14 | cast |
+| TC-T6.18 | cast; phần "đang nghỉ" chưa kiểm được, nghỉ có ở T11 |
+| TC-T6.19 | fishing: điểm ảnh phao lúc 22:00 ở 3 hồ; dáng cầm cần và dây xem bằng ảnh chụp |
+
+- **Sensitive surface:** none
+- **CI:** absent
+- **Nhìn bằng mắt:** agent xem ảnh ban đêm (chờ cá ở 3 hồ, cá cắn, gợi ý chỗ câu). Đã sửa 2 lỗi thấy từ ảnh: phao đè lên cần ở Hồ Tròn, dải gợi ý quá mờ. Sau khi sửa chỉ xem lại Hồ Tròn. Chưa xem ban ngày.
+- **FPS (TC-T26.7, trong bộ e2e song song):** 45,9 trung bình, phân vị 95 28 ms.
+
+Còn lại cho ticket sau:
+- Giật trúng thì lượt đứng ở QTE, phải tải lại trang (chuỗi phím ở T7).
+- Lỡ giật chưa tính vào `records.totalMissed` (T7, TC-T7.20).
+- Thanh dưới chỉ hiện nút chính; các nút khác ẩn tới T12, T13, T18. HUD chưa nối (T9).
+
+### T6 bổ sung: ba chấm thay chữ trạng thái (2026-12-22)
+
+Theo yêu cầu của chủ dự án: đang đi và đang chờ cá thì nút chính chỉ hiện ba chấm nhấp nhô, chữ chỉ còn cho trình đọc màn hình.
+
+| Command | Exit | Excerpt |
+|---------|------|---------|
+| `npm run typecheck` | 0 | không có lỗi |
+| `npm test` | 0 | 163 passed |
+| `npm run test:sim` | 0 | 1 passed |
+| `npm run test:e2e` | 0 | 133 passed, 1 skipped |
+| `npm run build` | 0 | ok |
+
+Bằng chứng: hai case trong `tests/e2e/fishing.spec.ts` (đang đi, đang chờ); agent xem ảnh chụp nút. Chủ dự án chưa xem chuyển động. Chưa commit.
+
+### T6 bổ sung: thiết kế lại hiệu ứng chờ (2026-12-22)
+
+Chủ dự án chê ba chấm. Thay bằng: bỏ khung nút khi đang chờ; chờ cá là phao bập bềnh với gợn sóng, đang đi là vệt sáng mảnh lướt qua lại.
+
+`npm run typecheck` 0, `npm test` 163 passed, `npm run test:sim` 1 passed, `npm run test:e2e` 133 passed 1 skipped, `npm run build` 0. Agent xem một ảnh tĩnh của mỗi hiệu ứng; chủ dự án chưa xem. Chưa commit.
+
+### T6 bổ sung: gợn sóng thay dải sáng (2026-12-22)
+
+Theo yêu cầu của chủ dự án. Thay bằng chứng của AC-FR5.9 ở bảng trên. SPEC, DESIGN, ticket đã sửa câu mô tả; chưa chạy lại artifact review.
+
+`npm run typecheck` 0, `npm test` 164 passed, `npm run test:sim` 1 passed, `npm run test:e2e` 133 passed 1 skipped, `npm run build` 0.
+
+| Tiêu chí | Bằng chứng |
+|---|---|
+| AC-FR5.9 | TC-T6.16: `cast.test.ts` (gợn sóng ở trên nước và click được, từ chỗ xuất phát và chỗ đứng của mọi vật); `fishing.spec.ts` ở Hồ Sinh Thái; agent xem ảnh ban đêm của 3 hồ |
+
+Chủ dự án chưa xem chuyển động. Chưa commit.
+
+## T7: chơi QTE và nhận cá (2026-12-22)
+
+**Status:** các case tự động đạt; dual-review đang chạy; chủ dự án chưa chơi thử. Trên `6bb30d2` cộng thay đổi chưa commit (T26, T6, T7).
+
+| Command | Exit | Excerpt |
+|---------|------|---------|
+| `npm run typecheck` | 0 | không có lỗi |
+| `npm test` | 0 | 188 passed |
+| `npm run test:sim` | 0 | 1 passed |
+| `npm run test:e2e` | 0 | 148 passed, 2 skipped (đo FPS trên Firefox) |
+| `npm run build` | 0 | ok |
+
+`fishTable`, `qte`, `turnResult` ở `tests/core/`; `input` ở `tests/platform/`; `fishing` là `tests/e2e/fishing.spec.ts`.
+
+| Tiêu chí | Bằng chứng |
+|---|---|
+| AC-FR7.1–AC-FR7.5 | TC-T7.1–TC-T7.5: fishTable |
+| AC-FR7.6 | TC-T7.22: turnResult (lấy mẫu lưới điểm chỗ câu, 3 hồ) |
+| AC-FR8.1–AC-FR8.3 | TC-T7.6–TC-T7.8: qte, turnResult, fishing |
+| AC-FR8.4 | TC-T7.9: turnResult (đồng hồ giả) |
+| AC-FR8.5 | TC-T7.10: turnResult |
+| AC-FR8.6 | TC-T7.11: input, fishing (mũi tên, WASD, nút) |
+| AC-FR8.7 | TC-T7.12: input (hàm lọc phím lặp); chưa thử giữ phím trên trình duyệt |
+| AC-FR10.1–AC-FR10.3 | TC-T7.13–TC-T7.15: turnResult |
+| AC-FR30.3 | TC-T7.24: turnResult |
+| TC-T7.16, TC-T7.17, TC-T7.18, TC-T7.23 | fishing; TC-T7.23 chưa kiểm khi đói/mệt (cảnh báo và trễ phím ở T8) |
+| TC-T7.19, TC-T7.20 | fishTable, turnResult |
+| TC-T7.21 | performance.spec: chỉ báo số |
+
+FPS headless trong bộ e2e song song: câu 60 giây 38,5 (phân vị 95 36 ms); đi lại 36,1 (37 ms). Lần chạy chỉ Chromium: 48,4 (24 ms). Số dao động theo tải máy, thấp hơn ngưỡng 58 của TC-T26.8; chưa đo trên máy đích.
+
+- **Sensitive surface:** none
+- **CI:** absent
+- **Nhìn bằng mắt:** agent xem ảnh bảng phím và thông báo cá câu được.
+
+### Sau dual-review T6, T7 (2026-12-22)
+
+`npm run typecheck` không lỗi, `npm test` 188 passed, `npm run test:sim` 1 passed, `npm run test:e2e` 158 passed 2 skipped, `npm run build` 0. 0 blocker. TC-T7.23 thử 9 vị trí. Chưa commit.

@@ -8,6 +8,8 @@ import { FONT } from './scenes/kit.ts';
 
 export { drawCharacter, type Motion } from './character.ts';
 export type { Look } from './looks.ts';
+export { drawBus } from './scenes/bus.ts';
+export type { Sky } from './scenes/light.ts';
 export { layoutOf, sceneProps } from './layout.ts';
 
 export interface Box {

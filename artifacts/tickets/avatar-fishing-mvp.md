@@ -362,7 +362,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T6.13 | negative | AC-FR19.2: 10 mồi, độ bền 30, vừa quăng câu; F5 khi đang chờ hoặc QTE | còn 9 mồi, độ bền 30, chỉ số không đổi, lượt câu bị hủy | e2e |
   | TC-T6.14 | edge | cá cắn, 2.6 giây sau gửi `hook` mà chưa gọi `tick` | lỡ giật, không vào QTE | unit |
   | TC-T6.15 | positive | AC-FR5.8: đủ mọi điều kiện, lần lượt đứng ở mọi chỗ câu của BR6 trong cả 3 hồ; bấm Space | chỗ nào cũng quăng được; nhân vật quay mặt ra nước; phao luôn rơi xuống nước | unit, e2e |
-  | TC-T6.16 | negative | AC-FR5.9: ở mỗi hồ, đứng trên bờ nhưng xa mép nước; nhìn nút Quăng câu, rồi bấm Space | nút mờ, có gợi ý theo hồ; dải chỗ câu gần nhất sáng lên; không quăng, mồi không đổi | unit, e2e |
+  | TC-T6.16 | negative | AC-FR5.9: ở mỗi hồ, đứng trên bờ nhưng xa mép nước; nhìn nút Quăng câu, rồi bấm Space | nút mờ, có gợi ý theo hồ; mặt nước cạnh chỗ câu gần nhất gợn sóng, click được; không quăng, mồi không đổi | unit, e2e |
   | TC-T6.17 | edge | duyệt mọi điểm của mọi chỗ câu ở 3 hồ, với từng hướng quay | phao luôn nằm trong nước, ngoài hình cầu và ngoài mũi đá; nếu hướng đang quay làm phao rơi ra ngoài nước thì nhân vật tự quay lại | unit |
   | TC-T6.18 | negative | bấm Space khi đang đi ngang cầu; bấm Space khi đang nghỉ | `rejected` với `moving`; `rejected` với `not_at_spot`; mồi không đổi | unit |
   | TC-T6.19 | positive | quăng câu lúc 22:00 rồi chụp canvas | nhân vật ở dáng cầm cần, dây nối từ đầu cần tới phao, phao sáng rõ trên nền đêm | e2e |
@@ -374,7 +374,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Blocked by:** T26
 - **Blocks:** T7, T9
 - **Parallel?** no
-- **Status:** todo
+- **Status:** done
 
 ### T7 — Chơi QTE và nhận cá
 
@@ -422,7 +422,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
 - **Blocked by:** T6
 - **Blocks:** T8, T10, T18, T19, T20
 - **Parallel?** no
-- **Status:** todo
+- **Status:** done
 
 ### T8 — Làm trễ phím khi đói/mệt và chọn đúng biểu cảm
 
@@ -453,6 +453,7 @@ Cuối mọi ticket có code: `npm run typecheck && npm test` và e2e của chí
   | TC-T8.13 | negative | mở bản build thật với tham số chọn bản lưu mẫu | không có tác dụng, vào game bình thường | e2e |
   | TC-T8.14 | positive | chụp nhân vật Nam và Nữ với từng biểu cảm của BR13, trừ ngồi nghỉ | mỗi biểu cảm ra một ảnh khác nhau, bong bóng nằm cạnh đầu và không che tên | e2e |
 
+- **Ghi chú:** chạy lại TC-T7.23 khi đang đói/mệt, vì cảnh báo nằm trong bảng phím và T7 chưa đo được trạng thái này.
 - **Out of scope:** dáng ngồi (T11), bộ đồ 2 và 3 (T15); AC-FR11.5 kiểm hàm chọn biểu cảm với trạng thái nghỉ giả, kiểm thật ở T11
 - **Files:** `src/art/character.ts`, `src/render/renderer.ts`, `tests/e2e/art.spec.ts`, `src/core/qte.ts`, `src/core/mood.ts`, `src/core/game.ts`, `src/render/bubble.ts`, `src/ui/qteBar.ts`, `tests/core/qte.test.ts`, `tests/core/mood.test.ts`, `tests/fixtures/play-normal.json`, `tests/fixtures/play-tired.json`, `src/main.ts`, `tests/e2e/fishing.spec.ts`, `artifacts/reviews/avatar-fishing-mvp-verify.md`
 - **Verify:** `npm test -- qte mood && npm run test:e2e -- fishing art` rồi chủ dự án chơi thử; mọi test đạt, exit 0

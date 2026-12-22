@@ -38,8 +38,7 @@ export function createQteBar() {
     { class: 'qte', 'aria-label': 'Kéo cá' },
     h('div', { class: 'qte-rig' }, rope, line),
     h('div', { class: 'qte-time' }, h('span', { class: 'qte-time-track' }, fill), time),
-    h('div', { class: 'qte-foot' }, hooks, left),
-    warning,
+    h('div', { class: 'qte-foot' }, hooks, left, warning),
   );
   let shown = '';
   return {

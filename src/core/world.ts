@@ -151,6 +151,60 @@ export function fishingSpotAt(scene: Scene, at: Point): SpotId | null {
   return found ? (found[0] as SpotId) : null;
 }
 
+/** Điểm nằm trong mặt nước nhìn thấy, ngoài hình cầu và ngoài đất đi được. */
+function inWater(scene: Scene, p: Point): boolean {
+  const { pond, bridge } = scene.lake!;
+  const round = Math.hypot(Math.max(pond.x0 + pond.r - p.x, 0, p.x - pond.x1 + pond.r), Math.max(pond.y0 + pond.r - p.y, 0, p.y - pond.y1 + pond.r)) <= pond.r;
+  return inside(pond, p) && round && !(bridge && inside(bridge, p)) && !walkable(scene, p);
+}
+
+/** Hướng quay và chỗ phao rơi khi quăng. Chỉ gọi khi `at` là chỗ câu. */
+export function castFrom(scene: Scene, at: Point, facing: Facing): { facing: Facing; float: Point } {
+  const id = fishingSpotAt(scene, at)!;
+  const spot = scene.lake!.spots[id]!;
+  const to = (face: Facing, dx: number, dy: number) => ({ facing: face, float: { x: at.x + (face === 'left' ? -dx : dx), y: at.y + dy } });
+  if ('band' in spot) {
+    // hồ tròn: phao rơi về phía tâm, lệch đủ xa sang bên để không đè lên người
+    const { shore } = scene.walk as Ring;
+    const [dx, dy] = [shore.x - at.x, shore.y - at.y];
+    const k = Math.min(0.75, 60 / Math.hypot(dx, dy * 1.6));
+    return to(dx < 0 ? 'left' : 'right', Math.max(55, Math.abs(dx) * k), dy * k);
+  }
+  const ahead = to(spot.face ?? facing, spot.float.x, spot.float.y);
+  // hai phía đều có nước thì giữ hướng, trừ khi phao sẽ rơi ra ngoài
+  return inWater(scene, ahead.float) ? ahead : to(ahead.facing === 'left' ? 'right' : 'left', spot.float.x, spot.float.y);
+}
+
+/** Cách mép nước chừng này để gợn sóng qua khỏi hàng đá viền bờ. */
+const RIPPLE_IN = 22;
+/** Click cách gợn sóng chừng này là chọn nó. */
+const RIPPLE_HIT = 14;
+
+/** Giữa một dải chỗ câu: gợn sóng đứng yên một chỗ, không trôi theo nhân vật. */
+const middle = ({ x0, y0, x1, y1 }: Rect): Point => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 });
+
+/** Chỗ câu gần `at` nhất: `stand` là chỗ đứng, `water` là chỗ trên mặt nước cạnh đó để gợi ý. */
+export function nearSpot(scene: Scene, at: Point): { stand: Point; water: Point } {
+  const w = scene.walk;
+  // cầu không tính: click mặt nước cạnh cầu không đưa lên cầu (AC-FR3.3)
+  const spots = Object.entries(scene.lake!.spots).filter(([id]) => id !== 'bridge');
+  const stands = spots.map(([, spot]) => spot).map((spot): Point => {
+    if (!('band' in spot)) return spot.areas.map(middle).sort((a, b) => distance(a, at) - distance(b, at))[0]!;
+    const { shore } = w as Ring;
+    const a = angle(shore, at);
+    const k = (1 + spot.band) / 2;
+    return { x: shore.x + Math.cos(a) * shore.rx * k, y: shore.y + Math.sin(a) * shore.ry * k };
+  });
+  const from = stands.sort((a, b) => distance(a, at) - distance(b, at))[0]!;
+  // đi từ chỗ đứng về phía phao sẽ rơi, qua mép nước một đoạn
+  const { float } = castFrom(scene, from, 'right');
+  const length = distance(from, float);
+  const step = (d: number): Point => ({ x: from.x + ((float.x - from.x) * d) / length, y: from.y + ((float.y - from.y) * d) / length });
+  let edge = 0;
+  while (edge < length && !inWater(scene, step(edge))) edge++;
+  return { stand: from, water: step(Math.min(length, edge + RIPPLE_IN)) };
+}
+
 export interface Walker {
   /** Đặt vào chỗ xuất phát của một cảnh, quay phải, bỏ đường đang đi. */
   enter(scene: Scene): void;
@@ -196,9 +250,14 @@ export function createWalker(clock: Pick<Clock, 'mono'>): Walker {
     scene: () => scene,
     has: (target) => !!scene.targets[target],
     go(to) {
-      const dest = typeof to === 'string' ? { to: scene.targets[to]!.stand, target: to } : resolveClick(scene, to);
       const here = now();
       ({ at, facing, walked } = here);
+      let dest = typeof to === 'string' ? { to: scene.targets[to]!.stand, target: to } : resolveClick(scene, to);
+      // click trúng gợn sóng gợi ý thì đi tới chỗ câu đó
+      if (typeof to !== 'string' && !here.walking && dest.target === null && scene.lake && !fishingSpotAt(scene, at)) {
+        const near = nearSpot(scene, at);
+        if (distance(to, near.water) <= RIPPLE_HIT) dest = { to: near.stand, target: null };
+      }
       const path = findPath(scene, at, dest.to);
       const phases = profile(lengthOf(path), here.speed);
       const since = clock.mono();

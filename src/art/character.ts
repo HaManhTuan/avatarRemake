@@ -11,6 +11,8 @@ export interface Motion {
   turn: number;
   /** Giây. */
   time: number;
+  /** Đang câu: dáng cầm cần. */
+  rod?: boolean;
 }
 
 /** Độ dài một chu kỳ hai bước. */
@@ -58,8 +60,17 @@ export function legsAt(walked: number, stride: number): { near: ReturnType<typeo
   return { near: place(walked / CYCLE, -5), far: place(walked / CYCLE + 0.5, 8) };
 }
 
-/** Vẽ người với bàn chân đặt tại (x, y). */
-export function drawCharacter(g: G, look: Look, { x, y, scale }: { x: number; y: number; scale: number }, m: Motion): void {
+/** Cần từ bàn tay `h` theo hướng `u`; trả đầu cần. */
+function drawRod(g: G, h: [number, number], [ux, uy]: [number, number], time: number): [number, number] {
+  const [rx, ry] = [h[0] + ux * 5, h[1] + uy * 5];
+  const tip: [number, number] = [rx + 62, ry - 46 + Math.sin(time * 1.4) * 1.5];
+  line(g, '#5a4a6b', 3.4, [rx - 9, ry + 6], [rx + 6, ry - 4]);
+  line(g, '#ff8c6b', 1.8, [rx + 6, ry - 4], [rx + 36, ry - 26], tip);
+  return tip;
+}
+
+/** Vẽ người với bàn chân đặt tại (x, y). Đang cầm cần thì trả đầu cần theo tọa độ khung, để buộc dây. */
+export function drawCharacter(g: G, look: Look, { x, y, scale }: { x: number; y: number; scale: number }, m: Motion): { x: number; y: number } | null {
   const s = styleOf(look);
   const phase = m.walked / CYCLE;
   const w = m.stride;
@@ -78,7 +89,7 @@ export function drawCharacter(g: G, look: Look, { x, y, scale }: { x: number; y:
   if (Math.abs(m.turn) < FRONT) {
     drawFront(g, s, m);
     g.restore();
-    return;
+    return null;
   }
   // càng gần chính diện thì mặt, đầu và vai càng dịch về giữa
   const away = 1 - clamp((Math.abs(m.turn) - FRONT) / (1 - FRONT), 0, 1);
@@ -91,8 +102,11 @@ export function drawCharacter(g: G, look: Look, { x, y, scale }: { x: number; y:
     shoe(g, s, f.x, f.y, f.tilt, isFar);
   };
   const shoulderY = hipY - 25 - breath * 0.6;
+  let tip: [number, number] | null = null;
   const drawArm = (side: 1 | -1, isFar: boolean) => {
-    const a = side * swing * 0.85 + (isFar ? -0.12 : 0.14) * (1 - w) + 0.05;
+    // tay gần đưa ra trước để giữ cần
+    const holding = !!m.rod && !isFar;
+    const a = holding ? 1.02 + Math.sin(m.time * 1.4) * 0.03 : side * swing * 0.85 + (isFar ? -0.12 : 0.14) * (1 - w) + 0.05;
     const sx = (isFar ? 1 : -1) * (6 + 5 * away);
     const bend = 0.22 + w * (0.3 + Math.max(0, side * swing) * 0.4);
     const e: [number, number] = [sx + Math.sin(a) * 11, shoulderY + 3 + Math.cos(a) * 11];
@@ -111,6 +125,7 @@ export function drawCharacter(g: G, look: Look, { x, y, scale }: { x: number; y:
     g.lineTo(h[0] + ux * 4.2, h[1] + uy * 4.2);
     g.stroke();
     g.restore();
+    if (holding) tip = drawRod(g, h, [ux, uy], m.time);
   };
 
   g.save();
@@ -136,6 +151,9 @@ export function drawCharacter(g: G, look: Look, { x, y, scale }: { x: number; y:
 
   drawArm(-1, false);
   g.restore();
+  // TypeScript không thấy phép gán trong `drawArm`
+  const end = tip as [number, number] | null;
+  return end && { x: x + (m.turn < 0 ? -end[0] : end[0]) * scale, y: y + end[1] * scale };
 }
 
 /** Chân là một đoạn thẳng từ hông tới cổ chân, kèm tất hoặc gấu quần. */

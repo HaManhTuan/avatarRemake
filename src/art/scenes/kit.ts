@@ -33,6 +33,13 @@ export function foliage(g: G, x: number, y: number, r: number, i: number): void 
       oval(g, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8, 4.6, 2.2, Math.sin(a) < 0.1 ? 'rgba(214, 248, 150, 0.6)' : 'rgba(28, 116, 66, 0.28)', a);
     }
 }
+/** Tòa nhà thấp lại khi đường chân trời cao lên. */
+const towerHeight = (shore: number, h0: number): number => h0 * (shore / 190) * 0.86;
+/** Gọi `put` cho từng ô cửa sổ của thành phố ở cảnh có đường chân trời `shore`. */
+export function cityWindows(shore: number, put: (x: number, y: number) => void): void {
+  for (const [x, w, h0, top] of TOWERS) windows(x, shore, w, towerHeight(shore, h0), top, put);
+}
+
 export const far = (shore: number) => (g: G): void => {
   const k = shore / 190;
   g.fillStyle = vertical(g, 0, shore, [[0, '#4db5f5'], [0.6, '#a6dffb'], [1, '#e6f8ff']]);
@@ -41,7 +48,7 @@ export const far = (shore: number) => (g: G): void => {
   for (const [x, y, s] of [[150, 0.3, 1.1], [420, 0.42, 0.8], [640, 0.2, 0.7], [880, 0.36, 1]] as const) cloud(g, x, shore * y, s * Math.min(1, k + 0.15));
   for (let i = 0; i < 34; i++) box(g, i * 30 - 12, shore - (40 + rand(i, 1) * 60) * k, 20 + rand(i) * 14, 110 * k, [3, 3, 0, 0], '#cfe6f4');
   TOWERS.forEach(([x, w, h0, top], i) => {
-    const h = h0 * k * 0.86;
+    const h = towerHeight(shore, h0);
     box(g, x, shore - h, w, h, top === 1 ? [w / 2, w / 2, 0, 0] : top === 2 ? [2, w * 0.7, 0, 0] : [3, 3, 0, 0], vertical(g, shore - h, shore, [[0, ['#9cc3e6', '#a9b8ec', '#92cbdc'][i % 3]!], [1, '#d3e6f3']]));
     g.fillStyle = 'rgba(255, 255, 255, 0.6)';
     windows(x, shore, w, h, top, (xx, y) => g.fillRect(xx, y, 3, 3.4));

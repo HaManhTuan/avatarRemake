@@ -48,6 +48,7 @@ export function travel(state: State): Activity {
     rules: {
       walkTo: {
         can({ to }) {
+          if (state.turn) return { ok: false, reason: 'busy' };
           if (state.panel) return { ok: false, reason: 'panel_open' };
           return state.save && (typeof to !== 'string' || walker.has(to)) ? { ok: true } : { ok: false, reason: 'not_here' };
         },

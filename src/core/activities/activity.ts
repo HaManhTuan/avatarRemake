@@ -1,5 +1,6 @@
-import type { Carry, Save } from '../save.ts';
-import type { Allowed, Command, Outcome, PanelId } from '../types.ts';
+import type { Qte } from '../qte.ts';
+import type { Carry, CaughtFish, Save } from '../save.ts';
+import type { Allowed, Command, Outcome, PanelId, Point, TurnOutcome } from '../types.ts';
 import type { Walker } from '../world.ts';
 
 /** Trạng thái mọi hoạt động dùng chung. Chỉ Game và các hoạt động đụng tới. */
@@ -8,6 +9,19 @@ export interface State {
   carry: Carry | null;
   panel: PanelId | null;
   walker: Walker;
+  /** Lượt câu đang dở. */
+  turn: Turn | null;
+}
+
+export interface Turn {
+  phase: 'waiting' | 'bite' | 'qte' | 'result';
+  /** Mốc đồng hồ đơn điệu kết thúc pha này. */
+  until: number;
+  float: Point;
+  outcome?: TurnOutcome;
+  /** Con cá đã cắn câu, có từ lúc cá cắn; ở pha kết quả chỉ còn khi thắng. */
+  fish?: CaughtFish;
+  qte?: Qte;
 }
 
 export interface Rule<C extends Command> {

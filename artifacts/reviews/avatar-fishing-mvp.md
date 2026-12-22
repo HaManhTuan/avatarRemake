@@ -28,3 +28,34 @@
 | Spec | nit | `motion` chưa có dáng và mặt | để T6, T8, T11 |
 
 Không còn blocker.
+
+## T26 (2026-12-22, trên `6bb30d2` cộng thay đổi chưa commit)
+
+Hai reviewer độc lập (tiêu chuẩn, đối chiếu SPEC). 0 blocker.
+
+| Mức | Điểm | Xử lý |
+|---|---|---|
+| should-fix | e2e đo thời lượng xe theo giờ thật, trượt trên máy vẽ chậm | đã bỏ; `arrivedByBus` chờ tới 15 giây |
+| should-fix | chưa có test trời đổi khi đang chơi (AC-FR30.2) | đã thêm e2e |
+| should-fix | TC-T26.5 mới kiểm một nửa | đã kiểm xe chạy tới đích; phần "giờ chơi" chờ ticket có đếm giờ chơi (FR25) |
+| should-fix | chưa ghi số FPS | đã ghi ở file verify |
+| should-fix | lệnh Verify của T26 thiếu `sky` | hoãn: không sửa nội dung ticket đã duyệt; `npm run test:e2e` chạy đủ |
+| nit | công thức chiều cao tòa nhà lặp, biến thừa, chiều cao màn tối, số bánh xe | đã sửa |
+| nit | test đo FPS nằm trong bộ e2e chung, làm chậm và lệch số | hoãn: số chính thức lấy khi chạy một mình |
+| nit | máy dưới 20 khung mỗi giây thì xe chạy quá 3,5 giây | hoãn: hệ quả của việc bỏ qua thời gian ẩn tab |
+
+## Dual-review T6, T7 (2026-12-22)
+
+Base `6bb30d2` cộng thay đổi chưa commit. Hai agent độc lập: `wf:standards-reviewer`, `wf:spec-reviewer`. **0 blocker.**
+
+| # | Mức | Nội dung | Xử lý |
+|---|---|---|---|
+| 1 | should-fix | Chữ lý do chặn nằm ở `actionBar.ts` trong khi đã có `reason.ts` | đã sửa |
+| 2 | should-fix | TC-T7.23 chỉ thử 4 vị trí | đã thêm thành 9; phần đói/mệt ghi vào ticket T8 |
+| 3 | should-fix | Hiệu ứng chờ chưa có dòng Amendments | đã thêm |
+| 4 | nit | Space kèm Ctrl/Meta/Alt vẫn quăng | đã sửa |
+| 5 | nit | Đang đi mà click gần chỗ gợn sóng vô hình vẫn bị chuyển hướng | đã sửa |
+| 6 | nit | Hai phép đo FPS làm e2e chậm và không chặn gì | giữ: ticket yêu cầu đo, chưa có ngưỡng chặn |
+| 7 | nit | Test gợn sóng bọc `ctx.ellipse`; vẽ gợn chỉ kiểm ở Hồ Sinh Thái | giữ |
+| 8 | nit | TC-T6.19 không kiểm dây câu bằng điểm ảnh | giữ: đã xem ảnh |
+| 9 | nit | TC-T7.18 e2e dùng cá ngẫu nhiên; số 42 Xu chứng minh ở unit | giữ |

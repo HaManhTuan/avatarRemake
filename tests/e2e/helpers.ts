@@ -21,8 +21,15 @@ export async function openRaw(page: Page, raw: string) {
   await page.waitForSelector(ready);
 }
 
+/** Chờ xe buýt chạy xong, nếu có. Đợi hai khung hình để lệnh đổi cảnh kịp được vẽ. */
+export async function arrivedByBus(page: Page) {
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await expect(page.locator('html[data-ride]')).toHaveCount(0, { timeout: 15_000 });
+}
+
 /** Click theo hệ 480x240 của core; khung phóng theo cửa sổ nên quy đổi theo cỡ thật của canvas. */
 export async function click(page: Page, x: number, y: number) {
+  await arrivedByBus(page);
   const scene = page.locator('#scene');
   const { width, height } = (await scene.boundingBox())!;
   await scene.click({ position: { x: (x / 480) * width, y: (y / 240) * height } });

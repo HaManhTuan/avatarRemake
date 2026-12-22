@@ -248,3 +248,45 @@ The status table is updated in place (one row per phase). **Entries are append-o
 - **Skill:** _(git commit)_
 - **Outcome:** commit trên `dev`, chưa push.
 - **Artifacts:** git
+
+### 2026-12-22 — T26
+
+- **Entry command:** _(implicit — user nói "duyệt SPEC, DESIGN, PLAN và ADR 0004, làm T26 đi")_
+- **Skill:** `implement`, `tdd`, `dual-review`, `verify`
+- **Outcome:** SPEC, DESIGN, PLAN approved, ADR 0004 accepted. Trời theo giờ máy, xe buýt khi đổi cảnh. 144 unit, 1 sim, 101 e2e pass, build ok. Review 0 blocker. TC-T26.8 chờ chủ dự án, ticket chưa đóng. Chưa commit.
+- **Artifacts:** `src/render/{sky,ride}.ts`, `src/art/scenes/{light,bus}.ts`, `tests/`, `-verify.md`, review
+
+### 2026-12-22 — T6
+
+- **Entry command:** _(implicit — user nói "Tiếp tục T6 cho tôi")_
+- **Skill:** `verify`
+- **Outcome:** Quăng câu, chờ cá, giật cần. 163 unit, 1 sim, 131 e2e pass (1 skipped), build ok. Chưa dual-review. Chưa commit.
+- **Artifacts:** `src/core/activities/fishing.ts`, `src/render/fishingLine.ts`, `tests/core/cast.test.ts`, `tests/e2e/fishing.spec.ts`, `-verify.md`
+
+### 2026-12-22 — ba chấm thay chữ trạng thái
+
+- **Entry command:** _(implicit — user nói "không cần hiển thị trạng thai đang đi… thay vào đó … loading một cách tinh tế")_
+- **Skill:** `verify`
+- **Outcome:** 163 unit, 1 sim, 133 e2e pass (1 skipped), build ok. Chưa commit.
+- **Artifacts:** `src/ui/actionBar.ts`, `src/ui/hud.css`, `tests/e2e/fishing.spec.ts`, `-verify.md`
+
+### 2026-12-22 — thiết kế lại hiệu ứng chờ
+
+- **Entry command:** _(implicit — user nói "loading tôi thấy bạn làm không tinh tế gì hết chơn. Sửa lại")_
+- **Skill:** `verify`
+- **Outcome:** phao gợn sóng khi chờ, vệt sáng khi đi. 133 e2e pass, build ok. Chưa commit.
+- **Artifacts:** `src/ui/actionBar.ts`, `src/ui/hud.css`, `-verify.md`
+
+### 2026-12-22 — gợn sóng gợi ý chỗ câu
+
+- **Entry command:** _(implicit — user nói "đổi sang gợn sóng trên mặt nước đi")_
+- **Skill:** `verify`
+- **Outcome:** 164 unit, 1 sim, 133 e2e pass, build ok. Sửa AC-FR5.9, chưa review lại. Chưa commit.
+- **Artifacts:** `src/core/world.ts`, `src/render/fishingLine.ts`, SPEC, DESIGN, ticket, `-verify.md`
+
+### 2026-12-22 — T7, dual-review T6 và T7
+
+- **Entry command:** _(implicit — user nói "Tiếp tục implement")_
+- **Skill:** `implement`, `tdd`, `dual-review`, `verify`
+- **Outcome:** QTE và nhận cá. 188 unit, 1 sim, 158 e2e pass (2 skipped), build ok. Review 0 blocker. T6, T7 đóng. Chưa commit.
+- **Artifacts:** `src/core/{fishTable,qte}.ts`, `src/ui/turnOverlay.ts`, `tests/`, `-verify.md`, review, ticket
