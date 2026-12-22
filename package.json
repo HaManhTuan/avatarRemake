@@ -1,0 +1,25 @@
+{
+  "name": "khu-cau-ca",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:test": "vite build --mode test --outDir dist-test",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/core/tsconfig.json",
+    "test": "vitest run",
+    "test:sim": "vitest run --config vitest.sim.config.ts",
+    "test:e2e": "node scripts/build-both.mjs && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

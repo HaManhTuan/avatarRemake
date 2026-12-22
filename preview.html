@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mẫu hình</title>
+    <style>
+      body { margin: 0; padding: 16px; width: 960px; background: #23313d; color: #fdf3d8; font: 14px Verdana, 'DejaVu Sans', sans-serif; }
+      h2 { font-size: 16px; margin: 20px 0 8px; }
+      canvas { display: block; image-rendering: pixelated; }
+      .faces { display: grid; grid-template-columns: repeat(6, 152px); gap: 8px; }
+      figure { margin: 0; text-align: center; background: #a9dfb0; color: #2b1d14; border-radius: 6px; padding: 4px 0; }
+      figure canvas { margin: auto; }
+    </style>
+  </head>
+  <body>
+    <h2>Cỡ thật trong game</h2>
+    <canvas id="scene" width="960" height="480"></canvas>
+    <h2>6 biểu cảm, phóng to</h2>
+    <div class="faces" id="faces"></div>
+    <script type="module" src="/src/art/preview.ts"></script>
+  </body>
+</html>

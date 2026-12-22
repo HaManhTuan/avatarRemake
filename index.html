@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi" data-boot="loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=960" />
+    <title>Khu Câu Cá</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/frame.css" />
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+    <script src="/boot.js"></script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <main id="frame" class="frame">
+      <header id="hud"></header>
+      <section id="stage" class="stage"><canvas id="scene" class="scene" width="960" height="480"></canvas></section>
+      <footer id="bar"></footer>
+      <div id="boot">
+        <h1>Khu Câu Cá</h1>
+        <p class="boot-loading" role="status">Đang tải…</p>
+        <div class="boot-error" role="alert">
+          <p>Không tải được game. Kiểm tra mạng rồi thử lại.</p>
+          <button id="boot-retry" type="button">Thử lại</button>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

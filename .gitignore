@@ -1,0 +1,15 @@
+
+# wf workflow
+artifacts/**
+!artifacts/**/
+!artifacts/**/.gitkeep
+!artifacts/**/*.md
+!artifacts/reviews/art-samples/v3-*.png
+.wfendtoend-backup/
+
+# game
+node_modules/
+dist/
+dist-test/
+test-results/
+playwright-report/
