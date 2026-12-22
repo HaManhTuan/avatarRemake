@@ -1,3 +1,4 @@
+import { QUEST_BONUS, QUEST_REWARD, QUESTS_PER_DAY } from '../core/data/quests.ts';
 import { h, num, xu } from './dom.ts';
 import { panel } from './panel.ts';
 
@@ -13,7 +14,7 @@ export const questBoard = (quests: QuestRow[], onClose: () => void) => {
       title: 'Nhiệm vụ hôm nay',
       icon: 'quest',
       onClose,
-      footer: [finished === 3 ? 'Đã nhận thêm 200 Xu. Mai có việc mới.' : `Xong cả 3 việc được thêm ${xu(200)}. Đã xong ${finished}/3.`],
+      footer: [finished === QUESTS_PER_DAY ? `Đã nhận thêm ${xu(QUEST_BONUS)}. Mai có việc mới.` : `Xong cả ${QUESTS_PER_DAY} việc được thêm ${xu(QUEST_BONUS)}. Đã xong ${finished}/${QUESTS_PER_DAY}.`],
     },
     h(
       'ul',
@@ -25,7 +26,7 @@ export const questBoard = (quests: QuestRow[], onClose: () => void) => {
           'li',
           { class: 'row quest', 'data-done': String(ok) },
           h('div', { class: 'row-text' }, h('b', {}, q.title), h('progress', { value: n, max: q.target, 'aria-label': q.title }), h('span', {}, `${num(n)}/${num(q.target)}`)),
-          h('strong', { class: 'row-state' }, ok ? `Đã nhận ${xu(100)}` : `Thưởng ${xu(100)}`),
+          h('strong', { class: 'row-state' }, ok ? `Đã nhận ${xu(QUEST_REWARD)}` : `Thưởng ${xu(QUEST_REWARD)}`),
         );
       }),
     ),

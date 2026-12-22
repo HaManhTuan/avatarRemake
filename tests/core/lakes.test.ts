@@ -1,19 +1,12 @@
 import { expect, test } from 'vitest';
-import { createGame, type Game } from '../../src/core/game.ts';
-import { createSave, type Save } from '../../src/core/save.ts';
+import type { Game } from '../../src/core/game.ts';
+import type { Save } from '../../src/core/save.ts';
 import type { TargetId } from '../../src/core/types.ts';
+import { startGame } from '../support/game.ts';
 
-const start = (change: (s: Save) => void = () => {}) => {
-  const save = createSave({ name: 'Bờm_9x', gender: 'male', outfitId: 'male1' });
-  change(save);
-  let now = 0;
-  const game = createGame({ start: { kind: 'save', save }, clock: { mono: () => now, wall: () => 0 }, rng: () => 0.5 });
-  const go = (to: TargetId) => {
-    game.dispatch({ type: 'walkTo', to });
-    now += 60_000;
-    return game.tick();
-  };
-  return { game, go };
+const start = (change?: (s: Save) => void) => {
+  const { game, walk } = startGame({ change });
+  return { game, go: (to: TargetId) => walk(to) };
 };
 const xuOf = (g: Game) => g.view().hud!.xu;
 

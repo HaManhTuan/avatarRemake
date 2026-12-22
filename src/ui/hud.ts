@@ -1,19 +1,10 @@
+import { BAITS } from '../core/data/baits.ts';
+import { BASKET_MAX, LOW_STAT } from '../core/data/limits.ts';
+import type { GameView } from '../core/types.ts';
 import { h, num, setAttr, setText } from './dom.ts';
 import { icon, type IconName } from './icons.ts';
 
-export interface HudProps {
-  sceneName: string;
-  xu: number;
-  stamina: number;
-  satiety: number;
-  durability: number;
-  durabilityMax: number;
-  baitName: string;
-  baitCount: number;
-  basketCount: number;
-}
-export const LOW = 25;
-export const BASKET_MAX = 20;
+export type HudData = NonNullable<GameView['hud']>;
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(max, Math.round(n)));
 
@@ -50,13 +41,13 @@ export function createHud() {
   const el = h('header', { class: 'hud' }, scene, coins.el, stamina.el, satiety.el, rod.el, bait.el, basket.el);
   return {
     el,
-    render(p: HudProps) {
+    render(p: HudData) {
       setText(scene, p.sceneName);
       setText(coins.value, num(p.xu));
-      stamina.render(p.stamina, 100, p.stamina < LOW);
-      satiety.render(p.satiety, 100, p.satiety < LOW);
-      rod.render(p.durability, p.durabilityMax, p.durability <= p.durabilityMax * 0.2);
-      setText(bait.value, `${p.baitName} ×${p.baitCount}`);
+      stamina.render(p.stamina, 100, p.stamina < LOW_STAT);
+      satiety.render(p.hunger, 100, p.hunger < LOW_STAT);
+      rod.render(p.durability, p.maxDurability, p.durability <= p.maxDurability * 0.2);
+      setText(bait.value, `${BAITS.find((b) => b.id === p.baitId)!.name} ×${p.baitCount}`);
       setAttr(bait.el, 'data-low', String(p.baitCount === 0));
       setText(basket.value, `${p.basketCount}/${BASKET_MAX}`);
       setAttr(basket.el, 'data-low', String(p.basketCount >= BASKET_MAX));

@@ -1,4 +1,5 @@
 import type { Rect, Scene, SpotId } from './data/scenes.ts';
+import type { Clock } from './clock.ts';
 import type { Facing, Point, TargetId } from './types.ts';
 
 /** Đơn vị mỗi giây trong hệ 480x240. */
@@ -61,4 +62,63 @@ export function alongPath(path: Point[], gone: number): { at: Point; facing: Fac
 export function fishingSpotAt(scene: Scene, at: Point): SpotId | null {
   const found = Object.entries(scene.lake?.spots ?? {}).find(([, s]) => s.areas.some((r) => inside(r, at)));
   return found ? (found[0] as SpotId) : null;
+}
+
+export interface Walker {
+  /** Đặt vào chỗ xuất phát của một cảnh, quay phải, bỏ đường đang đi. */
+  enter(scene: Scene): void;
+  scene(): Scene;
+  /** Vật có trong cảnh này không. */
+  has(target: TargetId): boolean;
+  /** Đi tới một điểm click hoặc một vật có trong cảnh; đang đi dở thì đổi hướng từ chỗ hiện tại. */
+  go(to: Point | TargetId): void;
+  /** Đích vừa tới nếu đã đến giờ, mỗi chuyến chỉ trả một lần; `null` là chưa có gì. */
+  arrive(): { target: TargetId | null } | null;
+  /** Vị trí và hướng ngay lúc này, kể cả khi đang đi giữa đường. */
+  now(): { at: Point; facing: Facing; walking: boolean };
+  /** Quay mặt về phía hoành độ `x`. */
+  face(x: number): void;
+}
+
+/** Mọi thứ về vị trí nhân vật theo thời gian. Phải `enter` một cảnh trước khi dùng. */
+export function createWalker(clock: Pick<Clock, 'mono'>): Walker {
+  let scene: Scene;
+  let at: Point;
+  let facing: Facing = 'right';
+  let walk: { path: Point[]; since: number; arrivesAt: number; target: TargetId | null } | null = null;
+
+  function now() {
+    if (!walk) return { at, facing, walking: false };
+    const here = alongPath(walk.path, ((clock.mono() - walk.since) / 1000) * SPEED);
+    return { at: here.at, facing: here.facing ?? facing, walking: true };
+  }
+
+  return {
+    now,
+    enter(next) {
+      scene = next;
+      at = next.spawn;
+      facing = 'right';
+      walk = null;
+    },
+    scene: () => scene,
+    has: (target) => !!scene.targets[target],
+    go(to) {
+      const dest = typeof to === 'string' ? { to: scene.targets[to]!.stand, target: to } : resolveClick(scene, to);
+      ({ at, facing } = now());
+      const path = findPath(scene, at, dest.to);
+      const since = clock.mono();
+      walk = { path, since, arrivesAt: since + (lengthOf(path) / SPEED) * 1000, target: dest.target };
+    },
+    arrive() {
+      if (!walk || clock.mono() < walk.arrivesAt) return null;
+      ({ at, facing } = now());
+      const { target } = walk;
+      walk = null;
+      return { target };
+    },
+    face(x) {
+      facing = x < at.x ? 'left' : 'right';
+    },
+  };
 }

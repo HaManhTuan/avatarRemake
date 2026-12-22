@@ -125,3 +125,16 @@ n/a — một thư mục làm việc
 ## Result
 
 Tạo nhân vật, lưu, đi lại và vào 3 hồ chạy được trên Chromium và Firefox. Chưa câu cá được, chưa gửi cho người chơi.
+
+## 2026-12-22 — refactor kiến trúc (6 ứng viên), giữ nguyên hành vi
+
+| Lệnh | Exit | Kết quả |
+|------|------|---------|
+| `npm run typecheck` | 0 | sạch |
+| `npx vitest run` | 1 | 130 pass, 2 fail |
+| `npm run test:e2e` | 0 | 54 pass (Chromium và Firefox) |
+| `npm run test:sim` | 0 | 1 pass |
+
+2 test fail nằm ở `tests/core/data.test.ts` (tên hồ), có từ trước khi sửa, T25 xử lý. Trước khi sửa: 123 pass, cùng 2 fail; e2e 54 pass.
+
+Chưa kiểm: nhìn bằng mắt trên trình duyệt thật; việc dựng lại bảng khi Xu đổi mới có test với phần tử giả, vì game chưa có bảng nào đổi dữ liệu khi đang mở.

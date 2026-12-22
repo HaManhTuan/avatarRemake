@@ -1,28 +1,17 @@
 import type { Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
 import type { Save } from '../../src/core/save.ts';
 import { expect, test } from '../setup.ts';
+import { click, fixture, goTo, openRaw, saved, settled, view } from './helpers.ts';
 
-const KEY = 'avatar_fishing_mvp_save_v1';
-const ready = 'html[data-boot="ready"]';
-const view = (page: Page) => page.evaluate(() => (window as any).__gameTest.view());
-const saved = (page: Page): Promise<Save> => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
-/** Click theo hệ 480x240 của core; khung vẽ gấp đôi. */
-const click = (page: Page, x: number, y: number) => page.locator('#scene').click({ position: { x: x * 2, y: y * 2 } });
-const settled = (page: Page) => expect.poll(async () => (await view(page)).phase, { timeout: 8000 }).not.toBe('walking');
-const VILLAGE = { eco: 80, deep: 240, moon: 400 };
-const gate = async (page: Page, id: keyof typeof VILLAGE) => (await click(page, VILLAGE[id], 85), await settled(page));
-const home = async (page: Page) => (await click(page, 24, 205), await settled(page));
+const gate = (page: Page, id: 'eco' | 'deep' | 'moon') => goTo(page, 'village', `gate_lake_${id}`);
+const home = (page: Page) => goTo(page, 'lake_eco', 'gate_village');
 const pay = (page: Page, option: string) => page.getByRole('listitem').filter({ hasText: option }).getByRole('button').click();
 
 async function open(page: Page, change: (s: Save) => void) {
-  const save: Save = JSON.parse(readFileSync('tests/fixtures/deep-lake.json', 'utf8'));
+  const save: Save = JSON.parse(fixture());
   save.location = { sceneId: 'village', unlockedLakes: ['lake_eco'] };
   change(save);
-  await page.goto('/');
-  await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [KEY, JSON.stringify(save)]);
-  await page.reload();
-  await page.waitForSelector(ready);
+  await openRaw(page, JSON.stringify(save));
 }
 
 test('TC-T5.1, TC-T5.2: cửa hàng chỉ mở khi đã tới; đổi hướng giữa đường thì không mở', async ({ page }) => {

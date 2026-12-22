@@ -1,48 +1,42 @@
+import { RODS, type Rod, type RodId } from '../core/data/rods.ts';
+import type { Command, GameView } from '../core/types.ts';
 import { h, num, xu } from './dom.ts';
 import { list, panel } from './panel.ts';
+import { blockedText } from './reason.ts';
 
-export interface RodOffer {
-  id: string;
-  name: string;
-  price: number;
-  durability: number;
-  extraTime: number;
-  rareBonus: number;
-  owned: boolean;
-  equipped: boolean;
-}
-export interface RodShopProps {
-  xu: number;
-  rods: RodOffer[];
-  onBuy: (id: string) => void;
-  onEquip: (id: string) => void;
-  onTab: (tab: 'rods' | 'repair' | 'bait') => void;
-  onClose: () => void;
-}
+export type RodTab = 'rods' | 'repair' | 'bait';
 
-const detail = (r: RodOffer) =>
-  [`Bền ${r.durability}`, r.extraTime && `thêm ${num(r.extraTime)} giây`, r.rareBonus && `cá hiếm +${r.rareBonus}%`].filter(Boolean).join(', ');
+const detail = (r: Rod) =>
+  [`Bền ${r.maxDurability}`, r.extraMs && `thêm ${num(r.extraMs / 1000)} giây`, r.rareBonusPct && `cá hiếm +${r.rareBonusPct}%`].filter(Boolean).join(', ');
 
-export const rodShop = (p: RodShopProps) =>
-  panel(
+/** Cửa hàng của Lão Ngư, tab cần câu. */
+export function rodShop(view: GameView, send: (command: Command) => void, onTab: (tab: RodTab) => void): HTMLElement {
+  const gear = view.gear!;
+  const action = (type: 'buyRod' | 'equipRod', rodId: RodId, label: string) => {
+    const command = { type, rodId };
+    return { label, onClick: () => send(command), blocked: blockedText(view.can(command)) };
+  };
+  return panel(
     {
       title: 'Lão Ngư',
       icon: 'hat',
-      onClose: p.onClose,
+      onClose: () => send({ type: 'closePanel' }),
       tabs: [
-        { label: 'Cần câu', active: true, onSelect: () => p.onTab('rods') },
-        { label: 'Sửa cần', active: false, onSelect: () => p.onTab('repair') },
-        { label: 'Mồi câu', active: false, onSelect: () => p.onTab('bait') },
+        { label: 'Cần câu', active: true, onSelect: () => onTab('rods') },
+        { label: 'Sửa cần', active: false, onSelect: () => onTab('repair') },
+        { label: 'Mồi câu', active: false, onSelect: () => onTab('bait') },
       ],
-      footer: ['Bạn có ', h('b', {}, xu(p.xu))],
+      footer: ['Bạn có ', h('b', {}, xu(view.hud!.xu))],
     },
     list(
-      ...p.rods.map((r) => {
-        const missing = r.price - p.xu;
-        const action = r.owned
-          ? { label: 'Dùng', onClick: () => p.onEquip(r.id) }
-          : { label: `Mua ${xu(r.price)}`, onClick: () => p.onBuy(r.id), blocked: missing > 0 ? `Thiếu ${xu(missing)}` : undefined };
-        return { icon: 'rod' as const, name: r.name, detail: detail(r), ...(r.equipped ? { current: 'Đang dùng' } : { action }) };
-      }),
+      ...RODS.map((r) => ({
+        icon: 'rod' as const,
+        name: r.name,
+        detail: detail(r),
+        ...(gear.equippedRodId === r.id
+          ? { current: 'Đang dùng' }
+          : { action: gear.rods[r.id] !== undefined ? action('equipRod', r.id, 'Dùng') : action('buyRod', r.id, `Mua ${xu(r.price)}`) }),
+      })),
     ),
   );
+}

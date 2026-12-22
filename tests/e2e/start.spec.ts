@@ -1,9 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../setup.ts';
+import { saved, view } from './helpers.ts';
 
-const SAVE = 'avatar_fishing_mvp_save_v1';
-const saved = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), SAVE);
-const view = (page: Page) => page.evaluate(() => (window as any).__gameTest.view());
 const form = (page: Page) => page.getByRole('dialog', { name: 'Tạo nhân vật' });
 
 test('TC-T4.1: nhập tên, chọn Nam và bộ đồ 1 thì vào làng với đồ khởi đầu', async ({ page }) => {

@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { type Rect, type Scene, SCENES } from '../../src/core/data/scenes.ts';
 import { createGame } from '../../src/core/game.ts';
-import { createSave, type SceneId } from '../../src/core/save.ts';
-import type { Point, TargetId } from '../../src/core/types.ts';
+import type { SceneId } from '../../src/core/save.ts';
+import type { Point } from '../../src/core/types.ts';
 import { findPath, fishingSpotAt, lengthOf, resolveClick, SPEED } from '../../src/core/world.ts';
+import { startGame } from '../support/game.ts';
 
 const LAKES = ['lake_eco', 'lake_deep', 'lake_moon'] as const;
 const all = Object.entries(SCENES) as [SceneId, Scene][];
@@ -11,16 +12,7 @@ const inside = (r: Rect, p: Point) => p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 
 const walkable = (s: Scene, p: Point) => Object.values(s.regions).some((r) => inside(r, p));
 const stands = (s: Scene) => Object.values(s.targets).map((t) => t.stand);
 
-function start(sceneId: SceneId) {
-  const save = createSave({ name: 'Bờm_9x', gender: 'male', outfitId: 'male1' });
-  save.location.sceneId = sceneId;
-  let now = 0;
-  const game = createGame({ start: { kind: 'save', save }, clock: { mono: () => now, wall: () => 0 }, rng: () => 0.5 });
-  const at = () => ({ x: game.view().player!.x, y: game.view().player!.y });
-  const wait = (ms: number) => ((now += ms), game.tick());
-  const walk = (to: Point | TargetId) => (game.dispatch({ type: 'walkTo', to }), wait(60_000));
-  return { game, at, wait, walk };
-}
+const start = (scene: SceneId) => startGame({ scene });
 const BRIDGE = { x: 240, y: 143 };
 
 describe('đi lại trong hồ', () => {

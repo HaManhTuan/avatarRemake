@@ -1,13 +1,13 @@
+import { type Activity, nothing, type Rule, type State } from './activities/activity.ts';
+import { profile } from './activities/profile.ts';
+import { travel } from './activities/travel.ts';
 import type { Clock } from './clock.ts';
-import type { LakeId } from './data/lakes.ts';
 import { RODS } from './data/rods.ts';
 import { SCENES, sceneName } from './data/scenes.ts';
-import { checkEntry, isFree, priceOf } from './lakes.ts';
-import { checkName, newSave } from './profile.ts';
 import type { Rng } from './rng.ts';
-import { type Carry, clone, type Save, type SceneId } from './save.ts';
-import type { Allowed, Command, Facing, GameEvent, GameView, Outcome, PanelId, Point, TargetId } from './types.ts';
-import { alongPath, type Destination, findPath, lengthOf, resolveClick, SPEED } from './world.ts';
+import { type Carry, clone, type Save } from './save.ts';
+import type { Allowed, Command, GameEvent, GameView, Outcome } from './types.ts';
+import { createWalker } from './world.ts';
 
 /** Cửa duy nhất vào luật game. */
 export interface Game {
@@ -26,159 +26,72 @@ export interface GameOptions {
   rng: Rng;
 }
 
-const nothing = (): Outcome => ({ events: [], persist: false });
-
-interface Walk {
-  path: Point[];
-  since: number;
-  arrivesAt: number;
-  target: TargetId | null;
-}
+/** Gộp nhiều kết quả xảy ra nối nhau. */
+const merge = (...outcomes: Outcome[]): Outcome => ({ events: outcomes.flatMap((o): GameEvent[] => o.events), persist: outcomes.some((o) => o.persist) });
 
 export function createGame({ start, clock }: GameOptions): Game {
-  let save: Save | null = null;
-  let carry: Carry | null = null;
-  let at: Point = SCENES.village.spawn;
-  let facing: Facing = 'right';
-  let walk: Walk | null = null;
-  let openPanel: PanelId | null = null;
-  let gate: LakeId | null = null;
-  if (start.kind === 'save') {
-    save = clone(start.save);
-    at = SCENES[save.location.sceneId].spawn;
-  } else {
-    carry = start.carry;
-  }
+  const state: State = {
+    save: start.kind === 'save' ? clone(start.save) : null,
+    carry: start.kind === 'empty' ? start.carry : null,
+    panel: null,
+    walker: createWalker(clock),
+  };
+  state.walker.enter(SCENES[state.save?.location.sceneId ?? 'village']);
 
-  const scene = () => SCENES[save?.location.sceneId ?? 'village'];
+  const panels: Activity = {
+    rules: {
+      closePanel: {
+        can: () => ({ ok: true }),
+        run() {
+          state.panel = null;
+          return nothing();
+        },
+      },
+    },
+  };
+  const activities = [profile(state), travel(state), panels];
+  const rules: Activity['rules'] = Object.assign({}, ...activities.map((a) => a.rules));
 
-  /** Vị trí và hướng ngay lúc này, kể cả khi đang đi giữa đường. */
-  function position(): { at: Point; facing: Facing } {
-    if (!walk) return { at, facing };
-    const now = alongPath(walk.path, ((clock.mono() - walk.since) / 1000) * SPEED);
-    return { at: now.at, facing: now.facing ?? facing };
-  }
-
-  function startWalk({ to, target }: Destination): void {
-    ({ at, facing } = position());
-    const path = findPath(scene(), at, to);
-    const since = clock.mono();
-    walk = { path, since, arrivesAt: since + (lengthOf(path) / SPEED) * 1000, target };
-  }
-
-  function enterScene(s: Save, id: SceneId): Outcome {
-    s.location.sceneId = id;
-    at = SCENES[id].spawn;
-    facing = 'right';
-    openPanel = gate = null;
-    return { events: [{ type: 'sceneChanged', scene: id }], persist: true };
-  }
-
-  function arrive(s: Save, target: TargetId | null): Outcome {
-    switch (target) {
-      case null:
-      case 'tree':
-        return nothing();
-      case 'gate_village':
-        return enterScene(s, 'village');
-      case 'gate_lake_eco':
-      case 'gate_lake_deep':
-      case 'gate_lake_moon': {
-        const id = target.slice('gate_'.length) as LakeId;
-        if (isFree(s, id)) return enterScene(s, id);
-        openPanel = 'gate';
-        gate = id;
-        return nothing();
-      }
-      case 'quest_board':
-        openPanel = 'quests';
-        return nothing();
-      default: {
-        openPanel = target;
-        facing = scene().npcs.find((n) => n.id === target)!.x < at.x ? 'left' : 'right';
-        return nothing();
-      }
-    }
+  function ruleOf(command: Command): Rule<Command> {
+    const rule = rules[command.type];
+    if (!rule) throw new Error(`Chưa có luật cho lệnh ${command.type}`);
+    return rule as Rule<Command>;
   }
 
   /** Xử lý mọi mốc thời gian đã tới hạn. */
-  function tick(): Outcome {
-    if (!save || !walk || clock.mono() < walk.arrivesAt) return nothing();
-    ({ at, facing } = position());
-    const { target } = walk;
-    walk = null;
-    const { events, persist } = arrive(save, target);
-    return { events: [{ type: 'arrived', at: target }, ...events], persist };
-  }
+  const tick = (): Outcome => merge(...activities.flatMap((a) => (a.tick ? [a.tick()] : [])));
 
   /** Dùng chung cho `can` và `dispatch`, nên nút mờ và lệnh bị từ chối không thể lệch nhau. */
-  function can(command: Command): Allowed {
-    switch (command.type) {
-      case 'createProfile':
-        return checkName(command.name);
-      case 'walkTo':
-        if (openPanel) return { ok: false, reason: 'panel_open' };
-        return save && (typeof command.to !== 'string' || scene().targets[command.to]) ? { ok: true } : { ok: false, reason: 'not_here' };
-      case 'closePanel':
-        return { ok: true };
-      case 'enterLake':
-        return save && gate === command.lakeId ? checkEntry(save, command.lakeId, command.pay) : { ok: false, reason: 'not_here' };
-      default:
-        throw new Error(`Chưa có luật cho lệnh ${command.type}`);
-    }
-  }
+  const can = (command: Command): Allowed => ruleOf(command).can(command);
 
   function run(command: Command): Outcome {
-    if (command.type === 'createProfile' && save) return nothing();
-    const allowed = can(command);
-    if (!allowed.ok) {
-      const { ok: _, ...why } = allowed;
-      return { events: [{ type: 'rejected', command: command.type, ...why }], persist: false };
-    }
-    switch (command.type) {
-      case 'createProfile':
-        save = newSave({ name: command.name, gender: command.gender, outfitId: command.outfitId }, carry);
-        carry = null;
-        return { events: [{ type: 'profileCreated' }], persist: true };
-      case 'walkTo':
-        startWalk(typeof command.to === 'string' ? { to: scene().targets[command.to]!.stand, target: command.to } : resolveClick(scene(), command.to));
-        return nothing();
-      case 'closePanel':
-        openPanel = gate = null;
-        return nothing();
-      case 'enterLake': {
-        const { lakeId, pay } = command;
-        const price = priceOf(lakeId, pay);
-        save!.currency.xu -= price;
-        if (pay === 'forever') save!.location.unlockedLakes.push(lakeId);
-        const { events, persist } = enterScene(save!, lakeId);
-        return { events: [{ type: 'xuChanged', delta: -price }, ...events], persist };
-      }
-      default:
-        return nothing();
-    }
+    const rule = ruleOf(command);
+    if (rule.skip?.(command)) return nothing();
+    const allowed = rule.can(command);
+    if (allowed.ok) return rule.run(command);
+    const { ok: _, ...why } = allowed;
+    return { events: [{ type: 'rejected', command: command.type, ...why }], persist: false };
   }
 
   function dispatch(command: Command): Outcome {
     const due = tick();
-    const done = run(command);
-    const events: GameEvent[] = [...due.events, ...done.events];
-    return { events, persist: due.persist || done.persist };
+    return merge(due, run(command));
   }
 
   function view(): GameView {
+    const { save, carry, panel, walker } = state;
     const sceneId = save?.location.sceneId ?? 'village';
-    const here = position();
+    const here = walker.now();
     const rodId = save?.equipment.equippedRodId;
     const baitId = save?.equipment.selectedBaitId;
     return {
-      phase: !save ? 'noProfile' : openPanel ? 'panelOpen' : walk ? 'walking' : 'free',
+      phase: !save ? 'noProfile' : panel ? 'panelOpen' : here.walking ? 'walking' : 'free',
       scene: sceneId,
       player: save && { ...save.profile, ...here.at, facing: here.facing },
       float: null,
       mood: { expression: 'IDLE_NORMAL', bubble: null },
-      openPanel,
-      gate,
+      openPanel: panel?.id ?? null,
+      gate: panel?.lake ?? null,
       hud: save && {
         xu: save.currency.xu,
         stamina: save.stats.stamina,
@@ -202,5 +115,5 @@ export function createGame({ start, clock }: GameOptions): Game {
     };
   }
 
-  return { dispatch, tick, view, snapshot: () => clone(save) };
+  return { dispatch, tick, view, snapshot: () => clone(state.save) };
 }

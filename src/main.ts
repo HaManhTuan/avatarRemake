@@ -1,16 +1,15 @@
-import { loadArt } from './art/pieces.ts';
-import { SCENES } from './core/data/scenes.ts';
+import { drawLook, loadArt } from './art/index.ts';
 import { createGame } from './core/game.ts';
 import { seededRng } from './core/rng.ts';
-import type { Command, GameView } from './core/types.ts';
-import { createAutosave } from './platform/autosave.ts';
+import type { Command } from './core/types.ts';
 import { createSaveStore } from './platform/saveStore.ts';
+import { createSession } from './platform/session.ts';
 import { attach } from './platform/input.ts';
-import { createRenderer, drawLook } from './render/renderer.ts';
+import { createRenderer } from './render/renderer.ts';
 import { createProfileForm } from './ui/createProfile.ts';
-import { gatePanel } from './ui/gatePanel.ts';
 import { corruptNotice, crashNotice, createBanner } from './ui/notices.ts';
-import { panel } from './ui/panel.ts';
+import { createPanelHost, show } from './ui/panelHost.ts';
+import { screenFor } from './ui/screens.ts';
 
 const stage = document.querySelector<HTMLElement>('#stage')!;
 const store = createSaveStore(() => window.localStorage);
@@ -29,28 +28,29 @@ if (import.meta.env.MODE === 'test') {
 const banner = createBanner();
 stage.append(banner.el);
 if (opened.kind === 'memoryOnly') banner.set('memory', 'Tiến độ sẽ không được lưu vì trình duyệt đang chặn lưu dữ liệu.');
-const autosave = createAutosave(game, store, (ok) => banner.set('save', ok ? null : 'Không lưu được tiến độ vì trình duyệt hết chỗ. Bạn vẫn chơi tiếp được.'));
+const session = createSession({
+  game,
+  store,
+  onSaveState: (ok) => banner.set('save', ok ? null : 'Không lưu được tiến độ vì trình duyệt hết chỗ. Bạn vẫn chơi tiếp được.'),
+});
 
 const scene = document.querySelector<HTMLCanvasElement>('#scene')!;
 await loadArt();
 const renderer = createRenderer(scene);
 
-function show(panel: HTMLElement): void {
-  stage.append(panel);
-  panel.querySelector<HTMLElement>('[data-focus]')?.focus({ preventScroll: true });
-}
+const send = (command: Command) => void session.send(command);
 function askProfile(): void {
   const form = createProfileForm({
     drawLook,
     onCreate(command) {
-      const allowed = game.view().can(command);
+      const allowed = session.view().can(command);
       if (!allowed.ok) return allowed;
-      autosave.after(game.dispatch(command));
+      send(command);
       form.remove();
       return allowed;
     },
   });
-  show(form);
+  show(stage, form);
 }
 
 if (opened.kind === 'corrupt') {
@@ -58,55 +58,31 @@ if (opened.kind === 'corrupt') {
     notice.remove();
     askProfile();
   });
-  show(notice);
-} else if (game.view().phase === 'noProfile') {
+  show(stage, notice);
+} else if (session.view().phase === 'noProfile') {
   askProfile();
 }
 
-function send(command: Command): void {
-  if (crashed) return;
-  autosave.after(game.dispatch(command));
-}
 attach(scene, send);
+const renderPanel = createPanelHost(stage, (view) => screenFor(view, send));
 
-/** Bảng đang hiện luôn khớp với bảng mà Game nói là đang mở. */
-let shown: { id: string | null; el: HTMLElement | null } = { id: null, el: null };
-function syncPanel(view: GameView): void {
-  const id = view.openPanel && `${view.openPanel}/${view.gate}`;
-  if (id === shown.id) return;
-  shown.el?.remove();
-  const el = view.openPanel && panelFor(view);
-  shown = { id, el };
-  if (el) show(el);
-}
-function panelFor(view: GameView): HTMLElement {
-  const onClose = () => send({ type: 'closePanel' });
-  if (view.gate) return gatePanel({ lakeId: view.gate, xu: view.hud!.xu, can: view.can, onEnter: send, onClose });
-  // Nội dung cửa hàng và bảng nhiệm vụ có ở T10, T12, T13.
-  const npc = SCENES[view.scene].npcs.find((n) => n.id === view.openPanel);
-  return panel({ title: npc?.name ?? 'Nhiệm vụ', icon: npc ? 'hat' : 'quest', onClose }, Object.assign(document.createElement('p'), { className: 'panel-note', textContent: 'Chưa mở cửa. Bạn quay lại sau nhé.' }));
-}
-
-let crashed = false;
-/** Tắt tự lưu trước mọi việc khác, để trạng thái dở không đè bản lưu tốt. */
 function crash(): void {
-  autosave.stop();
-  if (crashed) return;
-  crashed = true;
-  show(crashNotice(() => location.reload()));
+  if (session.stopped) return;
+  session.stop();
+  show(stage, crashNotice(() => location.reload()));
 }
 window.addEventListener('error', crash);
 window.addEventListener('unhandledrejection', crash);
 
-document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && autosave.flush());
-window.addEventListener('pagehide', autosave.flush);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && session.flush());
+window.addEventListener('pagehide', () => session.flush());
 
 function frame(): void {
-  if (crashed) return;
-  autosave.after(game.tick());
-  const view = game.view();
+  if (session.stopped) return;
+  session.tick();
+  const view = session.view();
   renderer.draw(view, performance.now());
-  syncPanel(view);
+  renderPanel(view);
   requestAnimationFrame(frame);
 }
 frame();

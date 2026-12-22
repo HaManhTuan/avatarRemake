@@ -206,3 +206,10 @@ The status table is updated in place (one row per phase). **Entries are append-o
 - **Skill:** `artifact-review` vòng 10, `game-ui-ux`
 - **Outcome:** Thêm Q82–Q90, FR30, FR31, BR20, ADR 0004, T25, T26; T16 viết lại. 0 blocker, 11 major, 17 minor, đã sửa cả 28 cùng 7 điểm giao diện. Lint ok. SPEC, DESIGN, PLAN ở trạng thái draft, chờ user duyệt. `npm test` trượt 2 test vì tên hồ, T25 sửa. Code game không đổi.
 - **Artifacts:** `artifacts/{research,specs,designs,plans,tickets}/avatar-fishing-mvp.md`, `docs/adr/0004-hinh-net-min-ve-theo-khop.md`, `GLOSSARY.md`
+
+### 2026-12-22 — refactor kiến trúc trước T6
+
+- **Entry command:** `/improve-codebase-architecture`, rồi user nói "Làm tất cả các ứng viên trước khi T6"
+- **Skill:** `improve-codebase-architecture`, `codebase-design`, `wf:tidy-refactor`
+- **Outcome:** (1) `createWalker` trong `core/world.ts` giữ trạng thái đi lại; (2) luật chia theo `core/activities/`; (3) `ui/panelHost.ts`, `ui/screens.ts`, hud/qte/cửa hàng đọc dữ liệu của `GameView`; (4) `platform/session.ts`; (5) `art/index.ts`; (6) `tests/support/`, `tests/e2e/helpers.ts`. Không đổi hành vi nhìn thấy, trừ bảng đang mở nay dựng lại khi dữ liệu đổi. Hồ vòng và gia tốc vẫn thuộc T25, port hình nét mịn thuộc T16. SPEC, DESIGN, PLAN không sửa. Xem `-verify.md`.
+- **Artifacts:** `src/`, `tests/`

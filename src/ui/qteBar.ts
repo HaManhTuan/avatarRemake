@@ -1,16 +1,10 @@
+import { QTE_MAX_MISTAKES } from '../core/data/limits.ts';
+import type { GameView } from '../core/types.ts';
 import { DIRS } from './actionBar.ts';
 import { h, setAttr, setText } from './dom.ts';
 import { type Dir, icon } from './icons.ts';
 
-export interface QteProps {
-  keys: Dir[];
-  index: number;
-  mistakes: number;
-  timeLeft: number;
-  timeTotal: number;
-  slowed: boolean;
-}
-export const MISTAKES_MAX = 3;
+export type QteData = NonNullable<GameView['qte']>;
 
 const SVG = 'http://www.w3.org/2000/svg';
 const WIDTH = 556;
@@ -50,7 +44,7 @@ export function createQteBar() {
   let shown = '';
   return {
     el,
-    render(p: QteProps) {
+    render(p: QteData) {
       const id = p.keys.join();
       if (shown !== id) {
         shown = id;
@@ -61,12 +55,12 @@ export function createQteBar() {
         if (i === p.index) li.setAttribute('aria-current', 'step');
         else li.removeAttribute('aria-current');
       });
-      const ratio = Math.max(0, Math.min(1, p.timeLeft / p.timeTotal));
+      const ratio = Math.max(0, Math.min(1, p.leftMs / p.totalMs));
       fill.style.transform = `translateX(${(ratio - 1) * 100}%)`;
       setAttr(el, 'data-hurry', String(ratio < 0.3));
-      setText(time, `${Math.max(0, p.timeLeft).toFixed(1).replace('.', ',')} giây`);
-      const remain = MISTAKES_MAX - 1 - p.mistakes;
-      if (hooks.childElementCount !== MISTAKES_MAX) hooks.replaceChildren(...Array.from({ length: MISTAKES_MAX }, () => icon('hook')));
+      setText(time, `${(Math.max(0, p.leftMs) / 1000).toFixed(1).replace('.', ',')} giây`);
+      const remain = QTE_MAX_MISTAKES - 1 - p.mistakes;
+      if (hooks.childElementCount !== QTE_MAX_MISTAKES) hooks.replaceChildren(...Array.from({ length: QTE_MAX_MISTAKES }, () => icon('hook')));
       [...hooks.children].forEach((c, i) => c.classList.toggle('lost', i < p.mistakes));
       setText(left, remain > 0 ? `Còn ${remain} lần sai` : 'Sai nữa là mất cá');
       warning.hidden = !p.slowed;
