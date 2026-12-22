@@ -196,3 +196,23 @@ Chưa kiểm: nhìn bằng mắt trên trình duyệt thật; việc dựng lạ
 - **CI:** absent
 - **Nhìn bằng mắt:** agent chụp 4 cảnh và màn tạo nhân vật bằng Chromium. Chưa ai chơi thử bằng tay.
 - **Cổng sửa code:** SPEC và DESIGN đang `draft`. Code T16 phần lớn được ghi qua lệnh shell nên cổng của wf không chặn; lẽ ra phải xin duyệt trước.
+
+## Sửa lỗi chân cong và xoay người (2026-12-22)
+
+Trên `2bf53f8` cộng thay đổi chưa commit ở `src/art/character.ts`, `src/render/motion.ts`, `tests/art/character.test.ts`.
+
+| Command | Exit | Excerpt |
+|---------|------|---------|
+| `npm run typecheck` | 0 | không có lỗi |
+| `npm test` | 0 | 139 passed |
+| `npm run test:sim` | 0 | 1 passed |
+| `npm run test:e2e` | 0 | 84 passed |
+| `npm run build` | 0 | ok |
+
+| Tiêu chí (bug note) | Bằng chứng |
+|---|---|
+| Chân là đoạn thẳng | character.test, trượt trước khi sửa, đạt sau khi sửa |
+| Xoay người không co ngang | character.test, trượt trước khi sửa, đạt sau khi sửa |
+| Trông mượt | agent xem ảnh từng khung; **chủ dự án chưa xem trong game** |
+
+Chưa chạy: dual-review.

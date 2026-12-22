@@ -1,5 +1,5 @@
 // Nhân vật chibi nét mịn, ghép theo khớp và vẽ lại mỗi khung hình (ADR 0004).
-import { type G, horizontal, line, mix, oval, shape, vertical } from './brush.ts';
+import { box, clamp, type G, horizontal, line, mix, oval, shape, vertical } from './brush.ts';
 import { type Look, type Style, styleOf } from './looks.ts';
 
 export interface Motion {
@@ -16,8 +16,8 @@ export interface Motion {
 /** Độ dài một chu kỳ hai bước. */
 const CYCLE = 74;
 const HIP = 33;
-const THIGH = 16;
-const SHIN = 16;
+/** `|turn|` dưới mức này thì người đang quay mặt ra trước, giữa hai dáng nghiêng. */
+const FRONT = 0.35;
 
 /** Bàn chân: nửa chu kỳ bám đất và lùi đều, nửa còn lại nhấc lên đưa ra trước. */
 function foot(phase: number): { x: number; y: number; tilt: number } {
@@ -27,15 +27,6 @@ function foot(phase: number): { x: number; y: number; tilt: number } {
   const t = (p - 0.5) * 2;
   const ease = t * t * (3 - 2 * t);
   return { x: mix(-reach, reach, ease), y: -Math.sin(t * Math.PI) * 9, tilt: mix(0.45, -0.24, ease) };
-}
-
-/** Đầu gối theo hai độ dài xương, luôn gập ra trước. */
-function knee(hx: number, hy: number, fx: number, fy: number): [number, number] {
-  const d = Math.min(Math.hypot(fx - hx, fy - hy), THIGH + SHIN - 0.01);
-  const along = (THIGH ** 2 - SHIN ** 2 + d * d) / (2 * d);
-  const out = Math.sqrt(Math.max(0, THIGH ** 2 - along ** 2));
-  const [ux, uy] = [(fx - hx) / d, (fy - hy) / d];
-  return [hx + ux * along + uy * out, hy + uy * along - ux * out];
 }
 
 function limb(g: G, color: string, width: number, a: [number, number], b: [number, number], c: [number, number]): void {
@@ -82,23 +73,27 @@ export function drawCharacter(g: G, look: Look, { x, y, scale }: { x: number; y:
   g.translate(x, y);
   g.scale(scale, scale);
   oval(g, 0, 0, 23 - bob * 0.4, 5.5, 'rgba(38, 44, 84, 0.22)');
-  g.scale(Math.abs(m.turn) < 0.12 ? 0.12 * Math.sign(m.turn || 1) : m.turn, 1);
+  // chỉ lật, không co ngang: giữa chừng thì vẽ dáng chính diện
+  g.scale(m.turn < 0 ? -1 : 1, 1);
+  if (Math.abs(m.turn) < FRONT) {
+    drawFront(g, s, m);
+    g.restore();
+    return;
+  }
+  // càng gần chính diện thì mặt, đầu và vai càng dịch về giữa
+  const away = 1 - clamp((Math.abs(m.turn) - FRONT) / (1 - FRONT), 0, 1);
 
   const { near, far } = legsAt(m.walked, w);
   const hipY = -HIP + 1.2 * w - bob;
   const drawLeg = (f: { x: number; y: number; tilt: number }, hx: number, isFar: boolean) => {
     const ankle: [number, number] = [f.x - 1, f.y - 7];
-    const k = knee(hx, hipY, ...ankle);
-    const color = isFar ? s.legFar : s.leg;
-    limb(g, color, s.girl ? 8 : 11, [hx, hipY], k, ankle);
-    if (s.girl) line(g, isFar ? '#dfe3ee' : '#ffffff', 8.4, [mix(ankle[0], k[0], 0.42), mix(ankle[1], k[1], 0.42)], ankle);
-    else line(g, isFar ? 'rgba(20, 24, 48, 0.42)' : 'rgba(20, 24, 48, 0.24)', 11, [ankle[0], ankle[1] - 0.5], ankle);
+    drawShin(g, s, [hx, hipY], ankle, isFar);
     shoe(g, s, f.x, f.y, f.tilt, isFar);
   };
   const shoulderY = hipY - 25 - breath * 0.6;
   const drawArm = (side: 1 | -1, isFar: boolean) => {
     const a = side * swing * 0.85 + (isFar ? -0.12 : 0.14) * (1 - w) + 0.05;
-    const sx = isFar ? 6 : -6;
+    const sx = (isFar ? 1 : -1) * (6 + 5 * away);
     const bend = 0.22 + w * (0.3 + Math.max(0, side * swing) * 0.4);
     const e: [number, number] = [sx + Math.sin(a) * 11, shoulderY + 3 + Math.cos(a) * 11];
     const h: [number, number] = [e[0] + Math.sin(a + bend) * 11, e[1] + Math.cos(a + bend) * 11];
@@ -130,31 +125,129 @@ export function drawCharacter(g: G, look: Look, { x, y, scale }: { x: number; y:
   g.save();
   g.translate(0, hipY);
   g.rotate(lean + swing * 0.02);
-  drawBody(g, s, swing);
+  drawBody(g, s, swing, -3 * away);
   g.restore();
 
   g.save();
-  g.translate(lean * 40, shoulderY + 1);
+  g.translate(lean * 40 - 4 * away, shoulderY + 1);
   g.rotate(lean * 0.4 + Math.sin(m.time * 0.9) * 0.02 * (1 - w) + Math.cos(phase * Math.PI * 4) * 0.012 * w);
-  drawHead(g, look, s, m, w, swing);
+  drawHead(g, look, s, m, w, swing, -4 * away);
   g.restore();
 
   drawArm(-1, false);
   g.restore();
 }
 
-function drawBody(g: G, s: Style, swing: number): void {
+/** Chân là một đoạn thẳng từ hông tới cổ chân, kèm tất hoặc gấu quần. */
+function drawShin(g: G, s: Style, hip: [number, number], ankle: [number, number], isFar: boolean): void {
+  line(g, isFar ? s.legFar : s.leg, s.girl ? 8 : 11, hip, ankle);
+  if (s.girl) line(g, isFar ? '#dfe3ee' : '#ffffff', 8.4, [mix(ankle[0], hip[0], 0.22), mix(ankle[1], hip[1], 0.22)], ankle);
+  else line(g, isFar ? 'rgba(20, 24, 48, 0.42)' : 'rgba(20, 24, 48, 0.24)', 11, [ankle[0], ankle[1] - 0.5], ankle);
+}
+
+/** Dáng quay mặt ra trước, chỉ thấy trong lúc đổi hướng nên không vẽ mũ của NPC. */
+function drawFront(g: G, s: Style, m: Motion): void {
+  const { near, far } = legsAt(m.walked, m.stride);
+  const hipY = -HIP + 1.2 * m.stride;
+  const shoulderY = hipY - 25;
+  if (s.girl) {
+    // đuôi tóc ló ra sau đầu, cùng bên với dáng nghiêng
+    shape(g, `M-16 ${shoulderY - 37} C-37 ${shoulderY - 36} -38 ${shoulderY - 8} -29 ${shoulderY + 12} C-24 ${shoulderY + 6} -18 ${shoulderY - 2} -17 ${shoulderY - 18} Z`, s.hairDark);
+  }
+  for (const [f, x] of [[near, -6], [far, 6]] as const) {
+    drawShin(g, s, [x * 0.8, hipY], [x, f.y - 7], false);
+    oval(g, x, f.y - 4, 6.6, 4.6, s.shoe);
+    box(g, x - 6.6, f.y - 2.6, 13.2, 2.8, 1.4, s.sole);
+  }
+  g.save();
+  g.translate(0, hipY);
+  drawBody(g, s, 0, -3);
+  g.restore();
+  for (const side of [-1, 1] as const) {
+    const top: [number, number] = [side * 11, shoulderY + 4];
+    const hand: [number, number] = [side * 16, shoulderY + 24 + side * Math.sin((m.walked / CYCLE) * Math.PI * 2) * m.stride * 2];
+    oval(g, side * 16.6, hand[1] + 4, 4.3, 4.8, s.skin);
+    line(g, s.topShade, 10.6, top, hand);
+    line(g, s.top, 8.6, top, hand);
+  }
+  g.save();
+  g.translate(0, shoulderY + 1);
+  drawFrontHead(g, s, m.time);
+  g.restore();
+}
+
+function drawFrontHead(g: G, s: Style, time: number): void {
+  line(g, s.skinShade, 9, [0, 2], [0, -5]);
+  const hair = vertical(g, -66, -8, [[0, s.hairLight], [0.28, s.hair], [1, s.hairDark]]);
+  const low = s.girl ? -14 : -12;
+  shape(g, `M-27 -32 C-30 -56 -14 -68 0 -68 C14 -68 30 -56 27 -32 L24 ${low} L-24 ${low} Z`, hair);
+  for (const side of [-1, 1]) oval(g, side * 21.5, -25, 4.2, 5.4, s.skin);
+  shape(g, 'M-22 -32 C-22 -15 -12 -4 0 -4 C12 -4 22 -15 22 -32 C22 -46 12 -50 0 -50 C-12 -50 -22 -46 -22 -32 Z', s.skin);
+  for (const side of [-1, 1]) oval(g, side * 14, -14.5, 4, 2.5, 'rgba(255, 120, 110, 0.38)');
+  drawEye(g, s, -9, 4.6, -1, time);
+  drawEye(g, s, 9, 4.6, 1, time);
+  drawMouth(g, s, 0);
+  shape(g, 'M-27 -30 C-31 -56 -13 -69 0 -68 C13 -69 31 -56 27 -30 C24 -34 22 -38 20 -41 C17 -36 12 -33 7 -32 C9 -36 9 -39 8 -42 C3 -35 -5 -31 -13 -31 C-13 -34 -13 -37 -14 -40 C-18 -36 -23 -31 -27 -30 Z', hair);
+  if (s.girl) {
+    oval(g, -23, -39, 5, 5, '#ff8c6b');
+    oval(g, -23, -39, 2.2, 2.2, '#ffd9c9');
+  }
+  g.save();
+  g.globalAlpha = 0.5;
+  shape(g, 'M-17 -54 C-9 -63 9 -63 17 -54 C8 -59 -8 -59 -17 -54 Z', '#ffe9dc');
+  g.restore();
+}
+
+/** Một mắt và lông mày; `out` là phía đuôi mắt. Chớp khoảng 3,6 giây một lần. */
+function drawEye(g: G, s: Style, ex: number, rx: number, out: -1 | 1, time: number): void {
+  const t = time % 3.6;
+  const open = t < 0.16 ? Math.abs(t - 0.08) / 0.08 : 1;
+  const ry = 6.8 * open;
+  if (open < 0.25) line(g, '#3a2530', 1.8, [ex - rx, -23], [ex, -21.8], [ex + rx, -23]);
+  else {
+    oval(g, ex, -24, rx, ry, '#ffffff');
+    oval(g, ex + 0.7, -23.6, rx * 0.84, ry * 0.9, vertical(g, -31, -17, [[0, '#2c2033'], [0.55, s.iris], [1, '#c4d8ff']]));
+    oval(g, ex + 0.9, -23.6, rx * 0.4, ry * 0.46, '#21182a');
+    oval(g, ex - 0.9, -26.6, 1.7, 2 * open, '#ffffff');
+    oval(g, ex + 2.3, -20.6, 0.9, 1 * open, 'rgba(255,255,255,0.85)');
+    g.strokeStyle = '#3a2530';
+    g.lineWidth = 2;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.ellipse(ex, -23.4, rx + 0.3, ry + 0.6, 0, Math.PI * 1.08, Math.PI * 1.92);
+    g.stroke();
+    if (s.girl) line(g, '#3a2530', 1.4, [ex + out * rx, -25.8], [ex + out * (rx + 2.6), -28.2]);
+  }
+  line(g, s.hairDark, 1.5, [ex - 4, -34.6], [ex, -36], [ex + 4, -35]);
+}
+
+/** Mũi và miệng, đặt giữa mặt tại `x`. */
+function drawMouth(g: G, s: Style, x: number): void {
+  oval(g, x + 1.4, -17.4, 1.1, 0.8, s.skinShade);
+  g.strokeStyle = '#a34a4a';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.arc(x, -13.6, 4, 0.2, Math.PI - 0.35);
+  g.stroke();
+}
+
+function drawBody(g: G, s: Style, swing: number, shift: number): void {
   const cloth = horizontal(g, -15, 15, [[0, s.topShade], [0.35, s.top], [1, s.top]]);
   if (s.girl) {
     const k = swing * 2.4;
     shape(g, `M-9 -9 L10 -9 C13 -3 ${16 + k} 4 ${17 + k} 9 C6 12 -6 12 ${-16 + k} 9 C-14 3 -11 -4 -9 -9 Z`, vertical(g, -9, 11, [[0, '#7f8fe0'], [1, '#6171c9']]));
     for (const p of [-6, 1, 8]) line(g, 'rgba(56, 66, 140, 0.35)', 1.1, [p * 0.8, -5], [p * 1.35 + k, 9.6]);
     shape(g, 'M-11 -25 C-6 -29 7 -29 11 -25 C13 -18 12.5 -10 11.5 -5 C4 -3 -5 -3 -11.5 -5 C-13 -11 -13 -19 -11 -25 Z', cloth);
-    oval(g, 3, -15, 3, 2.8, s.trim);
-    oval(g, 3, -15, 1.3, 1.2, '#ff8c6b');
+    oval(g, 3 + shift, -15, 3, 2.8, s.trim);
+    oval(g, 3 + shift, -15, 1.3, 1.2, '#ff8c6b');
   } else {
     shape(g, 'M-12 -25 C-6 -29 7 -29 12 -25 C14 -16 14 -4 13 3 C5 5 -6 5 -13 3 C-14 -5 -14 -17 -12 -25 Z', cloth);
-    if (!s.apron) hoodie(g, s);
+    if (!s.apron) {
+      g.save();
+      g.translate(shift, 0);
+      hoodie(g, s);
+      g.restore();
+    }
   }
   if (s.apron) {
     shape(g, 'M-3 -22 L9 -22 L12 0 L-6 0 Z', s.apron);
@@ -179,7 +272,7 @@ function hairBack(g: G, s: Style, y: number, m: Motion, w: number, swing: number
   line(g, s.hairLight, 1.8, [-27, y - 32], [-32 + lag * 0.5, y - 18], [-32 + lag, y - 4]);
 }
 
-function drawHead(g: G, look: Look, s: Style, m: Motion, w: number, swing: number): void {
+function drawHead(g: G, look: Look, s: Style, m: Motion, w: number, swing: number, shift: number): void {
   // gốc tọa độ ở cổ; mặt nhìn chếch về phía trước
   const sway = -1.6 * w + Math.sin((m.walked / CYCLE) * Math.PI * 4 - 0.7) * 1.1 * w + swing * 0.3;
   line(g, s.skinShade, 9, [0, 2], [0, -5]);
@@ -191,38 +284,14 @@ function drawHead(g: G, look: Look, s: Style, m: Motion, w: number, swing: numbe
   shape(g, 'M-18 -36 C-19 -20 -14 -7 2 -4 C14 -3 25 -11 26 -24 C27 -36 25 -48 6 -50 C-10 -50 -18 -46 -18 -36 Z', horizontal(g, -20, 26, [[0, s.skinShade], [0.3, s.skin], [1, s.skin]]));
   oval(g, -17, -25, 4.6, 5.6, s.skin);
   oval(g, -16.6, -24.6, 2.3, 3.2, s.skinShade);
+  g.save();
+  g.translate(shift, 0);
   oval(g, -4, -14.5, 4.6, 2.6, 'rgba(255, 120, 110, 0.38)');
   oval(g, 21, -14.5, 3.4, 2.4, 'rgba(255, 120, 110, 0.38)');
-
-  // mắt: chớp khoảng 3,6 giây một lần
-  const t = m.time % 3.6;
-  const open = t < 0.16 ? Math.abs(t - 0.08) / 0.08 : 1;
-  for (const [ex, rx] of [[2, 4.9], [18, 4.1]] as const) {
-    const ry = 6.8 * open;
-    if (open < 0.25) line(g, '#3a2530', 1.8, [ex - rx, -23], [ex, -21.8], [ex + rx, -23]);
-    else {
-      oval(g, ex, -24, rx, ry, '#ffffff');
-      oval(g, ex + 0.7, -23.6, rx * 0.84, ry * 0.9, vertical(g, -31, -17, [[0, '#2c2033'], [0.55, s.iris], [1, '#c4d8ff']]));
-      oval(g, ex + 0.9, -23.6, rx * 0.4, ry * 0.46, '#21182a');
-      oval(g, ex - 0.9, -26.6 , 1.7, 2 * open, '#ffffff');
-      oval(g, ex + 2.3, -20.6, 0.9, 1 * open, 'rgba(255,255,255,0.85)');
-      g.strokeStyle = '#3a2530';
-      g.lineWidth = 2;
-      g.lineCap = 'round';
-      g.beginPath();
-      g.ellipse(ex, -23.4, rx + 0.3, ry + 0.6, 0, Math.PI * 1.08, Math.PI * 1.92);
-      g.stroke();
-      const out = ex < 10 ? -1 : 1;
-      if (s.girl) line(g, '#3a2530', 1.4, [ex + out * rx, -25.8], [ex + out * (rx + 2.6), -28.2]);
-    }
-    line(g, s.hairDark, 1.5, [ex - 4, -34.6], [ex, -36], [ex + 4, -35]);
-  }
-  oval(g, 12.4, -17.4, 1.1, 0.8, s.skinShade);
-  g.strokeStyle = '#a34a4a';
-  g.lineWidth = 1.5;
-  g.beginPath();
-  g.arc(11, -13.6, 4, 0.2, Math.PI - 0.35);
-  g.stroke();
+  drawEye(g, s, 2, 4.9, -1, m.time);
+  drawEye(g, s, 18, 4.1, 1, m.time);
+  drawMouth(g, s, 11);
+  g.restore();
 
   // tóc mái, đung đưa nhẹ theo bước
   const k = sway;

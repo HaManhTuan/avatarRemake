@@ -23,6 +23,6 @@ export function stepGait(prev: Gait | null, { phase, player }: GameView, dt: num
     // khung 960x480 gấp đôi hệ của core
     walked: prev.walked + (Math.max(0, walked - prev.last) * 2) / scaleAt(y),
     stride: phase === 'walking' ? clamp(speed / 46, 0, 1) : 0,
-    turn: prev.turn + clamp(face - prev.turn, -11 * dt, 11 * dt),
+    turn: prev.turn + clamp(face - prev.turn, -9 * dt, 9 * dt),
   };
 }

@@ -234,3 +234,17 @@ The status table is updated in place (one row per phase). **Entries are append-o
 - **Skill:** `dual-review`, `verify`
 - **Outcome:** 137 unit, 1 sim, 84 e2e pass, build ok. 0 blocker. TC-T16.2 chờ chủ dự án, ticket chưa đóng. Thêm remote `origin`. Viết bản bàn giao. Chưa commit, chưa push.
 - **Artifacts:** `-verify.md`, `avatar-fishing-mvp.md` (review), `artifacts/handoffs/avatar-fishing-mvp.md`
+
+### 2026-12-22 — sửa chân cong và xoay người
+
+- **Entry command:** _(implicit — user nói "chân nhân vật đang bị cong… khi xoay người… sửa lại để nó mượt mà")_
+- **Skill:** `diagnose`, `tdd`
+- **Outcome:** Chân thành đoạn thẳng; xoay người đi qua dáng chính diện, không còn co ngang. 139 unit, 1 sim, 84 e2e pass, build ok. Chủ dự án chưa xem. Chưa commit. `modern-preview.html` vẫn giữ dáng cũ.
+- **Artifacts:** `artifacts/research/avatar-fishing-mvp-bug.md`, `-verify.md`, `src/art/character.ts`, `src/render/motion.ts`
+
+### 2026-12-22 — commit sửa chân và xoay người
+
+- **Entry command:** _(implicit — user nói "commit phần sửa chân và xoay người")_
+- **Skill:** _(git commit)_
+- **Outcome:** commit trên `dev`, chưa push.
+- **Artifacts:** git
