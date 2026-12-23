@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
+import { dayOf } from '../../src/core/clock.ts';
 import { createGame, type GameStart } from '../../src/core/game.ts';
 import { type Carry, createSave, type Save } from '../../src/core/save.ts';
+import { turnGame } from '../support/turn.ts';
 
 const clock = { mono: () => 0, wall: () => 0 };
 const newGame = (start: GameStart = { kind: 'empty', carry: null }) => createGame({ start, clock, rng: () => 0.5 });
@@ -21,7 +23,9 @@ test('TC-T4.1: tên hợp lệ thì vào làng với đồ khởi đầu', () =>
     bag: [],
     basket: [],
   });
-  expect(g.snapshot()).toEqual(createSave({ name: 'Bờm_9x', gender: 'male', outfitId: 'male1' }));
+  // tạo xong là vào phiên chơi đầu tiên (BR18)
+  const telemetry = { days: { [dayOf(0)]: { sessions: 1, activeSeconds: 0, casts: 0 } }, lastInputAt: 0, sessionDay: dayOf(0) };
+  expect(g.snapshot()).toEqual({ ...createSave({ name: 'Bờm_9x', gender: 'male', outfitId: 'male1' }), telemetry });
 });
 
 describe('TC-T4.2, TC-T4.6: kiểm tên theo BR1', () => {
@@ -57,6 +61,7 @@ test('mở bản lưu thì vào đúng cảnh; đã có nhân vật thì không 
   const save: Save = createSave({ name: 'Bống_8x', gender: 'female', outfitId: 'female2' });
   save.location.sceneId = 'lake_deep';
   save.currency.xu = 320;
+  save.quests.date = dayOf(0);
   const g = newGame({ kind: 'save', save });
   expect(g.view()).toMatchObject({ phase: 'free', scene: 'lake_deep', player: { name: 'Bống_8x' }, hud: { xu: 320, sceneName: 'Hồ Mũi Đá' } });
   expect(g.dispatch(create('Bờm_9x'))).toEqual({ events: [], persist: false });
@@ -79,5 +84,20 @@ test('TC-T4.9: phần giữ lại được gộp vào bản lưu mới, hướng
   };
   const g = newGame({ kind: 'empty', carry });
   g.dispatch(create('Bờm'));
-  expect(g.snapshot()).toMatchObject({ quests: carry.quests, telemetry: carry.telemetry, settings: { muted: true, guideSeen: false }, currency: { xu: 500 } });
+  expect(g.snapshot()).toMatchObject({ quests: carry.quests, telemetry: { days: carry.telemetry.days }, settings: { muted: true, guideSeen: false }, currency: { xu: 500 } });
+});
+
+describe('T15: đổi bộ đồ', () => {
+  const g = () => newGame({ kind: 'save', save: createSave({ name: 'Bờm', gender: 'male', outfitId: 'male1' }) });
+  test('đổi được cả Nam/Nữ, bộ đồ phải đúng của Nam hoặc Nữ đang chọn', () => {
+    const game = g();
+    expect(game.view().can({ type: 'setLook', gender: 'female', outfitId: 'male2' })).toEqual({ ok: false, reason: 'no_such_item' });
+    expect(game.dispatch({ type: 'setLook', gender: 'female', outfitId: 'female2' })).toMatchObject({ persist: true });
+    expect(game.snapshot()!.profile).toEqual({ name: 'Bờm', gender: 'female', outfitId: 'female2' });
+  });
+  test('đang trong lượt câu thì chưa đổi được', () => {
+    const { game } = turnGame();
+    game.dispatch({ type: 'cast' });
+    expect(game.view().can({ type: 'setLook', gender: 'male', outfitId: 'male2' })).toEqual({ ok: false, reason: 'busy' });
+  });
 });

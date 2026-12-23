@@ -1,6 +1,7 @@
 // Đổi trạng thái đi của core thành dáng để vẽ: bước chân, độ sải, hướng quay.
 import { clamp } from '../art/brush.ts';
-import type { GameView } from '../core/types.ts';
+import type { Scene } from '../core/data/scenes.ts';
+import type { GameView, NpcId } from '../core/types.ts';
 
 export interface Gait {
   /** Quãng đường core cộng dồn ở khung trước. */
@@ -13,6 +14,12 @@ export interface Gait {
 
 /** Gần đường chân trời thì người nhỏ hơn một chút; `y` theo hệ 480x240. */
 export const scaleAt = (y: number): number => 0.8 + 0.18 * clamp((y - 110) / 120, 0, 1);
+
+/** Người bán quay mặt về phía khách đứng (1 là phải, -1 là trái), hoặc ra trước (0). */
+export const npcTurn = (scene: Scene, id: NpcId): 1 | 0 | -1 => {
+  const { x, front } = scene.npcs.find((n) => n.id === id)!;
+  return front ? 0 : scene.targets[id]!.stand.x < x ? -1 : 1;
+};
 
 export function stepGait(prev: Gait | null, { phase, player }: GameView, dt: number): Gait {
   const { walked, speed, facing, y } = player!;

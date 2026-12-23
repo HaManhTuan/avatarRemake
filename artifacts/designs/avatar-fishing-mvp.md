@@ -25,6 +25,8 @@ Rủi ro lớn nhất là hình không đạt, nên mẫu 4 cảnh và nhân v�
 | Đi lại, bến xe, Tiệm Câu, nút nhanh | FR3, FR4, FR29, FR31, BR5, BR19 | `world` giữ vị trí và đích; mỗi cảnh một sơ đồ; Tiệm Câu và Lão Ngư là cùng một đích `rod_shop` |
 | Trời theo giờ thật | FR30, BR20 | `skyAt` thuần trong `src/render/sky.ts`, nhận giờ từ App; core không biết giờ trong ngày |
 | Kinh tế và giao dịch | FR12–FR16, BR3, BR4, BR14, BR15 | bảng số là dữ liệu trong `src/core/data`; mọi giao dịch kiểm lại trong core |
+| Không lỡ tay mất Xu, nhìn là hiểu | FR32, FR33, FR35 | một hàm `tradeButton` và một bảng hỏi lại cho mọi cửa hàng; hình món ở `src/art/items.ts`; thẻ hiệu ứng nghe sự kiện `ate` |
+| Cảnh có sức sống | FR34 | hình nền vẽ sẵn, vị trí ở `scenes.ts` và `layout.ts` |
 | Nhiệm vụ và thống kê | FR18, FR25, BR16, BR18 | tính trong core theo ngày từ đồng hồ truyền vào |
 | Không mất tiến độ, một tab ghi | FR19–FR22, BR17 | `SaveStore` với khóa chủ sở hữu, bản sao khi hỏng |
 | Hướng dẫn, HUD, khung theo cửa sổ, âm thanh | FR2, FR24, FR26, FR28 | DOM trong khung 960x580 được phóng 1–2 lần; tiếng tạo bằng Web Audio |
@@ -38,18 +40,18 @@ Rủi ro lớn nhất là hình không đạt, nên mẫu 4 cảnh và nhân v�
 
 ## Current state
 
-T1–T5 đã có, bằng hình pixel cũ: tạo nhân vật, lưu, đi lại, 3 cổng, bảng phí. Mẫu phong cách mới đã được duyệt ở `src/proto` và `modern-preview.html`, chưa nối vào game. Chưa có `functions/`.
+Mọi phần của T1–T23, T25, T26 đã có trong thư mục làm việc. Trang mẫu `src/proto` và `modern-preview.html` giữ tới khi chủ dự án duyệt hình trong game.
 
-| Đã có | Giữ | Đổi |
-|-------|-----|-----|
-| `src/core/{types,save,clock,rng}.ts`, `src/core/data/*.ts` | bảng số, bản lưu, kiểu lệnh, sự kiện và `view()`; khóa `village`, `lake_deep`, `lake_moon` | tên hồ và tên phố; thêm các trường ở mục hợp đồng bên dưới |
-| `src/core/{world,lakes}.ts`, `src/core/data/scenes.ts` | tìm đường qua điểm nối, kiểm điều kiện vào hồ | mỗi cảnh một sơ đồ, vùng đi quanh hồ tròn, bến xe thay 3 cổng (T25) |
-| `src/platform/{saveStore,autosave}.ts`, `src/ui/createProfile.ts` | đọc, ghi, bản sao, phần giữ lại; màn tạo nhân vật | khóa chủ sở hữu ở T14; hình xem trước ở T16 |
-| `src/proto/{brush,character,scene,maps,main}.ts`, `modern-preview.html` | hình và chuyển động đã duyệt | T25 chép sơ đồ sang `scenes.ts`; T16 chuyển hình sang `src/art`; T26 chuyển trời và xe buýt sang `src/render`, rồi xóa `src/proto` và trang mẫu khi chủ dự án đã duyệt hình trong game |
-| `src/art/{pixelArt,pieces,bakeCharacter,bakeScene,canvas,preview}.ts`, `src/art/scenes/*`, `src/render/{renderer,drawList,gait}.ts` | thứ tự vẽ theo y của chân | thay bằng hình mới ở T16; xóa mảng pixel và `gait.ts` |
-| `src/ui/*` (HUD, thanh dưới, QTE, bảng, Lão Ngư, Nhiệm vụ, thông báo) | bố cục và cấu trúc DOM | T16 đổi hình thức sang nét mịn: `icons.ts` vẽ bằng `brush` thay cho mảng pixel, bỏ `image-rendering: pixelated`, nút và bảng bo góc; dữ liệu lấy từ `view()`; ngưỡng 25, giới hạn 20 con, số nhiệm vụ mỗi ngày, mức thưởng 100/200, số lần sai tối đa và số Xu thiếu lấy từ core và `can`, không khai báo lại trong UI; `gatePanel.ts` đổi thành bảng tuyến xe |
-| `preview.html`, `ui-preview.html`, `src/ui/preview.ts` | dùng để xem mẫu, không vào bản thật | `preview.html` hiện hình mới từ T16; `ui-preview.html` và `src/ui/preview.ts` bỏ ở T13 |
-| `public/boot.js`, `src/main.ts`, `src/ui/frame.css` | khung và màn tải | khung phóng theo cửa sổ (T16); `src/main.ts` nối thêm từng phần |
+| Đã có | Vai trò |
+|-------|---------|
+| `src/core/game.ts`, `src/core/activities/*.ts` | `createGame` gộp các `Activity`; mỗi lệnh có một `Rule` (`can`, `run`, `skip`), mốc giờ ở `tick` |
+| `src/core/{economy,lakes,qte,mood,quests,telemetry,reset,world,save}.ts`, `src/core/data/*.ts` | luật thuần và bảng số |
+| `src/platform/{session,autosave,saveStore,input,audio}.ts` | Session là đường duy nhất đổi trạng thái và tự lưu; khóa chủ sở hữu giữa các tab; tiếng |
+| `src/art`, `src/render` | nhân vật, bộ đồ, cá, cảnh, trời, xe buýt, dây câu |
+| `src/ui` | HUD, thanh dưới, QTE và mọi bảng |
+| `functions/_middleware.js`, `scripts/serve-with-middleware.mjs` | cổng mật khẩu, và server cục bộ để thử cổng đó |
+
+Còn mở: chủ dự án duyệt hình và chơi thử, xem chỗ đứng mới của ba NPC ở cả ba hồ, làm và duyệt T27 (hỏi lại, hình từng món, người và hoa trong cảnh, hiệu ứng ăn uống), đo trên laptop yếu (TC-T23.7), phát hành (T24).
 
 ## System context
 
@@ -73,26 +75,38 @@ flowchart LR
 | Component | Responsibility | New / changed | Path | Interface |
 |-----------|----------------|---------------|------|-----------|
 | Game | Toàn bộ luật: lượt câu, QTE, giao dịch, nghỉ, nhiệm vụ, đi lại, thống kê | new | `src/core/game.ts` | `dispatch(command)`, `tick()`, `view()` (có `can(command)`), `snapshot()` |
-| Phần trong của Game | lượt câu và QTE; giao dịch; nhiệm vụ; thống kê; vị trí; biểu cảm | new | `src/core/{fishing,economy,quests,telemetry,world,mood}.ts` | chỉ Game gọi |
-| Bảng số | cần, mồi, đồ ăn, cá, hồ, nhiệm vụ, sơ đồ cảnh | đã có, trừ sơ đồ cảnh | `src/core/data/*.ts` | hằng số chỉ đọc |
+| Phần trong của Game | mỗi mảng luật là một `Activity`: lệnh nhận (`can`, `run`, `skip`) và mốc giờ (`tick`); hàm thuần nằm cạnh | changed | `src/core/activities/*.ts`, `src/core/{economy,quests,telemetry,reset,world,mood}.ts` | chỉ Game gọi |
+| Session | chạy lệnh, tự lưu, chơi lại, dừng sau lỗi; UI và Input chỉ gửi lệnh qua đây | changed | `src/platform/session.ts` | `send(command)`, `tick()`, `flush()`, `reset()`, `checkOwner()`, `stop()`, `view()`; báo mất quyền qua `onLost` |
+| Bảng số | cần, mồi, đồ ăn, cá, hồ, nhiệm vụ, sơ đồ cảnh | đã có | `src/core/data/*.ts` | hằng số chỉ đọc |
 | Bản lưu | kiểu dữ liệu, tạo mới, kiểm dữ liệu | đã có | `src/core/save.ts` | `createSave`, `parseSave` |
-| SaveStore | đọc, ghi, bản sao, chủ sở hữu giữa các tab (T14) | changed | `src/platform/saveStore.ts` | `open()`, `write(save)`, `reset(carry)`, `onLost(cb)` |
-| Art | vẽ nhân vật có khớp, vẽ sẵn các lớp của một cảnh | changed | `src/art/` | `drawCharacter(g, look, at, motion)`, `bakeScene(id)` |
+| SaveStore | đọc, ghi, bản sao, chủ sở hữu giữa các tab (T14) | changed | `src/platform/saveStore.ts` | `open()`, `write(save)`, `reset(carry)`, `lost()` |
+| Art | vẽ nhân vật có khớp, vẽ sẵn các lớp của một cảnh | changed | `src/art/` | `drawCharacter(g, look, at, motion)`, `sceneArt(id, px)` |
 | Renderer | vẽ cảnh, xe buýt và trời từ `view()` | changed | `src/render/{renderer,sky,ride}.ts` | `draw(view, now, hour)` |
-| UI | HUD, 15 màn hình, thông báo | changed | `src/ui/` | `render(view)`, gửi lệnh qua `dispatch` |
+| UI | HUD, 18 màn hình, thông báo | changed | `src/ui/` | `render(view)`, gửi lệnh qua Session |
 | Input | đổi phím, chuột thành lệnh | new | `src/platform/input.ts` | `attach(target, dispatch)` |
 | Audio | 5 tiếng tạo bằng Web Audio, tắt tiếng | new | `src/platform/audio.ts` | `play(name)`, `setMuted(bool)` |
 | Boot | màn tải, hết giờ tải, nút thử lại | không đổi | `public/boot.js` | không có |
 | App | nối các phần, vòng lặp khung hình | changed | `src/main.ts` | không có |
 | Cổng mật khẩu | kiểm mật khẩu, gắn header bảo mật | new | `functions/_middleware.js` | `onRequest(context)` |
 
-**Định tuyến phím:** khi con trỏ ở ô nhập chữ hoặc có bảng đang mở, phím game bị bỏ qua và phím hoạt động như trang web thường. Trong cảnh, Space, mũi tên và WASD thuộc về game: hành vi mặc định bị chặn, và nút HUD nhả focus sau khi click để Space không bấm lại nút đó.
+**Định tuyến phím:** khi con trỏ ở ô nhập chữ hoặc có bảng đang mở, phím game bị bỏ qua và phím hoạt động như trang web thường. Trong cảnh, Space, mũi tên và WASD thuộc về game: hành vi mặc định bị chặn, và nút HUD nhả focus sau khi click bằng chuột để Space không bấm lại nút đó; bấm bằng phím thì giữ focus, và đóng bảng xong được trả lại.
 
 **Khung theo cửa sổ (FR26):** `src/ui/fit.ts` đặt hệ số phóng bằng số nhỏ hơn giữa chiều rộng cửa sổ chia 960 và chiều cao chia 580, giới hạn từ 1 tới 2, và tính lại khi cửa sổ đổi cỡ. Khung dùng `transform: scale`, có phần bao đúng kích thước đã phóng để căn giữa và cuộn đúng. Canvas có số điểm ảnh thật bằng hệ số phóng nhân `devicePixelRatio`, tối đa 3 lần 960x480; đổi cỡ thì vẽ lại các lớp sau khi cửa sổ đứng yên 200 ms. Click đổi về hệ 480x240 theo hình chữ nhật thật của canvas nên không phụ thuộc mức phóng.
 
-**Bàn phím trong bảng (NFR7):** `panel.ts` làm chung cho mọi bảng: mở thì chọn nút chính đầu tiên không bị mờ, hoặc nút Đóng; Tab quay vòng trong bảng; Esc gửi `closePanel`; đóng thì trả focus về nút đã mở nó. Phần bên dưới đặt `inert`. Bảng bắt buộc không có Esc.
+**Bàn phím trong bảng (NFR7):** `panel.ts` làm chung cho mọi bảng: mỗi bảng khai nút được chọn sẵn; không khai thì là mục đang xem nếu bảng chia mục, còn lại là nút Đóng. Nút chọn sẵn không bao giờ trừ Xu, bán, ăn, bỏ vé hay xóa tiến độ, vì Space cũng là phím quăng câu; bảng hỏi lại chọn sẵn nút từ chối ("Ở lại", "Thôi"). Sau một giao dịch, focus ở lại nút vừa bấm; nút đó mờ hoặc mất thì focus về chính bảng. Riêng bán từng con thì focus sang con kế tiếp để bán nhanh, và "Bán tất cả" nằm trước danh sách; ăn một món thì focus về bảng. Tab quay vòng trong bảng; Esc gửi `closePanel`; đóng thì trả focus về nút đã mở nó. Phần bên dưới, gồm cảnh, HUD và thanh dưới, đặt `inert`; Esc đóng bảng dù focus đang ở đâu. Bảng bắt buộc không có Esc.
 
-**Bảng đang mở:** lệnh `openPanel(id)` và `closePanel` đi qua Game, kể cả với các bảng mở từ HUD như Hành trang, Thống kê, Đổi đồ. Vì vậy chỉ Game biết có bảng đang mở, và nó từ chối `walkTo`, `cast` với lý do `panel_open`.
+**Hỏi lại trước khi mua, bán (FR32):** là bước của UI, không phải luật: Game không đổi, `can` vẫn quyết nút mờ. Nút nào gửi lệnh làm đổi Xu, kể cả "Bán tất cả", thì mở bảng hỏi lại thay cho gửi lệnh; mọi nút như vậy đi qua một hàm chung `tradeButton`, nên không cửa hàng nào tự bỏ sót. `screens.ts` giữ giao dịch đang hỏi: lệnh, câu hỏi, hình, mô tả và mức đổi Xu có dấu; Xu đang có và còn lại tính từ `view()`. Bảng hỏi lại thay chỗ cho cửa hàng trong cùng một `openPanel`, `panelHost` phân biệt hai bước bằng `data-step`.
+
+- Đồng ý: xóa câu hỏi, dựng lại cửa hàng rồi mới gửi lệnh. Vì vậy mua vé xong, Game tự đóng bảng mà lần sau tới bến vẫn thấy bảng tuyến.
+- "Thôi" và Esc: lùi một bước về cửa hàng. "Thôi" được chọn sẵn.
+- Cả hai đường đều giữ mục đang xem và chỗ cuộn, và trả focus về nút đã mở câu hỏi. Sau khi đồng ý, luật focus ở đoạn trên tính theo nút đó: mờ thì focus về bảng, bán một con thì sang con kế tiếp, "Dùng ngay" về bảng.
+- F5 hay đóng bảng thì câu hỏi bị bỏ, không có gì để lưu.
+
+**Hiệu ứng nạp năng lượng (FR35):** Game thêm sự kiện `ate` gồm `foodId`, và `stamina`, `hunger` là số thật được cộng sau khi chặn ở 100; sự kiện đi kèm `statsChanged`, luật và bản lưu không đổi. `main.ts` nghe `ate` trong `notify` rồi gọi thẻ `src/ui/chargeCard.ts`. Thẻ nằm trên bảng đang mở vì ăn uống luôn làm trong một bảng, không nhận chuột (`pointer-events: none`), không lấy focus, có `role="status"` để đọc được. Hình do `src/art` vẽ theo tiến độ 0–1 mỗi khung hình trong 1,5 giây; món mới thì thay món cũ và chạy lại. Hai thanh trên HUD dâng bằng `transition`. Máy bật `prefers-reduced-motion` thì thẻ đứng yên ở dáng cuối. Ẩn tab hay đổi cảnh giữa chừng thì thẻ tự hết theo giờ thật.
+
+**Hình từng món (FR33):** `src/art/items.ts` vẽ mỗi cần, mồi, đồ ăn và hồ một hình, khóa theo id của bảng số; thiếu một id là lỗi kiểu. `itemPicture` xuất qua `art/index.ts`, dùng chung phần dựng canvas với `fishPicture`. Cửa hàng, Hành trang, bảng tuyến và bảng hỏi lại dùng chung.
+
+**Bảng đang mở:** lệnh `openPanel(id)` và `closePanel` đi qua Game, kể cả với các bảng mở từ HUD như Hành trang, Thống kê, Đổi đồ. Vì vậy chỉ Game biết có bảng đang mở, và nó từ chối `walkTo`, `cast` và `openPanel` khác với lý do `panel_open`.
 
 `src/core` không import gì từ `platform`, `art`, `render`, `ui`. Renderer và UI chỉ đọc `view()`, không tự tính luật.
 
@@ -111,6 +125,10 @@ flowchart LR
 - `world.ts` có hai hàm cho phần câu: `fishingSpotAt(scene, at)` trả `SpotId` hoặc `null`, dùng cho BR6; `castFrom(scene, at, facing)` trả hướng quay và điểm phao rơi. Khi trả `not_at_spot`, `can` kèm `hint` là `shore`, `shore_or_bridge`, `cape` hoặc `bus`; UI đổi thành câu gợi ý (AC-FR5.6), Khi nhân vật ở hồ, đứng yên và ngoài chỗ câu, Renderer vẽ gợn sóng trên mặt nước cạnh chỗ câu gần nhất (`nearSpot` trong `world.ts`, không tính cầu); click vào gợn sóng thì đi tới chỗ câu đó. Phần chọn cá không nhận chỗ câu làm đầu vào (BR8).
 - Khi quăng, nhân vật quay mặt ra nước. Ở chỗ có hai phía đều là nước (trên cầu, ở đầu mũi đá) thì giữ hướng đang quay, trừ khi phao sẽ rơi ra ngoài nước. Ở Hồ Tròn, phao rơi về phía tâm hồ. Phao phải nằm trong nước, ngoài hình cầu và ngoài mũi đá; unit test duyệt mọi điểm của mọi chỗ câu với từng hướng (AC-FR5.8).
 - Điểm đứng của NPC, gốc cây, Tiệm Câu và bến xe nằm ngoài chỗ câu.
+- Phao và gợn sóng không bao giờ đè lên NPC, xe hàng rong, quầy cá hay hoa trên mặt nước (AC-FR5.10); NPC không che người đang đứng ở chỗ câu. Ở Hồ Sinh Thái và Hồ Tròn, ba NPC đứng thành một dãy dọc mép phải. Hồ Mũi Đá có nước chạy dọc cả bờ trước, nên phao ở hai mép mũi đá có mức thấp nhất (`floatMaxY`). `tests/render/vendors.test.ts` duyệt mọi điểm đứng của cả ba hồ với hai hướng quay.
+- NPC quay mặt về phía khách, không có tên trên đầu (AC-FR3.5). Chỗ khách đứng cách NPC ít nhất 26 theo chiều ngang để không che mặt nhau.
+- Phố có hai người qua đường (FR34), khai ở `passersby` trong `scenes.ts`. Họ chỉ là hình: không có vùng click riêng, không cản đường, không vào `view()`; người ở bến xe đứng trong vùng click của bến nên bấm vào là bấm bến xe, còn người ở vỉa hè nằm ngoài mọi vùng click; cả hai cách điểm xuất hiện và mọi điểm đứng ít nhất 26 theo chiều ngang. Click đúng chân người ở vỉa hè thì nhân vật đứng đè lên chỗ đó, chấp nhận vì không cản gì; Renderer vẽ và xếp trước sau cùng với người chơi.
+- Hoa súng, hoa sen và biển tên hồ (FR34) là hình nền đứng yên, vẽ sẵn một lần nên không tốn thời gian mỗi khung hình: chỗ đặt hoa ở `layout.ts`, tên trên biển lấy từ bảng hồ (`LAKES`), nên không có bản thứ hai của tên. Hoa chỉ đặt ở chỗ phao và gợn sóng không tới: Hồ Sinh Thái ở phía trên cầu và sát góc ao, Hồ Mũi Đá ở hai bên xa mũi đá, Hồ Tròn thành cụm nhỏ hai bên đài phun. `vendors.test.ts` đọc chỗ hoa từ `layout.ts`. Màu xe buýt ở `src/art/scenes/bus.ts`.
 - `world.ts` đổi điểm click thành đích: trúng vùng của vật thể thì đi tới điểm đứng của vật đó; trúng vùng đi được, gồm cả mặt cầu, thì đi tới đúng điểm đó; ngoài ra, kể cả click mặt nước cạnh cầu, thì tới bờ gần nhất, không lên cầu. Ở Hồ Tròn, click mặt nước thì tới điểm trên bờ cùng hướng nhìn từ tâm hồ (AC-FR3.3).
 - Đường đi trong các vùng chữ nhật là đoạn thẳng hoặc đi qua điểm nối theo tuyến ngắn nhất. Ở vành quanh hồ, nếu đoạn thẳng không cắt mặt nước thì đi thẳng; nếu cắt thì đi theo cung ngắn hơn, chia thành các đoạn ngắn nằm ngoài mặt nước. Vậy không bao giờ băng qua nước.
 - Tốc độ tối đa 82 đơn vị mỗi giây trong hệ 480x240, có đoạn tăng tốc và giảm tốc ngắn ở hai đầu như mẫu đã duyệt. Vị trí được tính từ thời gian đã đi, nên không phụ thuộc số khung hình. Đổi hướng giữa đường thì chuyến mới bắt đầu bằng tốc độ hiện tại, không khựng.
@@ -118,9 +136,9 @@ flowchart LR
 **Bến xe, Tiệm Câu và chuyến xe (FR4, FR31)**
 
 - Đích `bus_stop` thay cho `gate_village` và 3 đích `gate_lake_*`. Tới bến ở phố thì Game mở bảng `routes`; tới bến ở hồ miễn phí hoặc đã mở mãi thì Game đổi cảnh về phố ngay. Đang ở hồ có phí mà hồ không nằm trong `unlockedLakes` tức là đang dùng vé lượt: Game mở bảng `leave`, đồng ý thì gửi `leaveLake`. Không cần thêm trường trong bản lưu.
-- Chọn hồ gửi `enterLake(lake, mode)`; hồ miễn phí hoặc đã mở mãi thì bỏ qua `mode`. Game kiểm bảng `routes` đang mở, trừ Xu, đổi cảnh và đặt cờ `persist` trong cùng một lệnh.
+- Chọn hồ gửi `enterLake(lakeId, pay)`; hồ miễn phí hoặc đã mở mãi thì bỏ qua `pay`. Game kiểm bảng `routes` đang mở, trừ Xu, đổi cảnh và đặt cờ `persist` trong cùng một lệnh.
 - Hoạt cảnh xe chạy chỉ là phần hình ở `src/render/ride.ts`, dài không quá 3,5 giây. Chỉ Renderer giữ `view()` của cảnh cũ để vẽ. UI dùng `view()` mới, nên bảng tuyến đóng và Xu đổi ngay; click, phím và nút HUD bị khóa tới khi xe đi xong. `tick`, `visibilityChanged` và tự lưu vẫn chạy bình thường. F5 giữa chuyến thì đã ở cảnh mới và không mất phí lần nữa.
-- Tiệm Câu ở phố dùng cùng đích `rod_shop` và cùng bảng cửa hàng với Lão Ngư. Mọi lệnh mua, sửa, xin mồi chỉ kiểm nhân vật đang đứng ở `rod_shop`, không kiểm cảnh.
+- Tiệm Câu ở phố dùng cùng đích `rod_shop` và cùng bảng cửa hàng với Lão Ngư. Mọi lệnh mua, sửa, xin mồi chỉ kiểm bảng `rod_shop` đang mở, không kiểm cảnh; bảng này chỉ mở khi nhân vật đã đi tới nơi. `equipRod` và `selectBait` thì ở đâu cũng dùng được ngoài lượt câu, vì Hành trang cũng gửi hai lệnh này. `openPanel` từ chối các bảng phải đi tới nơi (3 cửa hàng, `routes`, `leave`) với `not_here`.
 
 **Trời theo giờ (FR30, BR20)**
 
@@ -205,7 +223,7 @@ sequenceDiagram
   else đang ở phố
     UI-->>P: bảng tuyến xe
     P->>UI: chọn hồ, trả một lượt hoặc mở mãi
-    UI->>G: enterLake(lake, mode)
+    UI->>G: enterLake(lakeId, pay)
     alt thiếu Xu hoặc thiếu cần
       G-->>UI: rejected với số Xu thiếu hoặc cần yêu cầu
     else đủ, miễn phí hoặc đã mở mãi
@@ -275,7 +293,7 @@ sequenceDiagram
   participant G as Game
   alt mua đồ ăn
     P->>UI: Dùng ngay hoặc Cất túi
-    UI->>G: buyFood(id, mode)
+    UI->>G: buyFood(foodId, use)
     alt túi đủ 10 món hoặc thiếu Xu
       G-->>UI: rejected kèm lý do
     else hợp lệ
@@ -361,10 +379,10 @@ sequenceDiagram
   alt bấm Thôi
     UI-->>P: đóng bảng, không đổi gì
   else xác nhận
+    UI->>S: Session.reset, tính phần giữ lại, đổi hồ chỉ định nếu cần
+    S-->>UI: ok (lỗi thì báo, Game không đổi)
     UI->>G: reset
-    G->>G: tách phần giữ lại, đổi hồ chỉ định nếu cần
     G-->>UI: resetDone(carry)
-    UI->>S: reset(carry)
     UI-->>P: màn tạo nhân vật
   end
 ```
@@ -419,10 +437,10 @@ Không có cơ sở dữ liệu. localStorage có 4 khóa:
 - `parseSave` điền giá trị mặc định cho các trường được thêm sau bản v1 trước, rồi mới kiểm. Nó từ chối: thiếu trường gốc của v1, sai kiểu, số ngoài khoảng, mã cần/mồi/cá/cảnh không có trong bảng số, giỏ trên 20 con, túi trên 10 món, cần đang dùng không nằm trong cần đã có. Trường lạ được bỏ qua. Thêm mã mới hoặc nới khoảng số thì bản cũ không đọc được, xem Rollout & rollback.
 - Trong `telemetry` có thêm `sessionDay` (ngày bắt đầu phiên hiện tại) để cộng giây chơi đúng ngày theo BR18.
 - **Đếm giờ chơi (BR18):** chỉ cộng khoảng thời gian tab đang hiện và nằm trong 2 phút sau thao tác gần nhất. Khi nhận `visibilityChanged(false)`, Game chốt khoảng đang đếm; thời gian ẩn không bao giờ được cộng, kể cả khi `tick()` xử lý bù.
-- **Lúc lưu thống kê:** Game đặt cờ `persist` mỗi 15 giây khi đang đếm giờ, và ngay khi tab bị ẩn. App cũng ghi ở `pagehide`. Mọi lần ghi vẫn qua bước kiểm chủ sở hữu. Tắt máy đột ngột mất tối đa 15 giây thống kê.
-- **Khi chưa có nhân vật** (lần đầu mở, hoặc vừa chơi lại): Game ở trạng thái `noProfile`, không có Save, không bao giờ đặt cờ `persist`; App không gọi `write`, kể cả lúc ẩn tab hay `pagehide`. Thời gian ở màn tạo nhân vật không được tính vào giờ chơi. Khi nhận `resetDone`, Game đã bỏ Save cũ trước khi SaveStore ghi, nên không thể ghi lại bản cũ.
+- **Lúc lưu thống kê:** Game đặt cờ `persist` mỗi 15 giây khi đang đếm giờ. App gọi `flush()` ngay khi tab bị ẩn và ở `pagehide`. Mọi lần ghi vẫn qua bước kiểm chủ sở hữu. Tắt máy đột ngột mất tối đa 15 giây thống kê.
+- **Khi chưa có nhân vật** (lần đầu mở, hoặc vừa chơi lại): Game ở trạng thái `noProfile`, không có Save, không bao giờ đặt cờ `persist`; App không gọi `write`, kể cả lúc ẩn tab hay `pagehide`. Thời gian ở màn tạo nhân vật không được tính vào giờ chơi. Chơi lại chạy trọn trong một lần gọi `reset()` của Session: SaveStore ghi xong thì Game bỏ Save ngay, không lần tự lưu nào chen vào giữa để ghi lại bản cũ.
 - Lượt câu đang dở, vị trí đứng và bảng đang mở không được lưu. Vì vậy F5 giữa lượt chỉ mất mồi, và nhân vật xuất hiện theo BR19.
-- **Chơi lại từ đầu:** Game xử lý lệnh `reset` và trả sự kiện `resetDone` kèm phần giữ lại, trong đó hồ chỉ định không còn mở đã được đổi thành Hồ Sinh Thái và giữ số đếm (BR17). SaveStore chỉ ghi, không biết luật nhiệm vụ: ghi khóa giữ lại, đọc lại để chắc đã ghi được, rồi mới xóa bản lưu. Trước khi gửi `reset`, App giữ một `snapshot()`; ghi không được thì App tạo lại Game từ bản đó, không tải lại trang, và báo lỗi. Nhờ vậy tiến độ mới hơn bản trên đĩa vẫn còn. Phần giữ lại được kiểm khi đọc; hỏng thì bỏ qua và bắt đầu thống kê mới. Tạo nhân vật xong thì ghi bản lưu mới gộp phần giữ lại, rồi xóa khóa đó. Nếu đứt giữa chừng mà cả hai cùng có, bản lưu được dùng và khóa giữ lại bị xóa. `guideSeen` về false để hướng dẫn hiện lại (UC1).
+- **Chơi lại từ đầu:** Game xử lý lệnh `reset` và trả sự kiện `resetDone` kèm phần giữ lại (cùng hàm Session đã dùng), trong đó hồ chỉ định không còn mở đã được đổi thành Hồ Sinh Thái và giữ số đếm (BR17). SaveStore chỉ ghi, không biết luật nhiệm vụ: ghi khóa giữ lại, đọc lại để chắc đã ghi được, rồi mới xóa bản lưu. Session làm theo thứ tự: tính phần giữ lại từ `snapshot()` bằng hàm thuần trong `reset.ts`, gọi `SaveStore.reset`, ghi được rồi mới gửi `reset` vào Game. Ghi không được thì Game chưa đổi gì, không tải lại trang, và báo lỗi. Nhờ vậy tiến độ mới hơn bản trên đĩa vẫn còn. Phần giữ lại được kiểm khi đọc; hỏng thì bỏ qua và bắt đầu thống kê mới. Tạo nhân vật xong thì ghi bản lưu mới gộp phần giữ lại, rồi xóa khóa đó. Nếu đứt giữa chừng mà cả hai cùng có, bản lưu được dùng và khóa giữ lại bị xóa. `guideSeen` về false để hướng dẫn hiện lại (UC1).
 - **Migration:** không có dữ liệu cũ. Thay đổi về sau chỉ thêm trường có giá trị mặc định; đổi không tương thích thì dùng khóa mới.
 
 ## API & event contracts
@@ -432,7 +450,7 @@ Không có cơ sở dữ liệu. localStorage có 4 khóa:
 - **Auth:** không có, chạy trong trình duyệt của người chơi
 - **Request:** một trong các lệnh `createProfile`, `setLook`, `walkTo`, `openPanel`, `closePanel`, `enterLake`, `leaveLake`, `cast`, `hook`, `qteKey`, `buyRod`, `equipRod`, `repairRod`, `buyBait`, `claimRice`, `selectBait`, `buyFood`, `eatFromBag`, `sellFish`, `sellAll`, `setMuted`, `guideDone`, `reset`, `userActive`, `visibilityChanged(visible)`
 - **Response:** danh sách sự kiện, kèm cờ `persist` khi phải lưu. Lệnh bị từ chối không đổi trạng thái.
-- **Errors:** sự kiện `rejected` với `reason`: `name_length`, `name_chars`, `not_enough_xu` (kèm `missing`), `need_rod` (kèm `rodId`), `moving` (bấm quăng khi đang đi), `not_at_spot` (kèm `hint`), `no_bait`, `rod_broken`, `no_stamina`, `basket_full`, `bag_full`, `basket_empty`, `already_owned`, `rice_not_empty`, `nothing_to_repair`, `busy` (đang trong lượt câu), `panel_open`, `not_here` (không đứng ở NPC, Tiệm Câu hoặc bến xe tương ứng)
+- **Errors:** sự kiện `rejected` với `reason`: `name_length`, `name_chars`, `not_enough_xu` (kèm `missing`), `need_rod` (kèm `rodId`), `moving` (bấm quăng khi đang đi), `not_at_spot` (kèm `hint`), `no_bait`, `rod_broken`, `no_stamina`, `basket_full`, `bag_full`, `basket_empty`, `already_owned`, `rice_not_empty`, `nothing_to_repair`, `no_such_item` (vị trí không có trong giỏ hoặc túi), `busy` (đang trong lượt câu), `panel_open`, `not_here` (không đứng ở NPC, Tiệm Câu hoặc bến xe tương ứng)
 - **Idempotency / pagination:** mỗi lệnh xử lý xong mới nhận lệnh sau. `hook` ngoài lúc cá cắn, Space khi đang chờ và phím lặp tự động đều bị bỏ qua, không có sự kiện.
 - **Quăng câu:** `cast` chỉ được nhận khi `phase` là `free`. Đang đi, kể cả khi đang đi ngang chỗ câu, thì trả `moving`; đang nghỉ thì trả `not_at_spot`.
 - **Mở bảng khi nghỉ:** `openPanel` từ HUD khi `resting` không đổi `phase`, nên vẫn hồi chỉ số (AC-FR17.3); `view().openPanel` cho biết bảng nào đang mở. Khi `walking` thì nhân vật đứng lại rồi mở bảng.
@@ -472,8 +490,8 @@ Không có cơ sở dữ liệu. localStorage có 4 khóa:
   - `gear`, `bag`, `basket`, `quests`, `stats`, `settings`
   - `routes`: với mỗi hồ, giá vé một lượt, giá mở mãi, đã mở mãi chưa và cần yêu cầu
   - `repair`: với mỗi cần đã có, số điểm sửa được, giá và có miễn phí không, tính bằng cùng hàm mà `repairRod` dùng
-  - `stats.summary`: số phiên, phút trung bình, số ngày chơi của mọi ngày và của 14 ngày đầu, do `telemetry.ts` tính
-  - `can(command)`: trả `ok` hoặc cùng `reason`, `missing`, `rodId` như sự kiện `rejected`
+  - `stats.summary`: số phiên, phút trung bình, số ngày chơi của mọi ngày và của 14 ngày đầu, do `telemetry.ts` tính. 14 ngày đầu bắt đầu từ ngày đầu tiên có quăng câu; phiên mở trước nửa đêm rồi mới quăng câu sau nửa đêm vẫn được tính
+  - `can(command)`: trả `ok` hoặc cùng `reason`, `missing`, `rodId`, `hint` như sự kiện `rejected`
 - **Errors:** không có
 - **Idempotency / pagination:** đọc bao nhiêu lần cũng không đổi trạng thái. `can` và `dispatch` dùng chung một hàm kiểm, nên nút mờ và lệnh bị từ chối không thể lệch nhau (AC-FR4.3, AC-FR4.4, AC-FR5.6, AC-FR12.2, AC-FR13.4, AC-FR14.3, AC-FR15.2, AC-FR29.2).
 - **FRs:** FR4, FR5, FR8, FR9, FR11–FR18, FR25, FR28, FR29
@@ -482,7 +500,7 @@ Không có cơ sở dữ liệu. localStorage có 4 khóa:
 
 - **Auth:** không có
 - **Request:** không có
-- **Response:** `profileCreated`, `arrived`, `sceneChanged`, `castStarted`, `bite`, `qteStarted`, `keyAccepted`, `keyWrong`, `turnEnded` (kết quả `won`, `lost` hoặc `missed`, kèm cá), `xuChanged`, `statsChanged`, `bagChanged`, `gearChanged`, `questsRolled`, `questProgress`, `questDone`, `resetDone`, `rejected`
+- **Response:** `profileCreated`, `arrived`, `sceneChanged`, `castStarted`, `bite`, `qteStarted`, `keyAccepted`, `keyWrong`, `turnEnded` (kết quả `won`, `lost` hoặc `missed`; khi thắng kèm cá và `perfect`, là `true` khi không sai phím nào, để tính việc hằng ngày), `xuChanged`, `statsChanged`, `bagChanged`, `gearChanged`, `questsRolled`, `questProgress`, `questDone`, `resetDone`, `rejected`
 - **Errors:** không có
 - **Idempotency / pagination:** mỗi sự kiện phát một lần. Audio và thông báo chỉ nghe sự kiện, không tự suy ra từ trạng thái.
 - **FRs:** FR6, FR10, FR18, FR24, FR28
@@ -529,7 +547,7 @@ Không có cơ sở dữ liệu. localStorage có 4 khóa:
 | Không có Web Audio | tạo AudioContext lỗi | không báo | chơi im lặng |
 | Trình duyệt chặn tiếng trước thao tác đầu | trạng thái AudioContext | không báo | bật tiếng ở lần click hoặc bấm phím đầu |
 | Không sao chép được | clipboard từ chối | khung chữ đã bôi đen | không có |
-| Lỗi không lường trước ở vòng lặp, click, phím hoặc promise | bắt lỗi ở App, `window.onerror`, `unhandledrejection` | "Game gặp lỗi, tải lại để chơi tiếp" kèm phiên bản build | tắt hẳn autosave trước (cả cờ `persist`, ẩn tab và `pagehide`), rồi dừng vòng lặp; trạng thái dở không bao giờ ghi đè bản lưu gần nhất |
+| Lỗi không lường trước ở vòng lặp, click, phím hoặc promise | bắt lỗi ở App, `window.onerror`, `unhandledrejection` | "Game gặp lỗi, tải lại để chơi tiếp" kèm phiên bản build | tắt hẳn autosave trước (cả cờ `persist`, ẩn tab và `pagehide`), rồi dừng vòng lặp; trạng thái dở không bao giờ ghi đè bản lưu gần nhất. Rủi ro còn lại: một bản lưu qua được `parseSave` mà vẫn làm game lỗi ở mỗi lần tải thì người chơi kẹt ở màn lỗi; chưa biết bản lưu nào như vậy, và mã build trên màn lỗi giúp chủ dự án phát hành bản sửa mà không mất ván |
 
 ## Security design
 
@@ -559,7 +577,7 @@ Không có cơ sở dữ liệu. localStorage có 4 khóa:
 ## Performance & capacity
 
 - **Tải:** khoảng 20 người, mỗi lần mở dưới 10 file, nên dùng vài trăm request mỗi ngày so với hạn mức 100.000.
-- **NFR1:** mỗi khung hình chép các lớp có sẵn của cảnh, vẽ mặt nước, tối đa 4 nhân vật và NPC, phao, dây và lớp trời. Mục tiêu phần JavaScript dưới 6 ms cho mỗi khung. Trường hợp nặng nhất dùng để đo: Hồ Tròn lúc 18:45 (cả lớp hoàng hôn và lớp đêm), đang câu, khung phóng 1,63 lần. Chưa có số đo trên máy yếu; đo ở cuối T26. Không đạt thì hạ trần điểm ảnh thật từ 3 xuống 1,5 lần trước, rồi mới bớt chi tiết. DOM chỉ cập nhật phần có giá trị đổi.
+- **NFR1:** mỗi khung hình chép các lớp có sẵn của cảnh, vẽ mặt nước, tối đa 4 nhân vật và NPC, phao, dây và lớp trời. Mục tiêu phần JavaScript dưới 6 ms cho mỗi khung. Trường hợp nặng nhất dùng để đo: Hồ Tròn lúc 18:45 (cả lớp hoàng hôn và lớp đêm), đang câu, khung phóng 1,63 lần. Đo bằng `npm run test:fps`: Chromium có cửa sổ, chạy một mình, vì bản không cửa sổ vẽ bằng CPU và cho số thấp hơn thật. Máy phát triển đạt ngưỡng (số trong file verify, T23); chưa có số đo trên laptop yếu (TC-T23.7). Không đạt thì làm lần lượt, đo lại sau mỗi bước: hạ trần điểm ảnh thật từ 3 xuống 1 lần (hình mềm đi nhưng giữ đủ chi tiết), sao đứng yên, rồi giảm số gợn nước. Trần 1,5 không giúp được màn hình thường, vì ở cửa sổ 1920x950 số điểm ảnh thật chỉ khoảng 1,64 lần. DOM chỉ cập nhật phần có giá trị đổi.
 - **NFR2:** HTML, CSS và JS nén dưới 300 KB. Vẽ các lớp của một cảnh dưới 300 ms, chỉ vẽ cảnh sắp vào.
 - **Đo:** Playwright chạy 60 giây câu cá, ghi thời lượng từng khung và tính trung bình cùng phân vị 95. Số chính thức lấy trên máy thật của chủ dự án.
 
@@ -602,7 +620,7 @@ Không có cơ sở dữ liệu. localStorage có 4 khóa:
 | FR2 (AC-FR2.1, AC-FR2.2) | e2e | `tests/e2e/start.spec.ts` |
 | FR3 (AC-FR3.1–AC-FR3.5) | unit, e2e | `tests/core/world.test.ts` (gồm sơ đồ cảnh), `tests/art/character.test.ts` (bàn chân), `tests/e2e/travel.spec.ts` |
 | FR4 (AC-FR4.1–AC-FR4.8) | unit, e2e | `tests/core/lakes.test.ts`, `tests/e2e/travel.spec.ts` |
-| FR5 (AC-FR5.1–AC-FR5.9) | unit, e2e | `tests/core/cast.test.ts`, `tests/e2e/fishing.spec.ts` |
+| FR5 (AC-FR5.1–AC-FR5.10) | unit, e2e | `tests/core/cast.test.ts`, `tests/render/vendors.test.ts` (phao không đè người bán và hoa), `tests/e2e/fishing.spec.ts` |
 | FR6 (AC-FR6.1–AC-FR6.5) | unit | `tests/core/cast.test.ts` (gồm giật muộn khi chưa gọi `tick`) |
 | FR7 (AC-FR7.1–AC-FR7.6) | unit | `tests/core/fishTable.test.ts`, `tests/core/turnResult.test.ts` |
 | FR8 (AC-FR8.1–AC-FR8.7) | unit, e2e | `tests/core/qte.test.ts`, `tests/e2e/fishing.spec.ts` |
@@ -611,28 +629,32 @@ Không có cơ sở dữ liệu. localStorage có 4 khóa:
 | FR11 (AC-FR11.1–AC-FR11.5) | unit, manual | `tests/core/mood.test.ts`, `tests/e2e/art.spec.ts`, `tests/e2e/fishing.spec.ts`, duyệt hình |
 | FR12 (AC-FR12.1, AC-FR12.2) | unit, e2e | `tests/core/shop.test.ts`, `tests/e2e/shops.spec.ts` |
 | FR13 (AC-FR13.1–AC-FR13.4) | unit | `tests/core/shop.test.ts` |
-| FR14 (AC-FR14.1–AC-FR14.4) | unit | `tests/core/shop.test.ts` |
-| FR15 (AC-FR15.1, AC-FR15.2) | unit, e2e | `tests/core/food.test.ts`, `tests/e2e/shops.spec.ts` |
+| FR14 (AC-FR14.1–AC-FR14.5) | unit, e2e | `tests/core/shop.test.ts`, `tests/e2e/rest.spec.ts` |
+| FR15 (AC-FR15.1–AC-FR15.5) | unit, e2e | `tests/core/food.test.ts`, `tests/e2e/shops.spec.ts` |
 | FR16 (AC-FR16.1–AC-FR16.3) | unit, e2e | `tests/core/sell.test.ts`, `tests/e2e/shops.spec.ts` |
 | FR17 (AC-FR17.1–AC-FR17.4) | unit | `tests/core/rest.test.ts` |
-| FR18 (AC-FR18.1–AC-FR18.5) | unit | `tests/core/quests.test.ts` |
+| FR18 (AC-FR18.1–AC-FR18.7) | unit, e2e | `tests/core/quests.test.ts`, `tests/e2e/quests.spec.ts` |
 | FR19 (AC-FR19.1, AC-FR19.2) | unit, e2e | `tests/platform/saveStore.test.ts`, `tests/e2e/save.spec.ts` |
 | FR20 (AC-FR20.1–AC-FR20.3) | unit, e2e | `tests/core/save.test.ts` (gồm bản lưu cũ thiếu trường mới), `tests/platform/saveStore.test.ts`, `tests/e2e/save.spec.ts` |
 | FR21 (AC-FR21.1–AC-FR21.3) | e2e | `tests/e2e/tabs.spec.ts` |
 | FR22 (AC-FR22.1–AC-FR22.3) | unit, e2e | `tests/core/reset.test.ts`, `tests/platform/saveStore.test.ts` (ghi phần giữ lại thất bại), `tests/e2e/save.spec.ts` (F5 và ẩn tab ở màn tạo nhân vật, cả lần đầu và sau khi chơi lại) |
 | FR23 (AC-FR23.1, AC-FR23.2) | unit, e2e | `tests/core/profile.test.ts`, `tests/e2e/start.spec.ts` |
 | FR24 (AC-FR24.1–AC-FR24.3) | unit, manual | `tests/platform/audio.test.ts`, nghe tay |
-| FR25 (AC-FR25.1–AC-FR25.4) | unit, e2e | `tests/core/telemetry.test.ts` (gồm tab ẩn không được cộng giờ), `tests/e2e/stats.spec.ts` |
-| FR26 (AC-FR26.1, AC-FR26.2) | e2e | `tests/e2e/layout.spec.ts`, `tests/e2e/boot.spec.ts` (chặn bundle chính) |
-| FR27 (AC-FR27.1, AC-FR27.2) | unit, manual | `tests/functions/middleware.test.ts`, thử trên link thật: 401 cho trang và JS, Fail closed ở cả hai môi trường, mật khẩu cũ bị từ chối ở bản deploy cũ |
-| FR28 (AC-FR28.1, AC-FR28.2) | e2e | `tests/e2e/hud.spec.ts` |
+| FR25 (AC-FR25.1–AC-FR25.5) | unit, e2e | `tests/core/telemetry.test.ts` (gồm tab ẩn không được cộng giờ), `tests/e2e/stats.spec.ts` |
+| FR26 (AC-FR26.1–AC-FR26.3) | e2e | `tests/e2e/layout.spec.ts`, `tests/e2e/boot.spec.ts` (chặn bundle chính) |
+| FR27 (AC-FR27.1–AC-FR27.3) | unit, manual | `tests/functions/middleware.test.ts`, thử trên link thật: 401 cho trang và JS, Fail closed ở cả hai môi trường, mật khẩu cũ bị từ chối ở bản deploy cũ |
+| FR28 (AC-FR28.1–AC-FR28.3) | e2e | `tests/e2e/hud.spec.ts`, `tests/e2e/fishing.spec.ts` |
 | FR29 (AC-FR29.1, AC-FR29.2) | e2e | `tests/e2e/shops.spec.ts` |
 | FR30 (AC-FR30.1–AC-FR30.3) | unit, e2e, manual | `tests/render/sky.test.ts`, `tests/e2e/travel.spec.ts`, `tests/core/fishTable.test.ts` (AC-FR30.3), duyệt hình |
 | FR31 (AC-FR31.1–AC-FR31.3) | unit, e2e | `tests/core/shop.test.ts`, `tests/e2e/shops.spec.ts` |
-| NFR1, NFR2 | e2e, manual | `tests/e2e/performance.spec.ts`, máy thật |
+| FR32 (AC-FR32.1–AC-FR32.6) | unit, e2e | `tests/ui/panelHost.test.ts` (lùi về đúng nút), `tests/e2e/shops.spec.ts`, `tests/e2e/travel.spec.ts`, `tests/e2e/keyboard.spec.ts` |
+| FR33 (AC-FR33.1) | e2e, manual | `tests/e2e/shops.spec.ts` (so từng đôi hình), chủ dự án xem ảnh |
+| FR34 (AC-FR34.1–AC-FR34.5) | unit, e2e, manual | `tests/render/vendors.test.ts`, `tests/render/renderer.test.ts`, `tests/e2e/travel.spec.ts`, duyệt hình |
+| FR35 (AC-FR35.1–AC-FR35.3) | unit, e2e | `tests/core/food.test.ts` (số thật trong `ate`), `tests/e2e/rest.spec.ts` |
+| NFR1, NFR2 | e2e, manual | `tests/e2e/performance.spec.ts` (`npm run test:fps`, ngoài bộ e2e chung), `tests/e2e/network.spec.ts` (thời gian tải), máy thật |
 | NFR3 | e2e, manual | toàn bộ e2e trên hai trình duyệt, thử tay Edge và bản liền trước |
 | NFR4 | e2e | `tests/e2e/network.spec.ts` |
-| NFR5, NFR6 | simulation | `tests/sim/economy.test.ts` |
+| NFR5, NFR6 | simulation | `tests/sim/stuck.test.ts`, `tests/sim/economy.test.ts` |
 | NFR7 | e2e, unit | `tests/e2e/keyboard.spec.ts` (gồm Space sau khi click nút HUD, gõ tên có chữ W), `tests/e2e/panels.spec.ts` (focus, Tab, Esc), `tests/ui/contrast.test.ts` |
 
 ## Rollout & rollback
@@ -657,4 +679,4 @@ Không có cơ sở dữ liệu. localStorage có 4 khóa:
 
 - **Approved by:** tuanhm
 - **Date:** 2026-12-22
-- **Notes:** "Duyệt DESIGN, đồng ý cả 3 quyết định"; sửa khung nhân vật và chỗ câu theo Q73, Q74: "Duyệt hình mẫu, đồng ý cả hai thay đổi"; bản theo Q82–Q90 chờ duyệt; bản theo Q82–Q90: "duyệt SPEC, DESIGN, PLAN và ADR 0004, làm T26 đi" (2026-12-22)
+- **Notes:** "Duyệt DESIGN, đồng ý cả 3 quyết định"; sửa khung nhân vật và chỗ câu theo Q73, Q74: "Duyệt hình mẫu, đồng ý cả hai thay đổi"; bản theo Q82–Q90: "duyệt SPEC, DESIGN, PLAN và ADR 0004, làm T26 đi" (2026-12-22); focus khi mở bảng (NFR7): "đồng ý, sửa DESIGN và bổ sung ticket T11 đi" (2026-12-22). Phần áp dụng cho bảng mua, bán không chia mục và điều kiện của `openPanel` do agent tự quyết theo ủy quyền cùng ngày

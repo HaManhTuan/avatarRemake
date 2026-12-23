@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "profile": {
+    "name": "Thử khỏe",
+    "gender": "male",
+    "outfitId": "male1"
+  },
+  "currency": {
+    "xu": 500
+  },
+  "stats": {
+    "stamina": 100,
+    "hunger": 100
+  },
+  "location": {
+    "sceneId": "lake_eco",
+    "unlockedLakes": [
+      "lake_eco"
+    ]
+  },
+  "equipment": {
+    "equippedRodId": "bamboo_old",
+    "rods": {
+      "bamboo_old": 30
+    },
+    "selectedBaitId": "rice",
+    "baits": {
+      "rice": 50,
+      "worm": 0,
+      "shrimp": 0,
+      "vip_bait": 0
+    }
+  },
+  "foodBag": [],
+  "basket": [],
+  "quests": {
+    "date": "",
+    "items": [],
+    "bonusPaid": false
+  },
+  "records": {
+    "totalCaught": 0,
+    "totalMissed": 0,
+    "heaviestFishKg": 0
+  },
+  "telemetry": {
+    "days": {},
+    "lastInputAt": 0,
+    "sessionDay": ""
+  },
+  "settings": {
+    "muted": false,
+    "guideSeen": true
+  }
+}

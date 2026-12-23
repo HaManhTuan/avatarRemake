@@ -21,7 +21,16 @@ const PAIRS = [
   ['foam', 'float'], ['foam', 'leaf'], ['muted', 'foam'], ['muted', 'mist'], ['float-text', 'foam'], ['float-text', 'mist'],
 ];
 
-test.each(PAIRS)('NFR7: chữ %s trên nền %s từ 4.5:1', (text, bg) => {
+test.each(PAIRS)('TC-T23.6 (NFR7): chữ %s trên nền %s từ 4.5:1', (text, bg) => {
   const [a, b] = [luminance(token(text!)), luminance(token(bg!))].sort((x, y) => y - x);
   expect((a! + 0.05) / (b! + 0.05)).toBeGreaterThanOrEqual(4.5);
+});
+
+test('TC-T23.6 (NFR7): không chỗ nào trong CSS đặt chữ dưới 12px', () => {
+  const sizes = [css, readFileSync('src/ui/hud.css', 'utf8')].flatMap((text) => [...text.matchAll(/font(?:-size)?:\s*(?:[a-z]+ )?([\d.]+)(px|\w+|%)/g)]);
+  expect(sizes.length).toBeGreaterThan(8);
+  for (const [rule, size, unit] of sizes) {
+    expect(unit, rule).toBe('px');
+    expect(Number(size), rule).toBeGreaterThanOrEqual(12);
+  }
 });

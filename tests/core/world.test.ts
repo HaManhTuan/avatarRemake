@@ -30,11 +30,11 @@ describe('đi lại trong hồ', () => {
     const { game, at, wait, walk } = start('lake_eco');
     walk(BRIDGE);
     expect(at()).toEqual(BRIDGE);
-    expect(game.dispatch({ type: 'walkTo', to: { x: 340, y: 210 } })).toEqual({ events: [], persist: false });
+    expect(game.dispatch({ type: 'walkTo', to: SCENES.lake_eco.npcs.find((n) => n.id === 'fish_shop')! })).toEqual({ events: [], persist: false });
     expect(wait(500).events).toEqual([]);
     expect(game.view()).toMatchObject({ phase: 'walking', openPanel: null });
     expect(wait(60_000).events).toEqual([{ type: 'arrived', at: 'fish_shop' }]);
-    expect(game.view()).toMatchObject({ phase: 'panelOpen', openPanel: 'fish_shop', player: { facing: 'left', speed: 0 } });
+    expect(game.view()).toMatchObject({ phase: 'panelOpen', openPanel: 'fish_shop', player: { facing: 'right', speed: 0 } });
   });
 
   test('TC-T25.2: đang tới Lão Ngư mà click chỗ khác thì đổi hướng, cửa hàng không mở', () => {

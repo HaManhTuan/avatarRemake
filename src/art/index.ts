@@ -2,11 +2,16 @@
 import type { SceneId } from '../core/save.ts';
 import { bakeScene, type SceneArt } from './bakeScene.ts';
 import { type G, shape } from './brush.ts';
+import { FISH_H, FISH_W, SPECIES } from './fish.ts';
 import { drawCharacter } from './character.ts';
+import { ITEM_SIZE, type ItemId, ITEMS } from './items.ts';
 import type { Look } from './looks.ts';
 import { FONT } from './scenes/kit.ts';
 
-export { drawCharacter, type Motion } from './character.ts';
+export { bubbleAt, drawBubble } from './bubble.ts';
+export { CHARGE_SIZE, drawCharge } from './charge.ts';
+export { drawCharacter, type Motion, SIT_DROP } from './character.ts';
+export type { ItemId } from './items.ts';
 export type { Look } from './looks.ts';
 export { drawBus } from './scenes/bus.ts';
 export type { Sky } from './scenes/light.ts';
@@ -54,8 +59,8 @@ export function drawArrow(g: G, text: string, x: number, y: number, time: number
   return { text, x: x - w / 2, y: y - 19, w, h: 41 };
 }
 
-/** Vẽ một nhân vật đứng giữa khung xem trước. Cỡ khung lấy từ thuộc tính width/height lúc gọi lần đầu. */
-export function drawLook(canvas: HTMLCanvasElement, look: Look, time = 1): void {
+/** Chuẩn bị khung xem trước với điểm ảnh dày gấp 3. Cỡ khung lấy từ thuộc tính width/height lúc gọi lần đầu. */
+function blank(canvas: HTMLCanvasElement): { g: G; w: number; h: number } {
   if (!canvas.dataset.size) {
     const { width, height } = canvas;
     canvas.dataset.size = `${width} ${height}`;
@@ -68,8 +73,45 @@ export function drawLook(canvas: HTMLCanvasElement, look: Look, time = 1): void 
   const g = canvas.getContext('2d')!;
   g.setTransform(3, 0, 0, 3, 0, 0);
   g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+
+/** Vẽ một nhân vật đứng giữa khung xem trước. */
+export function drawLook(canvas: HTMLCanvasElement, look: Look, time = 1): void {
+  const { g, w, h } = blank(canvas);
   const scale = Math.min(w / 90, h / 145);
   drawCharacter(g, look, { x: w / 2, y: h - 8 * scale, scale }, { walked: 0, stride: 0, turn: 1, time });
+}
+
+/** Chỉ khuôn mặt, cho nút ở góc màn hình. */
+export function drawFace(canvas: HTMLCanvasElement, look: Look): void {
+  const { g, w, h } = blank(canvas);
+  const scale = w / 66;
+  drawCharacter(g, look, { x: w / 2 - 1.5, y: h / 2 + 92 * scale, scale }, { walked: 0, stride: 0, turn: 1, time: 1 });
+}
+
+/** Hình để đặt trong bảng, rộng `width`. Chỗ nào cũng cùng số điểm ảnh nên hình giống hệt nhau. */
+function picture([w, h]: readonly [number, number], width: number, draw: (g: G) => void): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [w * 4, h * 4];
+  canvas.style.width = `${width}px`;
+  // chỉ để trang trí: tên nằm ở chữ bên cạnh
+  canvas.setAttribute('aria-hidden', 'true');
+  const g = canvas.getContext('2d')!;
+  g.scale(4, 4);
+  draw(g);
+  return canvas;
+}
+export function fishPicture(speciesId: string, width: number): HTMLCanvasElement {
+  const canvas = picture([FISH_W, FISH_H], width, SPECIES[speciesId]!);
+  canvas.dataset.fish = speciesId;
+  return canvas;
+}
+/** Hình một cây cần, loại mồi, món ăn hoặc hồ. */
+export function itemPicture(id: ItemId, width = 42): HTMLCanvasElement {
+  const canvas = picture([ITEM_SIZE, ITEM_SIZE], width, ITEMS[id]);
+  canvas.dataset.item = id;
+  return canvas;
 }
 
 let current: { key: string; art: SceneArt } | null = null;

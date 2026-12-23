@@ -92,7 +92,9 @@ describe('thời gian chờ', () => {
       now += 60_000;
       game.dispatch(CAST);
       const from = now;
-      while (!game.tick().events.length) now += 1;
+      // nhảy qua đoạn chưa thể cắn; cắn sớm hơn thì vẫn bị ghi là 1,5 giây và trượt
+      now += 1500;
+      while (!game.tick().events.length) now += 10;
       times.push((now - from) / 1000);
     }
     return [Math.min(...times), Math.max(...times)] as const;
@@ -101,14 +103,14 @@ describe('thời gian chờ', () => {
   test('TC-T6.8: mồi cơm chờ 3.0–6.0 giây', () => {
     const [min, max] = waits('rice');
     expect(min).toBeGreaterThanOrEqual(3);
-    expect(max).toBeLessThanOrEqual(6.001);
+    expect(max).toBeLessThanOrEqual(6.01);
     expect(max - min).toBeGreaterThan(2.5);
   });
 
   test('TC-T6.9: Mồi VIP chờ 1.65–3.30 giây', () => {
     const [min, max] = waits('vip_bait');
     expect(min).toBeGreaterThanOrEqual(1.65);
-    expect(max).toBeLessThanOrEqual(3.301);
+    expect(max).toBeLessThanOrEqual(3.31);
     expect(max - min).toBeGreaterThan(1.3);
   });
 });

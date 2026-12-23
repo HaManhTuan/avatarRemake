@@ -1,6 +1,6 @@
 import { BAITS } from '../data/baits.ts';
 import { FISH, type Tier } from '../data/fish.ts';
-import { BASKET_MAX } from '../data/limits.ts';
+import { BASKET_MAX, isHungry, isTired } from '../data/limits.ts';
 import { RODS } from '../data/rods.ts';
 import { SCENES } from '../data/scenes.ts';
 import type { Clock } from '../clock.ts';
@@ -9,7 +9,7 @@ import { arrows, pressKey } from '../qte.ts';
 import { type Rng, uniform } from '../rng.ts';
 import type { LakeId } from '../data/lakes.ts';
 import type { Save } from '../save.ts';
-import type { Allowed, GameEvent, Outcome, TurnOutcome } from '../types.ts';
+import type { Allowed, Arrow, GameEvent, Outcome, TurnOutcome } from '../types.ts';
 import { castFrom, fishingSpotAt } from '../world.ts';
 import { type Activity, nothing, type State, type Turn } from './activity.ts';
 
@@ -19,6 +19,8 @@ const [WAIT_MIN, WAIT_MAX] = [3000, 6000];
 const HOOK_MS = 2500;
 /** Kết quả hiện chừng này rồi về tự do. */
 const RESULT_MS = 1500;
+/** BR12: phím lên/xuống trễ trong khoảng này khi đói hoặc mệt. */
+const [DELAY_MIN, DELAY_MAX] = [180, 320];
 
 /** Điều kiện quăng (BR6). */
 function checkCast(state: State, save: Save): Allowed {
@@ -64,7 +66,16 @@ function settle(state: State, turn: Turn, outcome: TurnOutcome, endedAt: number)
   } else records.totalMissed++;
   const caught = won ? { fish } : {};
   state.turn = { phase: 'result', until: endedAt + RESULT_MS, float: turn.float, outcome, ...caught };
-  return { events: [{ type: 'turnEnded', outcome, ...caught }, { type: 'statsChanged' }], persist: true };
+  return { events: [{ type: 'turnEnded', outcome, ...caught, ...(won && { perfect: !turn.qte!.mistakes }) }, { type: 'statsChanged' }], persist: true };
+}
+
+/** Ghi nhận một phím vào chuỗi tại lúc `at`. */
+function accept(state: State, turn: Turn, key: Arrow, at: number): Outcome {
+  const hit = pressKey(turn.qte!, key);
+  const events: GameEvent[] = [{ type: hit === 'right' || hit === 'won' ? 'keyAccepted' : 'keyWrong', key }];
+  if (hit === 'right' || hit === 'wrong') return { events, persist: false };
+  const end = settle(state, turn, hit, at);
+  return { events: [...events, ...end.events], persist: true };
 }
 
 /** Lượt câu: quăng, chờ cá, giật. Lượt đang dở không nằm trong bản lưu. */
@@ -84,7 +95,7 @@ export function fishing(state: State, clock: Pick<Clock, 'mono'>, rng: Rng): Act
           state.walker.face(float.x);
           baits[selectedBaitId]--;
           const wait = uniform(rng, WAIT_MIN, WAIT_MAX) * (1 - bait.waitCutPct / 100);
-          state.turn = { phase: 'waiting', until: clock.mono() + wait, float };
+          state.turn = { phase: 'waiting', until: clock.mono() + wait, castAt: clock.mono(), float };
           return { events: [{ type: 'castStarted' }], persist: true };
         },
       },
@@ -96,7 +107,9 @@ export function fishing(state: State, clock: Pick<Clock, 'mono'>, rng: Rng): Act
           const rod = RODS.find((r) => r.id === state.save!.equipment.equippedRodId)!;
           const species = FISH.find((f) => f.id === turn.fish!.speciesId)!;
           const totalMs = species.timeMs + rod.extraMs;
-          state.turn = { ...turn, phase: 'qte', until: clock.mono() + totalMs, qte: { keys: arrows(rng, species.keys), index: 0, mistakes: 0, totalMs } };
+          const { stats } = state.save!;
+          const delayed = isHungry(stats) || isTired(stats) ? { delayed: [] } : {};
+          state.turn = { ...turn, phase: 'qte', until: clock.mono() + totalMs, qte: { keys: arrows(rng, species.keys), index: 0, mistakes: 0, totalMs }, ...delayed };
           return { ...nothing(), events: [{ type: 'qteStarted' }] };
         },
       },
@@ -106,11 +119,17 @@ export function fishing(state: State, clock: Pick<Clock, 'mono'>, rng: Rng): Act
         can: () => (state.turn?.phase === 'qte' ? { ok: true } : { ok: false, reason: 'busy' }),
         run({ key }) {
           const turn = state.turn!;
-          const hit = pressKey(turn.qte!, key);
-          const events: GameEvent[] = [{ type: hit === 'right' || hit === 'won' ? 'keyAccepted' : 'keyWrong', key }];
-          if (hit === 'right' || hit === 'wrong') return { events, persist: false };
-          const end = settle(state, turn, hit, clock.mono());
-          return { events: [...events, ...end.events], persist: true };
+          const now = clock.mono();
+          if (turn.delayed) {
+            const delay = key === 'up' || key === 'down' ? uniform(rng, DELAY_MIN, DELAY_MAX) : 0;
+            // phím bấm sau không được ghi nhận trước phím bấm trước
+            const at = Math.max(turn.delayed.at(-1)?.at ?? 0, now + delay);
+            if (at > now) {
+              turn.delayed.push({ key, at });
+              return nothing();
+            }
+          }
+          return accept(state, turn, key, now);
         },
       },
     },
@@ -118,7 +137,17 @@ export function fishing(state: State, clock: Pick<Clock, 'mono'>, rng: Rng): Act
       const events: GameEvent[] = [];
       let persist = false;
       // đi lần lượt qua các mốc đã tới hạn, tính từ mốc trước chứ không từ lúc được gọi
-      for (let turn = state.turn; turn && clock.mono() >= turn.until; turn = state.turn) {
+      for (let turn = state.turn; turn; turn = state.turn) {
+        // phím trễ tới hạn trước khi hết giờ thì được tính, sau hạn thì không (AC-FR9.4)
+        const due = turn.phase === 'qte' ? turn.delayed?.[0] : undefined;
+        if (due && due.at <= Math.min(clock.mono(), turn.until)) {
+          turn.delayed!.shift();
+          const hit = accept(state, turn, due.key, due.at);
+          events.push(...hit.events);
+          persist ||= hit.persist;
+          continue;
+        }
+        if (clock.mono() < turn.until) break;
         if (turn.phase === 'waiting') {
           const save = state.save!;
           const { equippedRodId, selectedBaitId } = save.equipment;

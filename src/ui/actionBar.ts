@@ -1,4 +1,4 @@
-import type { GameView } from '../core/types.ts';
+import type { Command, GameView, NpcId } from '../core/types.ts';
 import { h, setAttr, setText } from './dom.ts';
 import { type Dir, icon, type IconName } from './icons.ts';
 import { blockedText } from './reason.ts';
@@ -16,10 +16,25 @@ export interface ActionBarProps {
   blocked?: string;
   /** Đang chờ một việc tự xong: khung nút ẩn đi, chỉ còn một hiệu ứng nhẹ. */
   loading?: Loading;
-  shopsEnabled: boolean;
+  /** Tên nút đi tới chỗ mua cần: Lão Ngư ở hồ, Tiệm Câu ở phố. */
+  rodShopName: string;
+  /** Các nút hai bên đang không bấm được. */
+  disabled: readonly BarAction[];
   muted: boolean;
-  /** Chỉ có nút chính: các nút còn lại chưa nối vào game (T12, T13, T18). */
-  primaryOnly?: boolean;
+}
+
+const SHOPS = [['rodShop', 'rod_shop'], ['foodShop', 'food_shop'], ['fishShop', 'fish_shop']] as const;
+const PANELS = ['inventory', 'quests', 'menu'] as const;
+/** Đích của nút nhanh tới người bán (FR29); nút khác thì `undefined`. */
+export const shopOf = (a: BarAction): NpcId | undefined => SHOPS.find(([action]) => action === a)?.[1];
+
+/** Nút nào đang mờ. Đang mở bảng thì cả thanh đã bị khóa, nên không làm mờ: nút mờ thì không nhận lại focus khi đóng bảng. */
+export function disabledActions(view: GameView): BarAction[] {
+  const off = (command: Command) => {
+    const allowed = view.can(command);
+    return !allowed.ok && allowed.reason !== 'panel_open';
+  };
+  return [...SHOPS.flatMap(([a, to]) => (off({ type: 'walkTo', to }) ? [a] : [])), ...(off({ type: 'openPanel', panel: 'inventory' }) ? PANELS : []), ...(off({ type: 'setMuted', muted: !view.settings.muted }) ? (['mute'] as const) : [])];
 }
 
 /** Chữ trên nút chính theo lượt câu. */
@@ -30,14 +45,26 @@ export function castButton(view: GameView): { label: string; blocked?: string; l
   const allowed = view.can({ type: 'cast' });
   if (allowed.ok) return { label: 'Quăng câu' };
   if (allowed.reason === 'moving') return { label: 'Quăng câu', loading: 'walk' };
+  // hết cả mồi cơm thì chỉ luôn chỗ xin, vì đó là mồi miễn phí (EC11)
+  if (allowed.reason === 'no_bait' && !view.gear!.baits.rice) return { label: 'Quăng câu', blocked: 'Hết mồi: xin mồi cơm ở Lão Ngư' };
   return { label: 'Quăng câu', blocked: blockedText(allowed) };
 }
 
 export const DIRS: [Dir, string][] = [['left', 'Trái'], ['up', 'Lên'], ['down', 'Xuống'], ['right', 'Phải']];
 
 export function createActionBar(onAction: (a: BarAction) => void) {
-  const soft = (a: BarAction, name: string, i: IconName) =>
-    h('button', { type: 'button', class: 'soft', click: () => onAction(a) }, icon(i), name);
+  const buttons = new Map<BarAction, HTMLButtonElement>();
+  /** Bấm chuột xong thì nhả focus, để Space sau đó thuộc về game chứ không bấm lại nút này. */
+  function button(a: BarAction, attrs: Parameters<typeof h>[1], ...children: Node[]): HTMLButtonElement {
+    const click = (e: Event) => {
+      if ((e as MouseEvent).detail) (e.currentTarget as HTMLElement).blur();
+      onAction(a);
+    };
+    const el = h('button', { type: 'button', ...attrs, click }, ...children);
+    buttons.set(a, el);
+    return el;
+  }
+  const soft = (a: BarAction, name: string, i: IconName) => button(a, { class: 'soft' }, icon(i), h('span', {}, name));
 
   const shops = [soft('rodShop', 'Lão Ngư', 'hat'), soft('foodShop', 'Hàng Rong', 'food'), soft('fishShop', 'Thương Lái', 'sell')];
   const label = h('span');
@@ -46,28 +73,15 @@ export function createActionBar(onAction: (a: BarAction) => void) {
   // phần hình do CSS vẽ: gợn sóng và phao khi chờ, vệt sáng khi đi
   const art = () => h('i', { 'aria-hidden': 'true' });
   const loader = h('span', { class: 'loader' }, art(), art(), art(), status);
-  const primary = h('button', { type: 'button', class: 'primary cast', click: () => onAction('primary') }, label, hint, loader);
+  const primary = button('primary', { class: 'primary cast' }, label, hint, loader);
   const arrows = h(
     'div',
     { class: 'arrows', role: 'group', 'aria-label': 'Phím mũi tên' },
     ...DIRS.map(([d, name]) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'primary arrow',
-          'aria-label': name,
-          click: (e) => {
-            // bấm chuột xong thì nhả focus, để Space sau đó không bấm lại mũi tên này
-            if ((e as MouseEvent).detail) (e.currentTarget as HTMLElement).blur();
-            onAction(d);
-          },
-        },
-        icon(d),
-      ),
+      button(d, { class: 'primary arrow', 'aria-label': name }, icon(d)),
     ),
   );
-  const mute = h('button', { type: 'button', class: 'soft square', click: () => onAction('mute') });
+  const mute = button('mute', { class: 'soft square' });
   const el = h(
     'footer',
     { class: 'action-bar' },
@@ -79,11 +93,11 @@ export function createActionBar(onAction: (a: BarAction) => void) {
       soft('inventory', 'Hành trang', 'bag'),
       soft('quests', 'Nhiệm vụ', 'quest'),
       mute,
-      h('button', { type: 'button', class: 'soft square', 'aria-label': 'Menu', title: 'Menu', click: () => onAction('menu') }, icon('more')),
+      button('menu', { class: 'soft square', 'aria-label': 'Menu', title: 'Menu' }, icon('more')),
     ),
   );
   let muted: boolean | null = null;
-  const sides = [...el.querySelectorAll('nav')];
+  const rodShop = shops[0]!.querySelector('span')!;
   return {
     el,
     render(p: ActionBarProps) {
@@ -98,9 +112,11 @@ export function createActionBar(onAction: (a: BarAction) => void) {
       label.hidden = !!p.loading;
       hint.hidden = !!(p.blocked || p.loading);
       primary.disabled = !!(p.blocked || p.loading);
-      for (const b of shops) b.disabled = !p.shopsEnabled;
-      // ẩn mà vẫn giữ chỗ, để nút chính ở giữa
-      for (const nav of sides) nav.style.visibility = p.primaryOnly ? 'hidden' : '';
+      setText(rodShop, p.rodShopName);
+      for (const [a, b] of buttons) {
+        if (a === 'primary' || arrows.contains(b)) continue;
+        b.disabled = p.disabled.includes(a);
+      }
       if (muted === p.muted) return;
       muted = p.muted;
       const name = muted ? 'Bật tiếng' : 'Tắt tiếng';

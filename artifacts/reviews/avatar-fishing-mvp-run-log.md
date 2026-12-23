@@ -9,16 +9,16 @@ The status table is updated in place (one row per phase). **Entries are append-o
 
 | Phase | Skill | Entry command | Status | Notes |
 |-------|-------|----------------|--------|-------|
-| discover | `discover` | `/wf:greenfield` | done | Q1–Q72, SPEC đã duyệt |
+| discover | `discover` | `/wf:feature` | doing | Q1–Q97 xong; đang hỏi đáp phần admin chỉnh giá cá |
 | lock-scope | `lock-scope` | `/wf:greenfield` | done | phạm vi nằm trong SPEC đã duyệt |
 | design | `write-design` | `/wf:greenfield` | doing | bản Q82–Q90 và ADR 0004 chờ user duyệt |
 | artifact review | `artifact-review` | `/wf:greenfield` | done | vòng 1 spec, 2–3 design, 4–5 plan, 6–9 sửa đổi: vòng 10 sau Q82–Q90: 0 blocker còn mở, 133/133 finding đã sửa |
 | plan | `write-plan` | `/wf:greenfield` | done | user duyệt 2026-12-22 |
 | risks | `risk-assess` | `/wf:greenfield` | done | user duyệt 2026-12-22 |
 | tickets | `to-tickets` | `/wf:greenfield` | done | user duyệt 2026-12-22 |
-| implement | `implement` | `/wf:greenfield` | doing | T1–T5 xong, tiếp theo T25, T16, T26 rồi T6; chờ duyệt tài liệu |
-| review | `dual-review` | | todo | |
-| verify | `verify` | | todo | |
+| implement | `implement` | `/wf:greenfield` | doing | T1–T23, T25, T26 xong phần tự động; còn thử tay và T24 của chủ dự án |
+| review | `dual-review` | | done | đã review T6–T23, T25, T26; 0 blocker còn mở |
+| verify | `verify` | | doing | phần tự động đạt, còn case thử tay |
 | ship | `ship` | | todo | |
 | release | `release` | | todo | |
 | retro | `retro` | | todo | |
@@ -290,3 +290,137 @@ The status table is updated in place (one row per phase). **Entries are append-o
 - **Skill:** `implement`, `tdd`, `dual-review`, `verify`
 - **Outcome:** QTE và nhận cá. 188 unit, 1 sim, 158 e2e pass (2 skipped), build ok. Review 0 blocker. T6, T7 đóng. Chưa commit.
 - **Artifacts:** `src/core/{fishTable,qte}.ts`, `src/ui/turnOverlay.ts`, `tests/`, `-verify.md`, review, ticket
+
+### 2026-12-22 — T9, HUD
+
+- **Entry command:** _(implicit — user nói "commit rồi làm T9")_
+- **Skill:** `implement`, `verify`
+- **Outcome:** Commit `5d86f77` (T26, T6, T7). Gắn HUD vào game; 166 e2e pass (2 skipped), 188 unit, 1 sim, build ok. T9 đóng, chưa commit. `dual-review` để gộp với ticket kế.
+- **Artifacts:** `src/main.ts`, `index.html`, `tests/e2e/hud.spec.ts`, `-verify.md`, ticket
+
+### 2026-12-22 — T8, trễ phím và biểu cảm
+
+- **Entry command:** _(implicit — user nói "triển khai tiếp T8")_
+- **Skill:** `implement`, `tdd`, `verify`
+- **Outcome:** 204 unit, 1 sim, 192 e2e pass (2 skipped), build ok. Chờ TC-T8.11. Chưa commit.
+- **Artifacts:** `src/core/mood.ts`, `src/render/bubble.ts`, `src/art/character.ts`, bản lưu mẫu, `-verify.md`, ticket
+
+### 2026-12-22 — dual-review T9 và T8, dọn mã, sửa finding
+
+- **Entry command:** _(implicit — user nói "đợi review xong rồi dọn code và sửa theo finding luôn đi")_
+- **Skill:** `dual-review`, `tdd`, `tidy-refactor`, `verify`
+- **Outcome:** 0 blocker, 3 should-fix đã sửa, 6/8 nit đã sửa, 2 để lại. 205 unit, 1 sim, 192 e2e pass (2 skipped), build ok. T8 còn chờ TC-T8.11. Chưa commit.
+- **Ghi chú:** khi làm T9 và T8, `implement` và `tdd` chưa được nạp dù hai mục trên có ghi; chỉ nạp `tdd`, `tidy-refactor` ở vòng này. Từ T11 nạp ngay đầu ticket.
+- **Artifacts:** `-verify.md`, `avatar-fishing-mvp.md`, `src/art/bubble.ts`, `src/platform/samples/`, `tests/`
+
+### 2026-12-22 — T10, bắt đầu
+
+- **Entry command:** _(implicit — user nói "Tiếp tục implement. Chú ý phải áp dụng các skill vào")_
+- **Skill:** `implement`, `tdd`, `game-ui-ux` (đã nạp trước khi viết code)
+- **Outcome:** T11 bị chặn bởi T10 nên làm T10 trước. Lát cắt: FR12, FR13, FR14, FR31, BR3, BR14; TC-T10.1–TC-T10.14. Màn Hành trang (`inventory.ts`) để T11 vì T10 không có case nào mở nó.
+- **Artifacts:** ticket T10
+
+### 2026-12-22 — T10, xong
+
+- **Skill:** `dual-review`, `tidy-refactor`, `verify`
+- **Outcome:** 0 blocker. 226 unit, 1 sim, 210 e2e pass (2 skipped), build ok. T10 đóng.
+- **Artifacts:** `src/core/{economy,activities/shop}.ts`, `src/ui/{rodShop,screens,panel,panelHost}.ts`, `-verify.md`, review, ticket
+
+### 2026-12-22 — ủy quyền làm hết phần còn lại
+
+- **User:** "đồng ý, sửa DESIGN và bổ sung ticket T11 đi. Sau đó tiếp tục làm tất cả các implement còn lại. Nếu cần confirm thì tự xác nhận và đưa ra quyết định cho hợp lí cho enduser"
+- **Outcome:** quyết định agent đưa ra thay được ghi rõ là "agent quyết theo ủy quyền", không ghi là chủ dự án đã duyệt. Không push, không làm phần cần tài khoản Cloudflare.
+
+### 2026-12-22 — artifact-review vòng 11
+
+- **Skill:** `artifact-review`
+- **Outcome:** 0 blocker, 10 major, 20 minor, đã sửa cả 30 (R134–R163). Lint ok.
+- **Artifacts:** SPEC, DESIGN, PLAN, tickets, research, ADR 0002, `-spec-review.md`
+
+### 2026-12-22 — T11, bắt đầu
+
+- **Skill:** `implement`, `tdd`, `game-ui-ux`
+- **Outcome:** ba lát: (a) `openPanel` và Hành trang, (b) Hàng Rong và ăn, (c) nghỉ gốc cây. TC-T11.1–TC-T11.20.
+
+### 2026-12-22 — T11, xong
+
+- **Skill:** `dual-review`, `tidy-refactor`, `verify`
+- **Outcome:** 0 blocker, đã sửa mọi finding. 260 unit, 241 e2e pass và 1 case hết giờ do máy tải nặng, chạy lại riêng thì đạt. T11 đóng.
+
+### 2026-12-23 — T21, bắt đầu
+
+- **Skill:** `implement`, `tdd`
+- **Outcome:** làm song song với review T12–T14 vì chỉ thêm file trong `tests/sim`.
+
+### 2026-12-23 — T18, T19, T20, T15, bắt đầu
+
+- **Skill:** `implement`, `tdd`, `game-ui-ux`
+- **Outcome:** mỗi ticket một lát, test đỏ trước. Hướng dẫn tự mở do App gửi lệnh khi `guideSeen` là false; nút "?" và hình nhân vật nằm trên HUD.
+
+### 2026-12-23 — T17, bắt đầu
+
+- **Skill:** `implement`, `tdd`, `game-ui-ux`
+- **Outcome:** mỗi loài một hình vẽ bằng mã, cùng một cỡ điểm ảnh ở mọi chỗ hiện.
+
+### 2026-12-23 — T22, bắt đầu
+
+- **Skill:** `implement`, `tdd`
+- **Outcome:** test middleware và server cục bộ đỏ trước (chưa có file), rồi xanh 11/11. `tsconfig.json` bật `allowJs` để test đọc được kiểu của file JS mà không thêm file `.d.ts` vào `functions/`.
+
+### 2026-12-23 — T23, bắt đầu
+
+- **Skill:** `implement`, `tdd`, `game-ui-ux`
+- **Outcome:** đo FPS trước, tìm chỗ chậm bằng số đo rồi mới sửa.
+
+### 2026-12-23 — T24, phần agent làm được
+
+- **Skill:** `implement`
+- **Outcome:** viết `docs/release/cloudflare.md` và `docs/release/tin-nhan-nhom.md`; tên mục trong trang quản trị đối chiếu tài liệu Cloudflare Pages đọc cùng ngày. TC-T24.1–TC-T24.7 cần tài khoản của chủ dự án, chưa làm.
+
+### 2026-12-23 — sửa DESIGN, review vòng 12
+
+- **Skill:** `artifact-review`
+- **Outcome:** 0 blocker, 1 major, 4 minor, đã sửa cả 5. Lint sạch, hash DESIGN đã cập nhật.
+
+### 2026-12-23 — T12–T15, T17–T23, review và verify
+
+- **Skill:** `dual-review`, `tidy-refactor`, `verify`
+- **Outcome:** 3 lượt review: 1 blocker (T12–T14), đã sửa; không còn blocker. 361 unit, 6 mô phỏng, e2e hai trình duyệt, FPS 62,5. Các quyết định trong lượt này do agent đưa ra theo ủy quyền của chủ dự án (Q94), chưa phải chủ dự án duyệt.
+
+### 2026-12-23 — sắp lại chỗ đứng Cô Hàng Rong, Thương Lái (theo góp ý của chủ dự án)
+
+- **Skill:** `implement`, `tdd`, `game-ui-ux`
+- **Outcome:** chủ dự án: "Cô hàng rong và thương lái vị trí đứng tôi đang thấy chưa hợp lý lắm… khi quăng câu mà đứng gần vị trí của 2 người này thì đang bị phao đè lên nhân vật". Test hình học đỏ trước ở cả ba hồ (phao và gợn sóng đè lên người bán), rồi dời chỗ đứng và chặn mức thấp nhất của phao ở Hồ Mũi Đá. Chỗ đặt mới chờ chủ dự án xem.
+
+### 2026-12-23 — review DESIGN vòng 13
+
+- **Skill:** `artifact-review`, `tdd`
+- **Outcome:** 0 blocker, 5 minor (R168–R172), sửa 4; R170 còn mở. Theo R169, dời chỗ khách đứng ở quầy, và dời Thương Lái, Lão Ngư ở Hồ Mũi Đá vài bước để tên không chồng nhau.
+
+### 2026-12-23 — sửa SPEC: admin chỉnh giá cá, bắt đầu
+
+- **Entry command:** `/wf:feature`
+- **Skill:** `discover`, `grilling`
+- **Outcome:** chủ dự án muốn có trang quản lý để admin tăng giá từng loại cá theo thời điểm, và hỏi có dùng SQLite được không. Đang hỏi đáp; SPEC chưa đổi. Điểm đụng: "không backend" (Out of scope), BR15/P7 (giá chốt lúc câu được), BR20/P11 (giờ không đổi giá), ADR 0003.
+
+### 2026-12-23 — T27: hỏi lại, hình món, cảnh, hiệu ứng ăn uống
+
+- **Skill:** `artifact-review` (vòng 14), `implement`, `tdd`, `game-ui-ux`
+- **Outcome:** ghi Q95–Q97, FR32–FR35, ticket T27. Review: 0 blocker, 12 major và 15 minor, đã sửa trong tài liệu. Bắt đầu viết code.
+
+### 2026-12-23 — SPEC giá cá theo khung giờ và trang admin, review vòng 15
+
+- **Entry command:** `/wf:feature`
+- **Skill:** `discover`, `artifact-review`
+- **Outcome:** hỏi đáp Q98–Q113; thêm UC11, FR36–FR39, BR21–BR23, NFR8, P13–P17. Reviewer: 0 blocker, 5 major, 6 minor (R200–R210), đã sửa cả 11. Lint SPEC sạch. SPEC ở trạng thái draft, chờ chủ dự án duyệt. Code chưa đổi.
+
+### 2026-12-23 — sửa SPEC: chuyển sang game online, bắt đầu
+
+- **Entry command:** _(implicit — chủ dự án nói "Tôi muốn thay đổi SPEC tiếp, giờ game này sẽ cho tối đa 100 người chơi online…", tiếp nối `/wf:feature`)_
+- **Skill:** `discover`, `grilling`
+- **Outcome:** ghi Q114, đang hỏi đáp. Bản SPEC theo Q98–Q113 chưa được duyệt và sẽ sửa tiếp. Đụng: Non-goals, Out of scope, FR19–FR22, FR27, NFR4, Sensitive surface, ADR 0003.
+
+### 2026-12-23 — T27: review, verify
+
+- **Skill:** `dual-review`, `verify`
+- **Outcome:** 0 blocker; sửa các finding về code. Chủ dự án yêu cầu Cô Hàng Rong và Thương Lái ở Hồ Mũi Đá quay ra trước: đã làm. 387 unit, 363 e2e (1 skipped), 6 mô phỏng, FPS 62,5 và 62,1: đều đạt. Còn TC-T27.9 cho chủ dự án. Chưa commit.

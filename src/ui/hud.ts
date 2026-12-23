@@ -1,7 +1,8 @@
 import { BAITS } from '../core/data/baits.ts';
-import { BASKET_MAX, LOW_STAT } from '../core/data/limits.ts';
+import { BASKET_MAX, isHungry, isTired } from '../core/data/limits.ts';
 import type { GameView } from '../core/types.ts';
 import { h, num, setAttr, setText } from './dom.ts';
+import type { DrawLook, LookChoice } from './outfitPanel.ts';
 import { icon, type IconName } from './icons.ts';
 
 export type HudData = NonNullable<GameView['hud']>;
@@ -30,7 +31,21 @@ function counter(name: string, iconName: IconName) {
   return { el: h('div', { class: 'counter', title: name }, icon(iconName), h('span', { class: 'sr-only' }, name), value), value };
 }
 
-export function createHud() {
+/** Nút trên HUD: bấm chuột xong thì nhả focus, để Space sau đó vẫn là phím quăng câu. */
+const hudButton = (name: string, className: string, onClick: () => void, face: Node) =>
+  h('button', { type: 'button', class: className, 'aria-label': name, title: name, click: (e) => ((e as MouseEvent).detail && (e.currentTarget as HTMLElement).blur(), onClick()) }, face);
+
+export interface HudProps {
+  /** Vẽ khuôn mặt nhân vật vào nút góc trái. */
+  drawFace: DrawLook;
+  onOpen: (panel: 'outfit' | 'guide') => void;
+}
+
+export function createHud({ drawFace, onOpen }: HudProps) {
+  const face = h('canvas', { width: 34, height: 34 });
+  const outfit = hudButton('Đổi bộ đồ', 'hud-face', () => onOpen('outfit'), face);
+  const help = hudButton('Hướng dẫn', 'soft square hud-help', () => onOpen('guide'), document.createTextNode('?'));
+  let drawn = '';
   const scene = h('strong', { class: 'hud-scene' });
   const coins = counter('Xu', 'coin');
   const stamina = meter('Thể lực', 'stamina');
@@ -38,14 +53,18 @@ export function createHud() {
   const rod = meter('Độ bền cần', 'rod');
   const bait = counter('Mồi', 'bait');
   const basket = counter('Giỏ cá', 'basket');
-  const el = h('header', { class: 'hud' }, scene, coins.el, stamina.el, satiety.el, rod.el, bait.el, basket.el);
+  const el = h('header', { class: 'hud' }, outfit, scene, coins.el, stamina.el, satiety.el, rod.el, bait.el, basket.el, help);
   return {
     el,
-    render(p: HudData) {
+    render(p: HudData, look: LookChoice, locked: boolean) {
+      const { gender, outfitId } = look;
+      if (drawn !== outfitId) drawFace(face, { gender, outfitId });
+      drawn = outfitId;
+      outfit.disabled = help.disabled = locked;
       setText(scene, p.sceneName);
       setText(coins.value, num(p.xu));
-      stamina.render(p.stamina, 100, p.stamina < LOW_STAT);
-      satiety.render(p.hunger, 100, p.hunger < LOW_STAT);
+      stamina.render(p.stamina, 100, isTired(p));
+      satiety.render(p.hunger, 100, isHungry(p));
       rod.render(p.durability, p.maxDurability, p.durability <= p.maxDurability * 0.2);
       setText(bait.value, `${BAITS.find((b) => b.id === p.baitId)!.name} ×${p.baitCount}`);
       setAttr(bait.el, 'data-low', String(p.baitCount === 0));

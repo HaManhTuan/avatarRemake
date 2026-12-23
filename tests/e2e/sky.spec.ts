@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test';
-import { SCENES } from '../../src/core/data/scenes.ts';
 import type { Save, SceneId } from '../../src/core/save.ts';
 import { expect, test } from '../setup.ts';
 import { fixture, openRaw } from './helpers.ts';
@@ -55,7 +54,7 @@ for (const scene of ['village', 'lake_eco', 'lake_deep', 'lake_moon'] as const)
   test(`TC-T26.6: ${scene} — tên đủ tương phản ở bốn thời điểm`, async ({ page }) => {
     for (const [hour, minute] of [[6, 0], [12, 0], [17, 30], [22, 0]] as const) {
       await at(page, scene, hour, minute);
-      const names = [...SCENES[scene].npcs.map((n) => n.name), (JSON.parse(fixture()) as Save).profile.name];
+      const names = [(JSON.parse(fixture()) as Save).profile.name];
       const measured = await page.evaluate((names) => {
         const c = document.querySelector<HTMLCanvasElement>('#scene')!;
         const k = c.width / 960;

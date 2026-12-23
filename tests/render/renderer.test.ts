@@ -12,7 +12,7 @@ const feet = (id: 'village' | 'lake_eco') => sceneProps(layoutOf(SCENES[id]));
 const at = (x: number, y: number) => drawList({ ...view, player: { ...view.player!, x, y } }, feet('lake_eco'));
 
 test('TC-T5.13: vẽ theo y của chân, nên đi sau xe thì bị che, đi trước thì che xe', () => {
-  const cart = SCENES.lake_eco.props.find((p) => p.id === 'cart')!; // chân xe theo sơ đồ core
+  const cart = feet('lake_eco').find((p) => p.id === 'cart')!;
   const order = (y: number) => at(190, y).sprites.map((s) => (s.kind === 'prop' ? s.id : s.kind));
   expect(order(cart.y - 1).indexOf('player')).toBeLessThan(order(cart.y - 1).indexOf('cart'));
   expect(order(cart.y + 1).indexOf('player')).toBeGreaterThan(order(cart.y + 1).indexOf('cart'));
@@ -27,11 +27,12 @@ test('TC-T16.1: NPC được vẽ đúng chỗ ghi trong sơ đồ', () => {
   expect(npcs.sort()).toEqual(SCENES.lake_eco.npcs.map((n) => [n.id, n.x, n.y]).sort());
 });
 
-test('TC-T5.13: có tên nhân vật, tên 3 NPC và bến xe', () => {
-  expect(at(190, 215).labels.map((l) => l.text).sort()).toEqual(['Bến xe', 'Bờm_9x', 'Cô Hàng Rong', 'Lão Ngư', 'Thương Lái'].sort());
+test('TC-T27.6 (AC-FR3.5): chỉ có tên nhân vật và bến xe, trên đầu NPC không có tên', () => {
+  expect(at(190, 215).labels.map((l) => l.text).sort()).toEqual(['Bến xe', 'Bờm_9x']);
 });
 
 test('ở phố có tên bến xe, Tiệm Câu và bảng nhiệm vụ', () => {
   const village = drawList({ ...view, scene: 'village' }, feet('village'));
-  expect(village.labels.map((l) => l.text)).toEqual(expect.arrayContaining(['Bến xe', 'Tiệm Câu', 'Nhiệm vụ']));
+  expect(village.labels.map((l) => l.text).sort()).toEqual(['Bến xe', 'Bờm_9x', 'Nhiệm vụ', 'Tiệm Câu'].sort());
+  expect(village.sprites.filter((s) => s.kind === 'passerby')).toHaveLength(2);
 });

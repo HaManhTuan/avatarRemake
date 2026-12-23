@@ -1,16 +1,16 @@
 # Bàn giao: Khu Câu Cá (`avatar-fishing-mvp`)
 
-Ngày bàn giao: 2026-12-22. Người đọc: dev nhận làm tiếp.
+Ngày bàn giao: 2026-12-23. Người đọc: dev nhận làm tiếp.
 
 ## Đang ở đâu
 
+Game chơi được trọn vẹn ở máy cục bộ; chưa commit phần sau `5d86f77`, chưa deploy.
+
 | Ticket | Trạng thái |
 |---|---|
-| T1–T5, T25 | xong |
-| T16 (hình nét mịn) | code và test tự động xong; **còn TC-T16.2**: chủ dự án so game với `modern-preview.html` |
-| Tiếp theo | T26 (trời theo giờ, xe buýt), rồi T6, T7… theo `artifacts/tickets/avatar-fishing-mvp.md` |
-
-Chưa deploy, chưa có `functions/`. HUD, thanh dưới, QTE, Lão Ngư, Nhiệm vụ đã có giao diện trong `src/ui` nhưng chưa nối vào game; các ticket T6 trở đi nối dần.
+| T1–T7, T9–T14, T19, T20, T22, T25 | xong |
+| T8, T15, T16, T17, T18, T21, T23, T26, T27 | test tự động đạt, còn phần chủ dự án thử tay (xem cuối file verify) |
+| T24 (phát hành) | đã có `docs/release/cloudflare.md` và tin nhắn mẫu; các bước cần tài khoản của chủ dự án |
 
 ## Đọc theo thứ tự này
 
@@ -34,7 +34,7 @@ npm run dev          # chơi ở địa chỉ Vite in ra; /preview.html xem 4 c�
 npm run typecheck && npm test && npm run test:sim && npm run test:e2e && npm run build
 ```
 
-`test:e2e` dùng cổng 4317 và 4318; phải trống.
+`test:e2e` dùng cổng 4317, 4318 và 4319; phải trống. Đo số khung hình chạy riêng bằng `npm run test:fps`, có cửa sổ, không chạy cùng việc khác.
 
 ## Bản đồ code
 
@@ -61,6 +61,9 @@ Repo dùng plugin Claude Code `wf`, mã ở `https://github.com/HaManhTuan/wfend
 Skill kèm trong repo: `.claude/skills/` là symlink tới `.agents/skills/` (`codebase-design`, `improve-codebase-architecture`, `game-ui-ux`, `canvas-design`); phiên bản ghi ở `skills-lock.json`. Trên Windows cần bật symlink của git.
 
 ## Việc còn mở
+
+- **SPEC đang được viết lại** ở một phiên khác (giá cá theo khung giờ, trang admin, rồi game online; Q98 trở đi). Hỏi chủ dự án trước khi sửa cổng mật khẩu, bản lưu localStorage, khóa nhiều tab, sao chép thống kê.
+- FR35 trong SPEC chưa có AC cho "thanh chỉ số dâng lên" (Q96), DESIGN ghi sai file test của FR35. Sửa khi SPEC ổn định.
 
 - **SPEC và DESIGN cần duyệt** (và ADR 0004). Khi còn `draft`, plugin `wf` chặn công cụ sửa file. Code T16 đã được ghi qua lệnh shell nên không bị chặn; đó là làm lệch quy trình.
 - **TC-T16.2** chờ chủ dự án. Sau 3 vòng không đạt thì dùng phương án dự phòng ở Q77.

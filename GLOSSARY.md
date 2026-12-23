@@ -57,12 +57,28 @@ _Add terms as you discover them. Keep definitions one sentence._
 | **Hạng cá** | Rác, Thường, Khá, Hiếm, VIP | quyết định tỉ lệ và mức trừ |
 | **Độ no** | Chỉ số 0–100, trong code là `hunger`: 100 là no, 0 là đói | không gọi là "độ đói" |
 | **Giỏ cá** | Nơi chứa cá đã câu, tối đa 20 con | `basket` |
+| **Giá thường** | Giá một con cá theo loài và cân nặng, chốt lúc câu được | `value`; BR15 |
+| **Giá bán** | Số Xu nhận khi bán: giá thường nhân mức nhân đang áp dụng | BR21 |
+| **Khung giờ** | Khoảng giờ trong ngày, theo giờ Việt Nam, một loài cá được tăng giá | lặp lại mỗi ngày; không gọi là "sự kiện" |
+| **Mức nhân** | Số nhân vào giá thường trong khung giờ, từ x1,1 tới x3 | BR22 |
+| **Lịch giá** | Toàn bộ khung giờ của mọi loài cá, admin đặt ở `/admin` | lưu trên server |
+| **Tài khoản** | Tên và mật khẩu riêng của một người chơi, gắn với một nhân vật và một tiến độ | tên cũng là tên nhân vật; BR24 |
+| **Khách** | Người mở link nhưng chưa đăng nhập | không phải khách mua hàng |
+| **Online** | Đang ở trong game, gồm cả người mất mạng dưới 30 giây | tối đa 100; người ở hàng chờ không tính |
+| **Hàng chờ** | Danh sách người đã đăng nhập đang đợi chỗ khi đủ 100 người online | BR29 |
+| **Tạm đóng** | Game dừng tới 7:00 giờ Việt Nam vì sắp hết hạn mức miễn phí trong ngày | BR30 |
+| **Bảng chỉ số** | Các bảng số của luật game: giá, tỉ lệ, mức trừ, thưởng | nằm trong cơ sở dữ liệu; FR43; khác với "chỉ số" của nhân vật là thể lực và độ no |
+| **Thao tác** | Click, phím hoặc nút có tác dụng trong game hay bảng; rê chuột không tính | BR29 |
 | **Túi đồ ăn** | Nơi cất đồ ăn, tối đa 10 món | `foodBag` |
 | **Hành trang** | Màn hình xem cần, mồi, túi đồ ăn và giỏ cá | không gọi là "túi" |
 | **Phố** | Cảnh trung tâm có bến xe buýt, Tiệm Câu và bảng nhiệm vụ | khóa trong code vẫn là `village`; không gọi là "làng" |
 | **Bến xe** | Chỗ lên xe buýt: ở phố mở bảng tuyến tới 3 hồ, ở hồ đưa về phố | `bus_stop`; không gọi là "cổng" |
 | **Tiệm Câu** | Cửa hàng ở phố, cùng hàng và giá với Lão Ngư | cùng đích `rod_shop` |
+| **NPC** | Ba người bán ở hồ: Lão Ngư, Cô Hàng Rong, Thương Lái | bấm vào thì mở cửa hàng |
+| **Người qua đường** | Hai người đứng yên ở phố cho cảnh có sức sống | `passersby`; không phải NPC, không mở gì |
+| **Hỏi lại** | Bảng xác nhận trước khi một giao dịch làm đổi Xu | FR32 |
 | **Vé xe** | Xu trả cho một lượt đi tới hồ có phí | khác với mở mãi |
+| **Vé lượt** | Vé xe trả Xu cho một lần tới hồ có phí; về phố là hết | là loại vé xe không phải mở mãi |
 | **Mở mãi** | Trả Xu một lần để đi một hồ miễn phí về sau | khác với vé xe trả mỗi lượt |
 | **Phiên** | Khoảng chơi liên tục, kết thúc sau 30 phút không thao tác | dùng cho thống kê |
 | **Mũi đá** | Lối đá nhô ra giữa nước ở Hồ Mũi Đá | câu được ở ba mép |

@@ -6,8 +6,8 @@ const scroll = () => {
   return { x: d.scrollWidth > d.clientWidth, y: d.scrollHeight > d.clientHeight };
 };
 
-for (const [width, height, scale] of [[1366, 768, 1.324], [1920, 950, 1.638]] as const)
-  test(`TC-T16.5 (AC-FR26.1): cửa sổ ${width}x${height} phóng ${scale} lần, ở giữa, click trúng chỗ`, async ({ page }) => {
+for (const [width, height, scale] of [[1366, 768, 1.324], [1920, 950, 1.638], [2560, 1440, 2]] as const)
+  test(`TC-T16.5, TC-T23.9 (AC-FR26.1, AC-FR26.3): cửa sổ ${width}x${height} phóng ${scale} lần, ở giữa, click trúng chỗ`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const save = JSON.parse(fixture());
     save.location.sceneId = 'village';

@@ -16,7 +16,6 @@ export interface Ellipse {
 }
 export type RegionId = 'ground' | 'left' | 'right' | 'front' | 'bridge' | 'cape';
 export type SpotId = 'left' | 'right' | 'bridge' | 'tip' | 'ring';
-export type PropId = 'cart' | 'stall';
 
 export interface Target {
   /** Click trúng một trong các vùng này là chọn vật. */
@@ -25,6 +24,14 @@ export interface Target {
   stand: Point;
   /** Tên ghi ở mũi tên chỉ xuống vật; (x, y) là đáy chữ. */
   label?: Point & { text: string };
+}
+
+/** Người qua đường: chỉ để cảnh có sức sống, không có việc gì để làm với họ (FR34). */
+export type PasserbyId = 'waiting' | 'strolling';
+export interface Passerby extends Point {
+  id: PasserbyId;
+  /** Quay mặt sang phải là 1, sang trái là -1. */
+  turn: 1 | -1;
 }
 
 /** Vùng đi được, tính theo bàn chân. Chỉ `world.ts` cần biết hai hình này khác nhau thế nào. */
@@ -40,6 +47,8 @@ export type Spot = { face: Facing | null } & (
       areas: Rect[];
       /** Phao cách bàn chân bao xa: `x` về phía trước mặt, `y` xuống dưới. */
       float: Point;
+      /** Phao không rơi thấp hơn mức này, để không đè lên người bán đứng trước mặt nước. */
+      floatMaxY?: number;
     }
   | { band: number }
 );
@@ -48,9 +57,9 @@ export interface Scene {
   spawn: Point;
   walk: Walk;
   targets: Partial<Record<TargetId, Target>>;
-  npcs: (Point & { id: NpcId; name: string })[];
-  /** Vật che được nhân vật; `x` là mép trái, `y` là chân. */
-  props: (Point & { id: PropId })[];
+  /** `front`: đứng quay mặt ra trước thay vì quay sang khách. */
+  npcs: (Point & { id: NpcId; name: string; front?: boolean })[];
+  passersby?: Passerby[];
   /** Chỉ có ở hồ. */
   lake?: {
     spots: Partial<Record<SpotId, Spot>>;
@@ -78,14 +87,26 @@ const village: Scene = {
     rod_shop: { hits: [rect(318, 50, 446, 158)], stand: { x: 330, y: 172 }, label: { x: 382, y: 37, text: 'Tiệm Câu' } },
   },
   npcs: [],
-  props: [],
+  // một người đợi xe trong vùng click của bến, một người dừng trên vỉa hè
+  passersby: [
+    { id: 'waiting', x: 102, y: 203, turn: 1 },
+    { id: 'strolling', x: 292, y: 186, turn: -1 },
+  ],
 };
 
 const npc = (id: NpcId, x: number, y: number) => ({ id, name: { rod_shop: 'Lão Ngư', food_shop: 'Cô Hàng Rong', fish_shop: 'Thương Lái' }[id], x, y });
+/** `stand` lệch sang ngang ít nhất 26, để khách và tên của khách không che mặt người bán. */
 const shop = (at: Point, stall: Rect, stand: Point) => ({ hits: [body(at), stall], stand });
 
+/** Dãy ba quầy dọc mép phải, dùng chung cho hai hồ có ao: mặt nước phía trước để trống, phao không đè lên ai. */
+const [rod, food, fish] = [npc('rod_shop', 432, 108), npc('food_shop', 435, 170), npc('fish_shop', 432, 236)];
+const rowOfShops = {
+  rod_shop: shop(rod, rect(434, 58, 476, 108), { x: 400, y: 126 }),
+  food_shop: shop(food, rect(434, 110, 478, 170), { x: 408, y: 180 }),
+  fish_shop: shop(fish, rect(434, 202, 480, 236), { x: 402, y: 224 }),
+};
+
 /** Hồ Sinh Thái: ao chữ nhật có cầu. */
-const [rod, food, fish] = [npc('rod_shop', 424, 116), npc('food_shop', 224, 232), npc('fish_shop', 340, 232)];
 const busAtEco = rect(0, 178, 48, 234);
 const eco: Scene = {
   spawn: { x: 60, y: 216 },
@@ -95,18 +116,12 @@ const eco: Scene = {
     links: [{ x: 68, y: 210 }, { x: 412, y: 210 }, { x: 86, y: 143 }, { x: 394, y: 143 }],
   },
   targets: {
-    rod_shop: shop(rod, rect(434, 66, 476, 116), { x: 400, y: 128 }),
-    food_shop: shop(food, rect(171, 172, 215, 232), { x: 248, y: 226 }),
-    fish_shop: shop(fish, rect(265, 194, 322, 232), { x: 364, y: 228 }),
+    ...rowOfShops,
     // gốc cây và ghế đá là một chỗ nghỉ (Q80)
     tree: { hits: [rect(0, 46, 50, 133), rect(8, 145, 40, 157)], stand: { x: 46, y: 150 } },
     bus_stop: { hits: [busAtEco], stand: { x: 56, y: 218 }, label: busLabel(24, 165) },
   },
   npcs: [rod, food, fish],
-  props: [
-    { id: 'cart', x: 178, y: 231 },
-    { id: 'stall', x: 278, y: 230 },
-  ],
   lake: {
     pond: { ...rect(98, 84, 382, 196), r: 26 },
     bridge: rect(84, 131, 396, 152),
@@ -120,7 +135,7 @@ const eco: Scene = {
 };
 
 /** Hồ Mũi Đá: mũi đá nhô ra hồ lớn, câu được ở cả ba mép. */
-const [capeRod, capeFood, capeFish] = [npc('rod_shop', 408, 216), npc('food_shop', 154, 232), npc('fish_shop', 362, 232)];
+const [capeRod, capeFood, capeFish] = [npc('rod_shop', 424, 218), npc('food_shop', 152, 232), npc('fish_shop', 354, 232)];
 const cape: Scene = {
   spawn: { x: 60, y: 226 },
   walk: {
@@ -129,40 +144,36 @@ const cape: Scene = {
     links: [196, 218, 240, 262, 284].map((x) => ({ x, y: 208 })),
   },
   targets: {
-    rod_shop: shop(capeRod, rect(420, 160, 472, 208), { x: 388, y: 220 }),
-    food_shop: shop(capeFood, rect(98, 174, 142, 232), { x: 178, y: 230 }),
-    fish_shop: shop(capeFish, rect(296, 198, 344, 232), { x: 384, y: 230 }),
+    rod_shop: shop(capeRod, rect(428, 162, 480, 210), { x: 394, y: 208 }),
+    food_shop: shop(capeFood, rect(98, 174, 142, 232), { x: 184, y: 220 }),
+    fish_shop: shop(capeFish, rect(288, 198, 336, 232), { x: 385, y: 220 }),
     tree: { hits: [rect(44, 104, 92, 204)], stand: { x: 80, y: 210 } },
     bus_stop: { hits: [rect(0, 170, 48, 234)], stand: { x: 56, y: 230 }, label: busLabel(24, 177) },
   },
-  npcs: [capeRod, capeFood, capeFish],
-  props: [],
+  // hai quầy này nằm dọc lối đi, người bán nhìn ra đường
+  npcs: [capeRod, { ...capeFood, front: true }, { ...capeFish, front: true }],
   lake: {
     pond: { ...rect(0, 75, 480, 210), r: 0 },
     spots: {
-      left: { areas: [rect(186, 104, 200, 198)], face: 'left', float: { x: 59, y: 4 } },
-      right: { areas: [rect(280, 104, 294, 198)], face: 'right', float: { x: 59, y: 4 } },
+      left: { areas: [rect(186, 104, 200, 198)], face: 'left', float: { x: 59, y: 4 }, floatMaxY: 144 },
+      right: { areas: [rect(280, 104, 294, 198)], face: 'right', float: { x: 59, y: 4 }, floatMaxY: 144 },
       tip: { areas: [rect(200, 104, 280, 116)], face: null, float: { x: 42, y: -13 } },
     },
     hint: 'cape',
   },
 };
 
-/** Hồ Tròn: đi và câu được khắp vòng quanh. Hai quầy ở hai góc dưới, chừa trống mép hồ phía trước. */
+/** Hồ Tròn: đi và câu được khắp vòng quanh. */
 const shore: Ellipse = { x: 240, y: 146, rx: 143, ry: 58 };
-const [roundRod, roundFood, roundFish] = [npc('rod_shop', 424, 116), npc('food_shop', 112, 232), npc('fish_shop', 406, 232)];
 const round: Scene = {
   spawn: { x: 60, y: 222 },
   walk: { kind: 'ring', area: rect(52, 80, 428, 236), shore },
   targets: {
-    rod_shop: shop(roundRod, rect(434, 66, 476, 116), { x: 400, y: 128 }),
-    food_shop: shop(roundFood, rect(58, 172, 100, 232), { x: 136, y: 230 }),
-    fish_shop: shop(roundFish, rect(340, 198, 390, 232), { x: 382, y: 234 }),
+    ...rowOfShops,
     tree: { hits: [rect(0, 46, 50, 133), rect(8, 145, 40, 157)], stand: { x: 58, y: 150 } },
     bus_stop: { hits: [rect(0, 178, 48, 234)], stand: { x: 56, y: 218 }, label: busLabel(24, 165) },
   },
-  npcs: [roundRod, roundFood, roundFish],
-  props: [],
+  npcs: [rod, food, fish],
   lake: {
     // mặt nước nằm trong bờ đi được một khoảng
     pond: { ...rect(112, 98, 368, 194), r: 48 },

@@ -795,6 +795,328 @@ Xem Q&A log Q1–Q68. Khác GDD: rác 5%/thường 60% ở Hồ Sinh Thái (Q6),
 
 **A:** Nút đổi tên thành Tiệm Câu và dùng được; hai nút kia vẫn mờ. Thay một phần Q63.
 
+### Q91. Đang đi hoặc đang chờ cá thì nút chính hiện gì?
+
+**Area:** screens
+
+**User:** không cần hiển thị trạng thai đang đi,... đâu mà thay vào đó hiển thị gì đó kiểu hiện đại hơn, loading một cách tinh tế chẳng hạn
+
+**A:** Nút chính bỏ khung và chữ, chỉ còn hiệu ứng nhẹ. Chữ giữ cho trình đọc màn hình.
+
+### Q92. Gợi ý chỗ câu bằng hình gì?
+
+**Area:** screens
+
+**User:** đổi sang gợn sóng trên mặt nước đi
+
+**A:** Gợn sóng trên mặt nước cạnh chỗ câu gần nhất, click được, thay cho dải sáng.
+
+### Q93. Bảng mở ra thì chọn sẵn nút nào, và đổi cần, mồi khi không ở cửa hàng thì làm ở đâu?
+
+**Area:** screens, flows
+
+**User:** đồng ý, sửa DESIGN và bổ sung ticket T11 đi
+
+**A:** Chọn sẵn một nút mà lỡ bấm cũng không mất gì. Hành trang cho đổi cần và mồi ở bất cứ đâu, làm ở T11.
+
+### Q94. Các câu hỏi còn lại trong lúc làm nốt thì ai quyết?
+
+**Area:** scope
+
+**User:** Sau đó tiếp tục làm tất cả các implement còn lại. Nếu cần confirm thì tự xác nhận và đưa ra quyết định cho hợp lí cho enduser
+
+**A:** Agent quyết, ghi rõ là agent quyết. Đã quyết: khung phóng tối đa 2 lần; đổi mật khẩu thì ai cũng phải nhập lại; T15 và T17 không chờ chơi thử QTE, chủ dự án chơi thử và duyệt hình sau; bán xong một con thì chọn sẵn con kế tiếp, ăn xong thì không chọn sẵn món nào.
+
+### Q95. Góp ý sau khi xem game (2026-12-23)
+
+**Area:** UI, scope
+
+**User:** "Các icon trong cửa hàng củ cô hàng rong và lão ngư, tiệm câu, bến xe bus chưa đổi hãy đổi để khớp với từng mục. Ngoài ra trước khi mua/bán cần thêm bước xác nhận nữa. Thêm 1 tới 2 NPC (bot) đứng cố định ở bến xe bus cho tôi, 1 người thì đứng ở bến xe bus, 1 người thì đứng ở vỉa hè. Hồ câu thêm vài bông hoa súng, xen, ... biển hồ không hiện số 1,2,3 mà hiện tên hồ luôn. không cần chú thích cho lão nông, cô hàng rong, thương lái nữa . Thay đổi mù xe bus sang màu đỏ dâu tây"
+
+**A:** Làm hết. Agent hiểu và chọn cách làm theo ủy quyền Q94, chủ dự án có thể đổi: "chú thích" là tên trên đầu 3 người bán, còn tên ở nút nhanh và tiêu đề cửa hàng vẫn giữ; hai người đứng yên nằm ở Phố, không có tên và không có việc gì để làm với họ: bấm người ở vỉa hè thì chỉ đi tới đó, bấm người ở bến xe thì như bấm bến xe; hỏi lại cả khi sửa cần có phí và mua vé xe vì cũng tốn Xu, còn việc miễn phí thì không hỏi; nút chọn sẵn ở bảng hỏi lại là "Thôi". Hình cá ở Thương Lái đã riêng từng loài nên giữ nguyên.
+
+### Q96. Ăn uống có hiệu ứng gì? (2026-12-23)
+
+**Area:** UI
+
+**User:** "ngoài ra chưa có action khi ăn uống nhỉ ? Khi sử dụng đồ ăn tôi nghĩ nên có action loading tinh tế thể hiện nạp năng lượng vào người chẳng hạn"
+
+**A:** Có. Agent chọn cách làm theo ủy quyền Q94: thẻ nhỏ khoảng 1,5 giây vẽ chính nhân vật ăn món đó, vòng năng lượng đầy dần, hai thanh chỉ số trên HUD dâng lên; không khóa thao tác, chỉ số vẫn cộng ngay trong game.
+
+### Q97. Phao rơi trúng người bán thì sao? (2026-12-23)
+
+**Area:** UI
+
+**User:** "Cô hàng rong và thương lái vị trí đứng tôi đang thấy chưa hợp lý lắm, sắp xếp lại vị trí của 2 người này. Ngoài ra khi quăng câu mà đứng gần vị trí của 2 người này thì đang bị phao đè lên nhân vật"
+
+**A:** Sắp lại chỗ đứng ở cả ba hồ và không để phao đè lên người bán, quầy hay xe hàng.
+
+### Q98. Giá cá do admin chỉnh lưu ở đâu? (2026-12-23)
+
+**Area:** data, constraints
+
+**User:** "tôi muốn dùng sqlite có được không ?" → chọn "Cloudflare D1"
+
+**A:** Lưu ở Cloudflare D1 (cơ sở dữ liệu dùng SQLite), đọc và ghi qua Pages Functions. Admin sửa trên web, không cần deploy lại. Bỏ giới hạn "không backend" cho riêng phần này.
+
+### Q99. Giá tăng theo kiểu nào? (2026-12-23)
+
+**Area:** rules
+
+**User:** "admin có thể tự xét tăng giá của từng loại cá. Ví dụ: bán cá lúc nào thì tiền được nhiều hơn chẳng hạn" → chọn "Khung giờ lặp lại"
+
+**A:** Đặt cho từng loài một khung giờ lặp lại mỗi ngày kèm mức nhân giá. Không làm đợt một lần theo ngày.
+
+### Q100. Giá tăng tính lúc nào? (2026-12-23)
+
+**Area:** rules
+
+**User:** Lúc bán
+
+**A:** Tính lúc bán, nên người chơi giữ cá chờ giờ giá cao được. Thay phần "giá chốt lúc câu được" của BR15 và P7.
+
+### Q101. Admin có chỉnh chỉ số khác không? (2026-12-23)
+
+**Area:** scope
+
+**User:** Chỉ giá cá
+
+**A:** Chỉ giá cá. Các bảng khác vẫn nằm trong code.
+
+### Q102. Admin đăng nhập bằng cách nào? (2026-12-23)
+
+**Area:** roles, security
+
+**User:** Mật khẩu admin riêng
+
+**A:** Trang `/admin` có mật khẩu riêng, đặt trong biến bí mật trên Cloudflare, chỉ chủ dự án giữ. Không có tài khoản từng người.
+
+### Q103. Admin chỉnh giá tới mức nào? (2026-12-23)
+
+**Area:** rules
+
+**User:** Chỉ tăng, x1,1 đến x3
+
+**A:** Mỗi khung giờ có mức nhân từ x1,1 đến x3. Không giảm giá, không sửa giá cơ bản; giá cơ bản vẫn theo bảng BR4 trong code.
+
+### Q104. Người chơi biết giờ giá cao bằng cách nào? (2026-12-23)
+
+**Area:** UI
+
+**User:** Bảng giá ở Thương Lái
+
+**A:** Cửa hàng Thương Lái hiện loài đang tăng giá, mức nhân và lịch khung giờ trong ngày. Không có thông báo trên màn hình.
+
+### Q105. Khung giờ theo đồng hồ nào? (2026-12-23)
+
+**Area:** rules
+
+**User:** Giờ Việt Nam
+
+**A:** Giờ Việt Nam (UTC+7) cho mọi người chơi. Trời ngày đêm và nhiệm vụ vẫn theo giờ máy như cũ.
+
+### Q106. Mỗi loài có mấy khung giờ? (2026-12-23)
+
+**Area:** rules
+
+**User:** Tối đa 3, không trùng
+
+**A:** Mỗi loài tối đa 3 khung giờ mỗi ngày. Hai khung của cùng một loài chồng giờ thì trang admin báo lỗi, không lưu.
+
+### Q107. Không tải được lịch giá thì bán thế nào? (2026-12-23)
+
+**Area:** edge
+
+**User:** Bán giá thường
+
+**A:** Vẫn bán được theo giá thường; Thương Lái ghi rõ chưa tải được bảng giá.
+
+### Q108. Admin đổi giá thì người đang chơi nhận khi nào? (2026-12-23)
+
+**Area:** flows
+
+**User:** Khi mở Thương Lái
+
+**A:** Tải lại lịch mỗi lần mở Thương Lái. Giá ở bảng hỏi lại là giá nhận được.
+
+### Q109. Phần giá theo giờ phát hành lúc nào? (2026-12-23)
+
+**Area:** scope
+
+**User:** Cùng đợt đầu
+
+**A:** Làm xong phần admin rồi mới gửi link cho nhóm.
+
+### Q110. Vào `/admin` có cần mật khẩu chung không? (2026-12-23)
+
+**Area:** security
+
+**User:** Chỉ mật khẩu admin
+
+**A:** Chỉ cần mật khẩu admin. Mật khẩu chung không mở được trang này.
+
+### Q111. Nhập sai mật khẩu admin nhiều lần? (2026-12-23)
+
+**Area:** security
+
+**User:** Sai 5 lần chờ 15 phút
+
+**A:** Sai 5 lần thì chặn địa chỉ mạng đó 15 phút.
+
+### Q112. Đăng nhập admin giữ bao lâu? (2026-12-23)
+
+**Area:** security
+
+**User:** Tới khi đóng trình duyệt
+
+**A:** Giữ tới khi đóng trình duyệt. Đổi mật khẩu admin thì phiên cũ mất hiệu lực ngay.
+
+### Q113. Mức tối thiểu 90 phút còn áp dụng khi có giờ giá cao không? (2026-12-23)
+
+**Area:** rules
+
+**User:** Không, admin tự cân
+
+**A:** Mức 90–190 phút (Q67) chỉ áp dụng khi không có khung giờ nào.
+
+### Q114. Chuyển game sang online (2026-12-23)
+
+**Area:** scope, constraints, security
+
+**User:** "Tôi muốn thay đổi SPEC tiếp, giờ game này sẽ cho tối đa 100 người chơi online cungf nhau nên người chơi khôgn cần mật khẩu để vào nữa ngoài ra giờ dùng sqlite rồi thì không lấy config ở client nữa, phát hành thêm cơ chế chống cheat"
+
+**A:** Tối đa 100 người chơi online cùng nhau; bỏ mật khẩu chung; các chỉ số lấy từ cơ sở dữ liệu, không lấy từ client; có chống gian lận. Thay Q3, Q40, Q47, phần còn lại của "không backend, không multiplayer" và Q101 về nơi lưu các bảng số. Chi tiết đang hỏi tiếp.
+
+### Q115. Online cùng nhau tới mức nào? (2026-12-23)
+
+**Area:** scope
+
+**User:** Thấy nhau trong cảnh
+
+**A:** Thấy nhân vật, tên và việc câu cá của người khác ở phố và hồ. Mỗi người câu và bán cá riêng. Không chat.
+
+### Q116. Nhận ra người chơi bằng cách nào? (2026-12-23)
+
+**Area:** roles, security
+
+**User:** Tên và mật khẩu riêng
+
+**A:** Người chơi tự đăng ký tên và mật khẩu, chơi tiếp được trên máy khác. Quên mật khẩu thì admin đặt lại giúp.
+
+### Q117. Chống cheat tới mức nào? (2026-12-23)
+
+**Area:** security, rules
+
+**User:** Server quyết mọi kết quả
+
+**A:** Server giữ Xu, giỏ cá, tỉ lệ cá và chấm QTE; trình duyệt chỉ gửi thao tác và vẽ hình. Chấp nhận công cụ tự bấm phím chỉ hạn chế được một phần. Thay Q40.
+
+### Q118. Phát hành bản online thế nào? (2026-12-23)
+
+**Area:** scope
+
+**User:** Chỉ phát hành bản online
+
+**A:** Sửa thẳng SPEC này, không gửi link cho tới khi xong phần online. Không phát hành bản chơi một mình.
+
+### Q119. Server đặt ở đâu? (2026-12-23)
+
+**Area:** constraints
+
+**User:** "hiện tại chưa có chi phí duy trì và game này phi lợi nhuận nên tôi muốn làm ftee, tự tìm nguồn free cho tôi"
+
+**A:** Chi phí duy trì phải là 0 đồng. Agent tìm và đề xuất nơi đặt miễn phí; lựa chọn cụ thể ghi ở câu sau.
+
+### Q120. Admin sửa được những bảng nào khi chỉ số nằm trong cơ sở dữ liệu? (2026-12-23)
+
+**Area:** scope
+
+**User:** Chỉ khung giờ giá cá
+
+**A:** Server đọc mọi chỉ số từ cơ sở dữ liệu; trang admin chỉ sửa khung giờ giá cá. Các bảng khác đổi qua bản cập nhật.
+
+### Q121. Mất mạng giữa lúc chơi? (2026-12-23)
+
+**Area:** edge
+
+**User:** Tạm dừng và nối lại
+
+**A:** Hiện đang kết nối lại và tự thử. Lượt câu đang dở bị hủy, chỉ mất mồi. Nhân vật biến mất với người khác sau 30 giây. Không chơi offline.
+
+### Q122. Đủ 100 người online thì sao? (2026-12-23)
+
+**Area:** edge
+
+**User:** Hàng chờ tự vào
+
+**A:** Người tới sau vào hàng chờ, thấy số thứ tự, có chỗ thì tự vào. Không thao tác 30 phút thì bị cho ra để nhường chỗ.
+
+### Q123. Chọn nơi đặt miễn phí nào? (2026-12-23)
+
+**Area:** constraints
+
+**User:** Cloudflare Free
+
+**A:** Cloudflare gói Free. Vượt hạn mức ngày thì game báo tạm đóng tới 7 giờ sáng giờ Việt Nam. Phải chạy thử tải 100 người trước khi viết code chính. Đã loại Oracle Always Free, Google e2-micro, Render, Fly.io.
+
+### Q124. Server lưu tiến độ thường xuyên tới mức nào? (2026-12-23)
+
+**Area:** data
+
+**User:** Mỗi phút và khi thoát
+
+**A:** Gom thay đổi, ghi mỗi phút một lần và khi người chơi thoát. Mua cần và mở mãi hồ thì ghi ngay. Server gặp sự cố thì mất nhiều nhất khoảng một phút câu cá.
+
+### Q125. Admin quản lý tài khoản tới đâu? (2026-12-23)
+
+**Area:** roles
+
+**User:** Đặt lại MK, khóa, đổi tên
+
+**A:** Tìm tài khoản, đặt lại mật khẩu, khóa và mở khóa, đổi tên phản cảm. Không sửa Xu, không xem lịch sử giao dịch.
+
+### Q126. Mục tiêu thành công của bản online? (2026-12-23)
+
+**Area:** metric
+
+**User:** 50% người đăng ký đạt
+
+**A:** Trong 14 ngày đầu, ít nhất 50% người đăng ký chơi từ 3 ngày khác nhau và trung bình trên 15 phút mỗi phiên. Server tự tính.
+
+**Nguồn cho Q119, Q123 (đọc 2026-12-23):** `https://developers.cloudflare.com/durable-objects/platform/pricing/`, `https://developers.cloudflare.com/durable-objects/platform/limits/`, `https://developers.cloudflare.com/durable-objects/best-practices/websockets/`, `https://developers.cloudflare.com/workers/platform/limits/`, `https://developers.cloudflare.com/d1/platform/pricing/`, `https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm`, `https://docs.cloud.google.com/free/docs/free-cloud-features`, `https://render.com/docs/free`, `https://docs.fly.io/about/pricing`. Chưa rõ trong tài liệu: tin nhắn WebSocket tới có được tính 20:1 ở gói Free không; 10 ms CPU có áp dụng cho Durable Objects không.
+
+### Q127. Tiến độ trên server bị hỏng thì sao? (2026-12-23)
+
+**Area:** edge
+
+**User:** Mời chơi mới, giữ bản hỏng
+
+**A:** Người chơi chọn chơi mới ngay hoặc chờ chủ dự án sửa. Bản hỏng cất riêng, không mất.
+
+### Q128. Mốc 14 ngày của chỉ số thành công? (2026-12-23)
+
+**Area:** metric
+
+**User:** Từ ngày mỗi người đăng ký
+
+**A:** Tính trên người đăng ký trong 14 ngày đầu mở game; mỗi người có 14 ngày riêng từ ngày đăng ký. Kết quả cuối có sau 28 ngày.
+
+### Q129. Admin có xóa tài khoản được không? (2026-12-23)
+
+**Area:** roles, data
+
+**User:** Có
+
+**A:** Admin xóa tài khoản và toàn bộ tiến độ sau khi gõ lại tên để xác nhận. Không khôi phục được.
+
+### Q130. Người chơi tự đổi mật khẩu được không? (2026-12-23)
+
+**Area:** security
+
+**User:** Có
+
+**A:** Đổi trong menu, phải nhập mật khẩu cũ; những nơi khác đang đăng nhập bị thoát.
+
 ## Decisions
 
 | Decision | Alternatives rejected | Why |

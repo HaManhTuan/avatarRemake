@@ -14,7 +14,7 @@ export interface Point {
 export type NpcId = 'rod_shop' | 'food_shop' | 'fish_shop';
 /** Vật thể click được trong cảnh; đi tới nơi thì tương tác. */
 export type TargetId = NpcId | 'tree' | 'quest_board' | 'bus_stop';
-export type PanelId = NpcId | 'routes' | 'leave' | 'quests' | 'inventory' | 'stats' | 'outfit' | 'settings' | 'guide';
+export type PanelId = NpcId | 'routes' | 'leave' | 'quests' | 'inventory' | 'stats' | 'outfit' | 'settings' | 'reset' | 'guide';
 
 export type Command =
   | { type: 'createProfile'; name: string; gender: Gender; outfitId: string }
@@ -43,7 +43,7 @@ export type Command =
 
 export type RejectReason =
   | 'name_length' | 'name_chars' | 'not_enough_xu' | 'need_rod' | 'moving' | 'not_at_spot' | 'no_bait' | 'rod_broken' | 'no_stamina'
-  | 'basket_full' | 'bag_full' | 'basket_empty' | 'already_owned' | 'rice_not_empty' | 'nothing_to_repair' | 'busy' | 'panel_open' | 'not_here';
+  | 'basket_full' | 'bag_full' | 'basket_empty' | 'already_owned' | 'rice_not_empty' | 'nothing_to_repair' | 'busy' | 'panel_open' | 'not_here' | 'no_such_item';
 
 /** Đi đâu để có chỗ câu, khi `not_at_spot`. */
 export type SpotHint = 'shore' | 'shore_or_bridge' | 'cape' | 'bus';
@@ -69,14 +69,18 @@ export type GameEvent =
   | { type: 'qteStarted' }
   | { type: 'keyAccepted'; key: Arrow }
   | { type: 'keyWrong'; key: Arrow }
-  | { type: 'turnEnded'; outcome: TurnOutcome; fish?: CaughtFish }
+  /** `fish` và `perfect` (không sai phím nào) chỉ có khi thắng. */
+  | { type: 'turnEnded'; outcome: TurnOutcome; fish?: CaughtFish; perfect?: boolean }
   | { type: 'xuChanged'; delta: number }
   | { type: 'statsChanged' }
+  /** Vừa ăn hoặc uống xong; `stamina` và `hunger` là số thật được cộng. */
+  | { type: 'ate'; foodId: FoodId; stamina: number; hunger: number }
   | { type: 'bagChanged' }
   | { type: 'gearChanged' }
   | { type: 'questsRolled' }
   | { type: 'questProgress'; index: number }
-  | { type: 'questDone'; index: number; reward: number }
+  /** `bonus` có khi đây là việc cuối cùng trong ngày. */
+  | { type: 'questDone'; index: number; reward: number; bonus?: number }
   | { type: 'resetDone'; carry: Carry }
   | ({ type: 'rejected'; command: Command['type'] } & Rejection);
 
@@ -104,6 +108,27 @@ export interface Route {
   requiredRodId: RodId | null;
 }
 
+/** Lần sửa kế tiếp của một cần đã có (BR14). `points` bằng 0 là còn nguyên hoặc không đủ Xu cho 1 điểm. */
+export interface RepairOffer {
+  rodId: RodId;
+  points: number;
+  price: number;
+  free: boolean;
+}
+
+/** Số liệu chơi của một khoảng ngày. */
+export interface Stats {
+  sessions: number;
+  minutesPerSession: number;
+  playDays: number;
+}
+/** `from` là ngày chơi đầu tiên; `null` là chưa có ngày chơi nào. */
+export interface StatsSummary {
+  from: string | null;
+  all: Stats;
+  first14: Stats;
+}
+
 /** Trạng thái chỉ đọc cho Renderer và UI. Tọa độ theo hệ 480x240. */
 export interface GameView {
   phase: Phase;
@@ -122,10 +147,12 @@ export interface GameView {
   qte: Readonly<{ keys: readonly Arrow[]; index: number; totalMs: number; leftMs: number; mistakes: number; slowed: boolean }> | null;
   result: Readonly<{ outcome: TurnOutcome; fish?: CaughtFish }> | null;
   gear: Readonly<Save['equipment']> | null;
+  /** Các cần đã có, theo thứ tự bảng cần. */
+  repair: readonly RepairOffer[];
   bag: readonly FoodId[];
   basket: readonly CaughtFish[];
   quests: Readonly<{ items: readonly Quest[]; bonusPaid: boolean }>;
-  stats: Readonly<Save['records'] & { days: Readonly<Record<string, DayStats>> }>;
+  stats: Readonly<Save['records'] & { days: Readonly<Record<string, DayStats>>; summary: StatsSummary }>;
   settings: Readonly<Save['settings']>;
   can(command: Command): Allowed;
 }

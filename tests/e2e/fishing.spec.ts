@@ -4,8 +4,8 @@ import type { Save, SceneId } from '../../src/core/save.ts';
 import { FISH } from '../../src/core/data/fish.ts';
 import type { Arrow, Point } from '../../src/core/types.ts';
 import { nearSpot } from '../../src/core/world.ts';
-import { expect, test } from '../setup.ts';
-import { click, fixture, openRaw, ready, saved, settled, view } from './helpers.ts';
+import { expect, PROD_URL, test } from '../setup.ts';
+import { ARROW_KEYS, click, fixture, openRaw, ready, saved, settled, view } from './helpers.ts';
 
 test.describe.configure({ timeout: 60_000 });
 
@@ -170,7 +170,6 @@ test('đang đi thì nút chỉ hiện hiệu ứng thay cho chữ', async ({ pa
   await expect(primary(page)).toContainText('Quăng câu');
 });
 
-const ARROW_KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' } as const;
 const WASD = { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' } as const;
 const BUTTONS = { up: 'Lên', down: 'Xuống', left: 'Trái', right: 'Phải' } as const;
 const qtePanel = (page: Page) => page.getByRole('region', { name: 'Kéo cá' });
@@ -231,7 +230,7 @@ test('TC-T7.16: F5 khi đang QTE thì lượt bị hủy, không mất thêm', a
 });
 
 // cao nhất, thấp nhất và hai phía của y = 160. Mỗi chỗ một trang riêng: game đang mở sẽ ghi đè bản lưu khi tải lại.
-for (const [scene, at] of [
+const PLACES = [
   ['lake_deep', { x: 240, y: 105 }],
   ['lake_deep', { x: 193, y: 196 }],
   ['lake_deep', { x: 287, y: 196 }],
@@ -241,19 +240,64 @@ for (const [scene, at] of [
   ['lake_eco', { x: 397, y: 186 }],
   ['lake_moon', { x: 240, y: 85 }],
   ['lake_moon', { x: 240, y: 209 }],
-] as const)
-  test(`TC-T7.23: ${scene} ${at.x},${at.y} — bảng phím không che mặt và tên`, async ({ page }) => {
-    await open(page, scene, (s) => (s.profile.name = 'MMMMMMMMMMMM'));
-    await walkTo(page, at);
-    await hookOne(page);
-    const panel = (await qtePanel(page).boundingBox())!;
-    const canvas = (await page.locator('#scene').boundingBox())!;
-    const k = canvas.width / 960;
-    const { player } = await view(page);
-    const size = 0.98;
-    // từ đỉnh chữ tên tới cằm
-    const top = canvas.y + (player.y * 2 - 128 * size - 12) * k;
-    const bottom = canvas.y + (player.y * 2 - 40 * size) * k;
-    expect(panel.y >= bottom || panel.y + panel.height <= top).toBe(true);
-    expect(panel.height / k).toBeLessThanOrEqual(162);
-  });
+] as const;
+// khi đói hoặc mệt bảng có thêm dòng cảnh báo
+for (const tired of [false, true])
+  for (const [scene, at] of PLACES)
+    test(`TC-T7.23${tired ? ' khi đói/mệt' : ''}: ${scene} ${at.x},${at.y} — bảng phím không che mặt và tên`, async ({ page }) => {
+      await open(page, scene, (s) => ((s.profile.name = 'MMMMMMMMMMMM'), tired && (s.stats.stamina = 20)));
+      await walkTo(page, at);
+      await hookOne(page);
+      await expect(qtePanel(page).locator('.qte-warning')).toBeVisible({ visible: tired });
+      const panel = (await qtePanel(page).boundingBox())!;
+      const canvas = (await page.locator('#scene').boundingBox())!;
+      const k = canvas.width / 960;
+      const { player } = await view(page);
+      const size = 0.98;
+      // từ đỉnh chữ tên tới cằm
+      const top = canvas.y + (player.y * 2 - 128 * size - 12) * k;
+      const bottom = canvas.y + (player.y * 2 - 40 * size) * k;
+      expect(panel.y >= bottom || panel.y + panel.height <= top).toBe(true);
+      expect(panel.height / k).toBeLessThanOrEqual(162);
+    });
+
+test('TC-T8.12: thể lực 20 vào QTE thì thấy câu cảnh báo và bong bóng 💧', async ({ page }) => {
+  await open(page, 'lake_eco', (s) => (s.stats.stamina = 20));
+  await walkTo(page, SPOTS.lake_eco);
+  await hookOne(page);
+  await expect(qtePanel(page).getByText('Bạn đang đói/mệt – thao tác lên/xuống bị chậm!')).toBeVisible();
+  expect(await view(page)).toMatchObject({ mood: { expression: 'TIRED_HUNGRY', bubble: 'water' }, qte: { slowed: true } });
+  // bong bóng được vẽ thật trên canvas, không chỉ có trong trạng thái
+  const drawn = () => page.evaluate(() => (window as any).__gameTest.labels().map((l: { text: string }) => l.text));
+  await expect.poll(drawn).toContain('water');
+});
+
+test('bản lưu mẫu cho chơi thử: bản test nạp được hai mẫu, mỗi mẫu 50 mồi', async ({ page }) => {
+  for (const [mau, stat] of [['thuong', 100], ['met', 20]] as const) {
+    await page.goto(`/?mau=${mau}`);
+    await page.waitForSelector(ready);
+    expect(await view(page)).toMatchObject({ phase: 'free', hud: { stamina: stat, hunger: stat, baitCount: 50 } });
+  }
+});
+
+test('TC-T8.13: bản build thật bỏ qua tham số chọn bản lưu mẫu', async ({ page }) => {
+  await page.goto(`${PROD_URL}?mau=met`);
+  await page.waitForSelector(ready);
+  await expect(page.getByLabel('Tên nhân vật')).toBeVisible();
+  expect(await saved(page)).toBeNull();
+});
+
+test('TC-T9.3 (AC-FR28.3): đang đi và đang chờ cá thì nút chính chỉ có hiệu ứng, chữ dành cho trình đọc màn hình', async ({ page }) => {
+  await open(page, 'lake_eco');
+  const { x, y } = SPOTS.lake_eco;
+  await click(page, x, y);
+  const loading = async (kind: 'walk' | 'wait', spoken: string) => {
+    await expect(primary(page)).toHaveAttribute('data-loading', kind);
+    await expect(primary(page)).toHaveAccessibleName(spoken);
+    await expect(primary(page).getByText(spoken)).toHaveClass('sr-only');
+  };
+  await loading('walk', 'Đang đi');
+  await settled(page);
+  await page.keyboard.press('Space');
+  await loading('wait', 'Đang chờ cá');
+});

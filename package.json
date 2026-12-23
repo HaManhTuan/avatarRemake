@@ -13,7 +13,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p src/core/tsconfig.json",
     "test": "vitest run",
     "test:sim": "vitest run --config vitest.sim.config.ts",
-    "test:e2e": "node scripts/build-both.mjs && playwright test"
+    "test:e2e": "node scripts/build-both.mjs && playwright test",
+    "test:fps": "node scripts/build-both.mjs && FPS=1 playwright test --project=chromium"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

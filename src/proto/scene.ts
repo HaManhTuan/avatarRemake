@@ -396,11 +396,13 @@ export const TOWN_SCENE: SceneDef = {
 
 // ---- Hồ câu: mọi vị trí nhân đôi từ scenes.ts ----
 const LAKE_SHORE = 92;
-const { lake, props } = SCENES.lake_eco;
+const { lake } = SCENES.lake_eco;
 const pond = lake!.pond;
 const [px0, py0, px1, py1, pr] = [pond.x0 * 2, pond.y0 * 2, pond.x1 * 2, pond.y1 * 2, pond.r * 2];
 const bridge = lake!.bridge!;
-const place = (id: string) => props.find((p) => p.id === id)!;
+// trang mẫu đóng băng: chỗ quầy ghi thẳng, không theo sơ đồ game
+const PLACES = { cart: { x: 440, y: 169 }, stall: { x: 436, y: 235 } };
+const place = (id: keyof typeof PLACES) => PLACES[id];
 
 const box0 = { x0: px0, x1: px1, y0: py0, y1: py1 };
 /** Mặt ao trong khung `b`, cắt theo đường viền `outline`. */

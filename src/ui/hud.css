@@ -2,9 +2,9 @@
 .hud {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 13px;
   height: 44px;
-  padding: 0 14px;
+  padding: 0 10px;
   background: var(--deep);
   color: var(--foam);
   border-bottom: 2px solid var(--ink);
@@ -27,7 +27,7 @@
 }
 
 .meter-track {
-  width: 64px;
+  width: 60px;
   height: 10px;
   background: var(--ink);
   border-radius: 6px;
@@ -41,6 +41,7 @@
   height: 100%;
   background: linear-gradient(#a4e46c 4px, #69c244 0);
   border-radius: 6px;
+  transition: width 0.9s ease-out;
 }
 
 .meter-value {
@@ -57,6 +58,28 @@
   color: var(--foam);
   padding: 1px 6px;
   border-radius: 8px;
+}
+
+/* Nút góc trái (đổi bộ đồ) và nút "?" */
+.hud-face {
+  flex: none;
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--mist);
+}
+
+.hud-face canvas {
+  display: block;
+}
+
+.hud-help {
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+  font-size: 16px;
 }
 
 /* ---- Thanh phím mềm ---- */
@@ -213,6 +236,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .loader i {
+    animation: none !important;
+  }
+  .meter-fill {
+    transition: none;
+  }
+  /* luật gốc nằm phía dưới nên cần !important */
+  .toast,
+  .charge {
     animation: none !important;
   }
   [data-loading='wait'] i:first-child {
@@ -376,7 +407,7 @@ kbd {
 
 .qte-warning {
   margin: 0 0 0 auto;
-  padding: 3px 10px;
+  padding: 1px 10px;
   border-radius: 8px;
   background: var(--float);
   color: var(--foam);
@@ -482,14 +513,42 @@ kbd {
 }
 
 .row-action {
+  flex: none;
   display: grid;
   justify-items: end;
   gap: 3px;
 }
 
+/* Nút "Đang dùng" trông như chữ. */
+button.row-state {
+  flex: none;
+  padding: 4px 6px;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+
+button.row-state:not(:disabled):active {
+  transform: none;
+}
+
+.row-note {
+  flex: none;
+}
+
 .row-action small {
   font-size: 12px;
   color: var(--float-text);
+}
+
+.panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  font-weight: bold;
+  border-bottom: 2px solid var(--mist);
 }
 
 .panel-foot {
@@ -721,6 +780,15 @@ legend {
   padding: 14px 18px;
 }
 
+.panel-note + .panel-note {
+  padding-top: 0;
+}
+
+.danger {
+  color: var(--float-text);
+}
+
+.foot-side,
 .foot-action {
   float: right;
 }
@@ -730,4 +798,196 @@ legend {
   justify-content: center;
   gap: 12px;
   padding: 0 18px 16px;
+}
+
+.toasts {
+  position: absolute;
+  z-index: 2;
+  top: 56px;
+  right: 8px;
+  display: grid;
+  gap: 8px;
+  width: 168px;
+  pointer-events: none;
+}
+
+.toast {
+  display: grid;
+  gap: 2px;
+  padding: 9px 12px;
+  background: var(--straw);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  animation: appear 0.25s ease;
+}
+
+/* ---- Nạp năng lượng khi ăn uống ---- */
+.charge-slot {
+  position: absolute;
+  z-index: 2;
+  top: 66px;
+  left: 16px;
+  width: 168px;
+  pointer-events: none;
+}
+
+.charge {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 12px 10px 10px;
+  background: var(--foam);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 8px 18px rgb(16 48 61 / 0.35);
+  animation: appear 0.2s ease;
+}
+
+.charge canvas {
+  width: 128px;
+  height: 128px;
+}
+
+/* ---- Hỏi lại khi mua bán ---- */
+.trade {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 20px 24px 18px;
+}
+
+.trade-text p {
+  margin: 0 0 10px;
+}
+
+.trade dl {
+  display: grid;
+  gap: 4px;
+  min-width: 220px;
+  margin: 0;
+}
+
+.trade dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.trade dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade [data-main] {
+  padding: 4px 10px;
+  margin: 0 -10px;
+  background: var(--straw);
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+/* ---- Đổi bộ đồ ---- */
+.outfit {
+  display: flex;
+  gap: 22px;
+  padding: 16px 18px;
+}
+
+.outfit .look {
+  background: linear-gradient(var(--mist) 160px, #7fc65a 160px 164px, #69b04a 0);
+}
+
+.picks {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pick {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 88px;
+  padding: 6px 10px;
+  background: var(--mist);
+}
+
+.pick[aria-pressed='true'] {
+  background: var(--straw);
+}
+
+/* ---- Hướng dẫn ---- */
+.guide {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  gap: 18px;
+  min-height: 170px;
+  padding: 18px 22px 8px;
+  font-size: 15px;
+}
+
+.guide .icon {
+  justify-self: center;
+}
+
+.guide h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.guide p {
+  margin: 0 0 8px;
+}
+
+/* ---- Thống kê ---- */
+.stats {
+  width: calc(100% - 36px);
+  margin: 14px 18px;
+  border-collapse: collapse;
+}
+
+.stats th,
+.stats td {
+  padding: 7px 8px;
+  text-align: right;
+  border-bottom: 2px solid var(--mist);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats th[scope='row'] {
+  text-align: left;
+}
+
+.stats td {
+  font-size: 16px;
+}
+
+.records {
+  display: flex;
+  justify-content: space-around;
+  margin: 0 18px 16px;
+  text-align: center;
+}
+
+.records dt {
+  color: var(--muted);
+}
+
+.records dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.copy-manual {
+  display: grid;
+  gap: 6px;
+  padding: 0 18px 16px;
+}
+
+.copy-manual textarea {
+  font: inherit;
+  resize: none;
 }

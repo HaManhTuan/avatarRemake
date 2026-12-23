@@ -72,6 +72,24 @@ const DRAW = {
     }
   },
   mute: (g: G) => (speaker(g), line(g, RED, 1.4, [6.8, 3.5], [9.5, 6.5]), line(g, RED, 1.4, [9.5, 3.5], [6.8, 6.5])),
+  reset: (g: G) => {
+    for (const [color, width] of [[INK, 2.6], [YELLOW, 1.3]] as const) {
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.beginPath();
+      g.arc(5, 5.3, 3.2, -0.6, 4.2);
+      g.stroke();
+    }
+    solid(g, 'M5.2 0.6 L9.4 2.4 L6 5 Z', YELLOW);
+  },
+  help: (g: G) => {
+    disc(g, 5, 5, 4, BLUE);
+    line(g, INK, 1.3, [3.6, 3.8], [4.1, 2.9], [5, 2.6], [6, 3], [6.3, 3.9], [5.8, 4.7], [5, 5.2], [5, 5.9]);
+    oval(g, 5, 7.6, 0.75, 0.75, INK);
+  },
+  shirt: (g: G) => solid(g, 'M3.4 1.2 C4 2.4 6 2.4 6.6 1.2 L9.3 2.8 L8.2 5.2 L7.3 4.7 L7.3 9 L2.7 9 L2.7 4.7 L1.8 5.2 L0.7 2.8 Z', GREEN),
+  chart: (g: G) => (box(g, 0.8, 5, 2.4, 4.2, 0.6, INK), box(g, 3.8, 2.8, 2.4, 6.4, 0.6, INK), box(g, 6.8, 0.8, 2.4, 8.4, 0.6, INK), box(g, 1.4, 5.6, 1.2, 3, 0.3, BLUE), box(g, 4.4, 3.4, 1.2, 5.2, 0.3, YELLOW), box(g, 7.4, 1.4, 1.2, 7.2, 0.3, GREEN)),
+  bus: (g: G) => (box(g, 0.6, 1.6, 8.8, 6.4, 1.6, INK), box(g, 1.2, 2.2, 7.6, 5.2, 1.1, '#f0344f'), box(g, 1.8, 2.9, 2, 1.9, 0.4, WHITE), box(g, 4.2, 2.9, 2, 1.9, 0.4, WHITE), box(g, 6.6, 2.9, 1.8, 1.9, 0.4, WHITE), disc(g, 3, 8, 0.9, GREY), disc(g, 7, 8, 0.9, GREY)),
   more: (g: G) => {
     for (const y of [2, 5, 8]) line(g, INK, 2.2, [1.2, y], [8.8, y]), line(g, WHITE, 1, [1.2, y], [8.8, y]);
   },

@@ -1,5 +1,5 @@
 // Vẽ sẵn các lớp đứng yên của một cảnh; nước vẽ lại mỗi khung hình.
-import { SCENES, type Scene } from '../core/data/scenes.ts';
+import { SCENES, sceneName, type Scene } from '../core/data/scenes.ts';
 import type { SceneId } from '../core/save.ts';
 import { box, type G, line, shape, vertical } from './brush.ts';
 import { type Layout, layoutOf, type StandingId } from './layout.ts';
@@ -94,8 +94,9 @@ function lakeProps(l: Layout): Def['props'] {
     lamp: lamp(l.lamp, 120),
   };
 }
-/** Cây, ghế đá, quầy đồ câu. */
+/** Hoa trên mặt nước, cây, ghế đá, quầy đồ câu. */
 function lakeSide(g: G, l: Layout): void {
+  for (const f of l.flowers!) (f.kind === 'lotus' ? k.lotus : k.waterLily)(g, f.x, f.y);
   const [tree, hut] = [l.tree!, l.hut!];
   const bench = l.bench ?? { x: tree.x + 16, y: tree.y + 2, w: 62 };
   k.tree(g, tree.x, tree.y);
@@ -104,7 +105,7 @@ function lakeSide(g: G, l: Layout): void {
 }
 
 /** Hồ Sinh Thái: ao chữ nhật có cầu. */
-function bridgeLake(l: Layout, scene: Scene): Def {
+function bridgeLake(l: Layout, name: string, scene: Scene): Def {
   const pond = l.water!;
   const r = scene.lake!.pond.r * 2;
   const outline = () => {
@@ -137,15 +138,15 @@ function bridgeLake(l: Layout, scene: Scene): Def {
       k.stones(g, k.pondEdge(pond, r));
       k.drawBridge(g, l.bridge!);
       lakeSide(g, l);
-      for (const [x, y, size] of [[212, 156, 16], [748, 156, 16], [930, 420, 20], [922, 272, 17]] as const) k.bush(g, x, y, size, x);
-      k.sign(g, 206, 446, 'HỒ', '1');
+      k.bush(g, 748, 156, 16, 748);
+      k.lakeSign(g, 206, 446, name);
     },
     props: lakeProps(l),
   };
 }
 
 /** Hồ Mũi Đá: mũi đất nhô ra hồ lớn. */
-function capeLake(l: Layout): Def {
+function capeLake(l: Layout, name: string): Def {
   const cape = l.cape!;
   // mép xa và mép gần của mặt hồ
   const { y0: SHORE, y1: near } = l.water!;
@@ -185,14 +186,14 @@ function capeLake(l: Layout): Def {
       lakeSide(g, l);
       k.bush(g, 318, 404, 17, 5);
       k.bush(g, 642, 404, 17, 6);
-      k.sign(g, 404, 452, 'HỒ', '2');
+      k.lakeSign(g, 420, 452, name);
     },
     props: lakeProps(l),
   };
 }
 
 /** Hồ Tròn: vòng lát đá quanh hồ, đài phun nước ở giữa. */
-function roundLake(l: Layout): Def {
+function roundLake(l: Layout, name: string): Def {
   const w = l.water!;
   const R = { x: (w.x0 + w.x1) / 2, y: (w.y0 + w.y1) / 2, rx: (w.x1 - w.x0) / 2, ry: (w.y1 - w.y0) / 2 };
   const disc = (grow: number): Path2D => {
@@ -231,14 +232,14 @@ function roundLake(l: Layout): Def {
       }
       k.stones(g, ring);
       lakeSide(g, l);
-      for (const [x, y, r] of [[930, 412, 20], [922, 276, 17], [140, 410, 15], [820, 412, 15]] as const) k.bush(g, x, y, r, x);
-      k.sign(g, 306, 456, 'HỒ', '3');
+      for (const [x, y, r] of [[884, 270, 15], [140, 410, 15]] as const) k.bush(g, x, y, r, x);
+      k.lakeSign(g, 306, 456, name);
     },
     props: lakeProps(l),
   };
 }
 
-const BUILD: Record<SceneId, (l: Layout, scene: Scene) => Def> = { village: town, lake_eco: bridgeLake, lake_deep: capeLake, lake_moon: roundLake };
+const BUILD: Record<SceneId, (l: Layout, name: string, scene: Scene) => Def> = { village: town, lake_eco: bridgeLake, lake_deep: capeLake, lake_moon: roundLake };
 
 export interface SceneArt {
   /** Vẽ trời, thành phố, nước và mặt đất; gọi trước khi vẽ người. */
@@ -270,7 +271,7 @@ function lightsOf({ lamp: at, busStop: stop, shop, cart, hut, bridge, water, cap
 /** Vẽ sẵn các lớp ở `px` điểm ảnh thật cho mỗi đơn vị của khung 960x480. */
 export function bakeScene(id: SceneId, px: number): SceneArt {
   const layout = layoutOf(SCENES[id]);
-  const def = BUILD[id](layout, SCENES[id]);
+  const def = BUILD[id](layout, sceneName(id), SCENES[id]);
   const lights = lightsOf(layout);
   const bake = (x: number, y: number, w: number, h: number, draw: (g: G) => void) => {
     const canvas = document.createElement('canvas');

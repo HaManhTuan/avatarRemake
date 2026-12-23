@@ -13,6 +13,10 @@ const TEXTS: Partial<Record<RejectReason, string>> = {
   rod_broken: 'Cần gãy, sửa ở Lão Ngư',
   no_stamina: 'Hết sức: ăn uống hoặc ngồi nghỉ',
   no_bait: 'Hết mồi: đổi mồi hoặc mua thêm',
+  nothing_to_repair: 'Còn nguyên',
+  rice_not_empty: 'Hết mồi cơm mới xin được',
+  basket_empty: 'Giỏ chưa có cá',
+  bag_full: 'Túi đầy',
   panel_open: 'Đóng bảng để câu tiếp',
 };
 

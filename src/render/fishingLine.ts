@@ -1,4 +1,4 @@
-// Dây, phao, dấu "!" và gợn sóng gợi ý. Vẽ theo khung 960x480, vị trí lấy từ core (nhân đôi).
+// Dây, phao và gợn sóng gợi ý. Vẽ theo khung 960x480, vị trí lấy từ core (nhân đôi).
 import type { G } from '../art/brush.ts';
 import type { Point } from '../core/types.ts';
 
@@ -25,20 +25,6 @@ export function drawFloat(g: G, tip: Point, at: Point, time: number, biting: boo
   disc(g, x, y + 2, 8 + Math.sin(time * 2) * 1.5 + ripple * 14, 2 + ripple * 3, `rgba(255,255,255,${0.45 * (1 - ripple * 0.7)})`);
   disc(g, x, y, 3.2, 4, '#ffffff');
   disc(g, x, y - 1.8, 3.2, 2.4, '#ff5a4a');
-  g.restore();
-}
-
-/** Bong bóng "!" cạnh đầu khi cá cắn; `head` là điểm cạnh đầu trên khung. */
-export function drawBite(g: G, head: Point, time: number): void {
-  const y = head.y + Math.sin(time * 12) * 2;
-  g.save();
-  disc(g, head.x, y, 12, 12, '#fff6d8');
-  g.strokeStyle = '#8a4b12';
-  g.lineWidth = 2;
-  g.stroke();
-  g.fillStyle = '#cf332c';
-  g.fillRect(head.x - 2, y - 8, 4, 10);
-  g.fillRect(head.x - 2, y + 4, 4, 4);
   g.restore();
 }
 

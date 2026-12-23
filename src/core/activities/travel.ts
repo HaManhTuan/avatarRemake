@@ -1,7 +1,8 @@
-import { SCENES } from '../data/scenes.ts';
+import { SCENE_WIDTH, SCENES } from '../data/scenes.ts';
 import { checkEntry, costOf, isFree } from '../lakes.ts';
 import type { Save, SceneId } from '../save.ts';
 import type { Outcome, TargetId } from '../types.ts';
+import { resolveClick } from '../world.ts';
 import { type Activity, nothing, type State } from './activity.ts';
 
 /** Đi lại, tới nơi thì mở bảng của vật, và đi xe buýt giữa phố và các hồ. */
@@ -12,6 +13,7 @@ export function travel(state: State): Activity {
     save.location.sceneId = id;
     walker.enter(SCENES[id]);
     state.panel = null;
+    state.rest = null;
     return { events: [{ type: 'sceneChanged', scene: id }], persist: true };
   }
 
@@ -26,7 +28,11 @@ export function travel(state: State): Activity {
   function arrive(save: Save, target: TargetId | null): Outcome {
     switch (target) {
       case null:
+        return nothing();
       case 'tree':
+        state.rest = { counted: 0, since: null };
+        // lưng dựa cây, mặt nhìn ra hồ
+        walker.face(SCENE_WIDTH / 2);
         return nothing();
       case 'bus_stop':
         return boardBus(save);
@@ -53,6 +59,9 @@ export function travel(state: State): Activity {
           return state.save && (typeof to !== 'string' || walker.has(to)) ? { ok: true } : { ok: false, reason: 'not_here' };
         },
         run({ to }) {
+          // đang ngồi mà click lại gốc cây thì ngồi tiếp
+          if (state.rest && (typeof to === 'string' ? to : resolveClick(walker.scene(), to).target) === 'tree') return nothing();
+          state.rest = null;
           walker.go(to);
           return nothing();
         },

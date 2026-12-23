@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { layoutOf } from '../../src/art/layout.ts';
-import { type Rect, type Scene, SCENES } from '../../src/core/data/scenes.ts';
+import { lakeSign } from '../../src/art/scenes/kit.ts';
+import { LAKES } from '../../src/core/data/lakes.ts';
+import { type Rect, type Scene, sceneName, SCENES } from '../../src/core/data/scenes.ts';
 
 /** Dời mọi tọa độ trong sơ đồ đi (10, 10) đơn vị core. */
 function shifted(scene: Scene): Scene {
@@ -61,6 +63,14 @@ const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : [`${dir}/${f.name}`]));
 
 test('TC-T16.8: bản build không còn hình pixel', () => {
-  const sources = [...files('src').filter((f) => !f.startsWith('src/proto/')), ...files('public'), 'index.html', 'preview.html', 'ui-preview.html'];
+  const sources = [...files('src').filter((f) => !f.startsWith('src/proto/')), ...files('public'), 'index.html', 'preview.html'];
   for (const f of sources) expect(readFileSync(f, 'utf8'), f).not.toMatch(/pixelated|pixelArt|fromRows|putImageData|imageSmoothingEnabled/);
+});
+
+test.each(LAKES)('TC-T27.11 (AC-FR34.1): biển ở $id ghi đúng tên trong bảng hồ, không có số', ({ id, name }) => {
+  const written: string[] = [];
+  const g = new Proxy({}, { get: (_, key) => (key === 'fillText' ? (t: string) => written.push(t) : key === 'measureText' ? () => ({ width: 60 }) : key.toString().startsWith('create') ? () => ({ addColorStop() {} }) : () => {}), set: () => true }) as CanvasRenderingContext2D;
+  lakeSign(g, 0, 0, sceneName(id));
+  expect(written.reverse().join(' ')).toBe(name.toUpperCase());
+  expect(written.join('')).not.toMatch(/\d/);
 });

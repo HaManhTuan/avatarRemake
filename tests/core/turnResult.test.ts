@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { createGame } from '../../src/core/game.ts';
+import { dayOf } from '../../src/core/clock.ts';
 import { seededRng } from '../../src/core/rng.ts';
 import type { Save } from '../../src/core/save.ts';
 import type { Arrow, Point } from '../../src/core/types.ts';
@@ -15,11 +16,12 @@ const MAP_SHARK = 0.99;
 function game(options: { change?: (s: Save) => void; rng?: () => number; scene?: LakeScene; at?: Point; hour?: number } = {}) {
   let now = 0;
   const scene = options.scene ?? 'lake_eco';
+  const wall = new Date(2026, 11, 22, options.hour ?? 12).getTime();
   const save = newSave((s) => {
     s.location.sceneId = scene;
+    s.quests.date = dayOf(wall);
     options.change?.(s);
   });
-  const wall = new Date(2026, 11, 22, options.hour ?? 12).getTime();
   const g = createGame({ start: { kind: 'save', save }, clock: { mono: () => now, wall: () => wall }, rng: options.rng ?? (() => 0.5) });
   const wait = (ms: number) => ((now += ms), g.tick());
   g.dispatch({ type: 'walkTo', to: options.at ?? BRIDGE });

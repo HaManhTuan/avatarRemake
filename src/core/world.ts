@@ -152,7 +152,7 @@ export function fishingSpotAt(scene: Scene, at: Point): SpotId | null {
 }
 
 /** Điểm nằm trong mặt nước nhìn thấy, ngoài hình cầu và ngoài đất đi được. */
-function inWater(scene: Scene, p: Point): boolean {
+export function inWater(scene: Scene, p: Point): boolean {
   const { pond, bridge } = scene.lake!;
   const round = Math.hypot(Math.max(pond.x0 + pond.r - p.x, 0, p.x - pond.x1 + pond.r), Math.max(pond.y0 + pond.r - p.y, 0, p.y - pond.y1 + pond.r)) <= pond.r;
   return inside(pond, p) && round && !(bridge && inside(bridge, p)) && !walkable(scene, p);
@@ -170,9 +170,10 @@ export function castFrom(scene: Scene, at: Point, facing: Facing): { facing: Fac
     const k = Math.min(0.75, 60 / Math.hypot(dx, dy * 1.6));
     return to(dx < 0 ? 'left' : 'right', Math.max(55, Math.abs(dx) * k), dy * k);
   }
-  const ahead = to(spot.face ?? facing, spot.float.x, spot.float.y);
+  const dy = Math.min(spot.float.y, (spot.floatMaxY ?? Infinity) - at.y);
+  const ahead = to(spot.face ?? facing, spot.float.x, dy);
   // hai phía đều có nước thì giữ hướng, trừ khi phao sẽ rơi ra ngoài
-  return inWater(scene, ahead.float) ? ahead : to(ahead.facing === 'left' ? 'right' : 'left', spot.float.x, spot.float.y);
+  return inWater(scene, ahead.float) ? ahead : to(ahead.facing === 'left' ? 'right' : 'left', spot.float.x, dy);
 }
 
 /** Cách mép nước chừng này để gợn sóng qua khỏi hàng đá viền bờ. */
@@ -213,6 +214,8 @@ export interface Walker {
   has(target: TargetId): boolean;
   /** Đi tới một điểm click hoặc một vật có trong cảnh; đang đi dở thì đổi hướng từ chỗ hiện tại. */
   go(to: Point | TargetId): void;
+  /** Bỏ chuyến đang đi, đứng lại ngay tại chỗ. */
+  stop(): void;
   /** Đích vừa tới nếu đã đến giờ, mỗi chuyến chỉ trả một lần; `null` là chưa có gì. */
   arrive(): { target: TargetId | null } | null;
   /** Vị trí và hướng ngay lúc này, kể cả khi đang đi giữa đường. */
@@ -262,6 +265,10 @@ export function createWalker(clock: Pick<Clock, 'mono'>): Walker {
       const phases = profile(lengthOf(path), here.speed);
       const since = clock.mono();
       walk = { path, phases, since, arrivesAt: since + phases.reduce((sum, p) => sum + p.seconds, 0) * 1000, target: dest.target };
+    },
+    stop() {
+      ({ at, facing, walked } = now());
+      walk = null;
     },
     arrive() {
       if (!walk || clock.mono() < walk.arrivesAt) return null;

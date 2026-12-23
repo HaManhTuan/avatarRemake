@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { carryForReset } from '../../src/core/reset.ts';
 import { carryOf, createSave } from '../../src/core/save.ts';
 import { createAutosave } from '../../src/platform/autosave.ts';
 import { createSaveStore, KEYS } from '../../src/platform/saveStore.ts';
@@ -20,10 +21,10 @@ const setup = (init: Record<string, string> = {}) => {
 };
 const save = () => createSave({ name: 'Bờm', gender: 'male', outfitId: 'male1' });
 
-test('chưa có gì thì trả empty và không để lại khóa nào', () => {
+test('chưa có gì thì trả empty và chỉ ghi khóa chủ sở hữu', () => {
   const { storage, store } = setup();
   expect(store.open()).toEqual({ kind: 'empty', carry: null });
-  expect([...storage.data.keys()]).toEqual([]);
+  expect([...storage.data.keys()]).toEqual([KEYS.owner]);
 });
 
 test('ghi rồi mở lại được đúng bản lưu', () => {
@@ -95,7 +96,7 @@ test('TC-T4.8: hết chỗ khi đang chơi thì báo, Xu vẫn cộng; lần sau
   store.open();
   const playing = save();
   const states: boolean[] = [];
-  const autosave = createAutosave({ snapshot: () => playing }, store, (ok) => states.push(ok));
+  const autosave = createAutosave({ snapshot: () => playing }, store, (r) => states.push(r === 'ok'));
   autosave.after({ events: [], persist: true });
   storage.full = true;
   playing.currency.xu += 42;
@@ -112,7 +113,7 @@ test('không có cờ persist hoặc chưa có nhân vật thì không ghi', () 
   store.open();
   createAutosave({ snapshot: save }, store, () => {}).after({ events: [], persist: false });
   createAutosave({ snapshot: () => null }, store, () => {}).flush();
-  expect(storage.data.size).toBe(0);
+  expect([...storage.data.keys()]).toEqual([KEYS.owner]);
 });
 
 test('TC-T4.11: dừng tự lưu rồi thì không lần ghi nào chạm tới bản lưu nữa', () => {
@@ -125,5 +126,59 @@ test('TC-T4.11: dừng tự lưu rồi thì không lần ghi nào chạm tới b
   playing.currency.xu = 1;
   autosave.flush();
   autosave.after({ events: [], persist: true });
+  expect(JSON.parse(storage.data.get(KEYS.save)!)).toEqual(save());
+});
+
+describe('chỉ một tab được chơi (FR21)', () => {
+  test('TC-T14.1, TC-T14.2: tab mở sau chiếm quyền, tab cũ không ghi được nữa', () => {
+    const { storage, store: a } = setup();
+    a.open();
+    a.write(save());
+    const b = createSaveStore(() => storage);
+    expect(b.open()).toEqual({ kind: 'loaded', save: save() });
+    expect([a.lost(), b.lost()]).toEqual([true, false]);
+    const rich = { ...save(), currency: { xu: 1 } };
+    expect(a.write(rich)).toBe('lostOwnership');
+    expect(a.reset(carryOf(rich))).toBe('lostOwnership');
+    expect(JSON.parse(storage.data.get(KEYS.save)!)).toEqual(save());
+    expect(b.write(rich)).toBe('ok');
+  });
+
+  test('TC-T14.10: hết chỗ nên không ghi được khóa thì vẫn mở được, không báo tab khác', () => {
+    const { storage, store } = setup({ [KEYS.save]: JSON.stringify(save()), [KEYS.owner]: 'tab đã đóng' });
+    storage.full = true;
+    expect(store.open()).toEqual({ kind: 'loaded', save: save() });
+    expect(store.lost()).toBe(false);
+    expect(store.write(save())).toBe('failed');
+    // có chỗ lại thì chiếm được khóa và ghi bình thường
+    storage.full = false;
+    expect(store.write(save())).toBe('ok');
+    expect(store.lost()).toBe(false);
+  });
+
+  test('không chiếm được khóa mà tab khác chiếm thì vẫn nhận ra', () => {
+    const { storage, store } = setup({ [KEYS.save]: JSON.stringify(save()) });
+    storage.full = true;
+    store.open();
+    storage.data.set(KEYS.owner, 'tab khác');
+    expect(store.write(save())).toBe('lostOwnership');
+  });
+
+  test('người chơi xóa dữ liệu trang thì chiếm lại, không báo tab khác', () => {
+    const { storage, store } = setup();
+    store.open();
+    storage.data.clear();
+    expect(store.lost()).toBe(false);
+    expect(store.write(save())).toBe('ok');
+    expect(createSaveStore(() => storage).open().kind).toBe('loaded');
+  });
+});
+
+test('TC-T14.8: ghi phần giữ lại không được thì bản lưu cũ còn nguyên', () => {
+  const { storage, store } = setup();
+  store.open();
+  store.write(save());
+  storage.full = true;
+  expect(store.reset(carryForReset(save()))).toBe('failed');
   expect(JSON.parse(storage.data.get(KEYS.save)!)).toEqual(save());
 });

@@ -1,12 +1,12 @@
-import { type Box, drawArrow, drawBus, drawCharacter, drawName, layoutOf, sceneArt, sceneProps } from '../art/index.ts';
+import { type Box, bubbleAt, drawArrow, drawBubble, drawBus, drawCharacter, drawName, layoutOf, sceneArt, sceneProps, SIT_DROP } from '../art/index.ts';
 import { SCENES } from '../core/data/scenes.ts';
 import { SCENE_HEIGHT, SCENE_WIDTH } from '../core/index.ts';
 import { nearSpot } from '../core/world.ts';
 import type { SceneId } from '../core/save.ts';
 import type { GameView, Point } from '../core/types.ts';
 import { drawList } from './drawList.ts';
-import { drawBite, drawFloat, drawRipples } from './fishingLine.ts';
-import { type Gait, scaleAt, stepGait } from './motion.ts';
+import { drawFloat, drawRipples } from './fishingLine.ts';
+import { type Gait, npcTurn, scaleAt, stepGait } from './motion.ts';
 import { type Ride, rideAt, stepRide } from './ride.ts';
 import { skyAt } from './sky.ts';
 
@@ -28,7 +28,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     },
     /** Xe đang chạy thì người chơi không điều khiển được. */
     riding: () => ride !== null,
-    /** `hour` là giờ trên máy, dạng số lẻ. Trả ô của mọi tên và mũi tên đã vẽ. */
+    /** `hour` là giờ trên máy, dạng số lẻ. Trả ô của mọi tên, mũi tên và bong bóng đã vẽ. */
     draw(view: GameView, now: number, hour: number): Box[] {
       // khung đầu có thể mang mốc giờ sớm hơn lần vẽ trước đó
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
@@ -60,9 +60,9 @@ export function createRenderer(canvas: HTMLCanvasElement) {
         if (s.kind === 'prop') art.drawProp(ctx, s.id);
         else {
           const at = { x: s.x * 2, y: s.y * 2, scale: scaleAt(s.y) };
-          // người bán đồ câu quay mặt về phía hồ; mỗi người chớp mắt lệch nhịp nhau
-          if (s.kind === 'npc') drawCharacter(ctx, s.id, at, { walked: 0, stride: 0, turn: s.id === 'rod_shop' ? -1 : 1, time: time + s.x });
-          else if (!driving?.boarded) tip = drawCharacter(ctx, shown.player!, at, { ...gait!, ...(driving && { stride: 0 }), rod: !!shown.float, time });
+          // mỗi người chớp mắt lệch nhịp nhau
+          if (s.kind === 'npc' || s.kind === 'passerby') drawCharacter(ctx, s.id, at, { walked: 0, stride: 0, turn: s.kind === 'npc' ? npcTurn(SCENES[shown.scene], s.id) : s.turn, time: time + s.x });
+          else if (!driving?.boarded) tip = drawCharacter(ctx, shown.player!, at, { ...gait!, ...(driving && { stride: 0 }), rod: !!shown.float, expression: shown.mood.expression, time });
         }
       }
       if (driving) drawBus(ctx, driving.busX, 470, driving.busX);
@@ -75,18 +75,19 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       }
       // dây, phao, tên và mũi tên vẽ sau lớp trời nên ban đêm vẫn rõ
       if (shown.float && tip) drawFloat(ctx, tip, shown.float, time, shown.phase === 'bite' || shown.phase === 'qte');
+      // ngồi nghỉ thì đầu thấp xuống, tên và bong bóng hạ theo
+      const low = shown.mood.expression === 'RESTING_TREE' ? SIT_DROP : 0;
       const boxes = labels
         .filter((l) => !(driving && (l.kind === 'target' || (l.kind === 'player' && driving.boarded))))
         .map((l) =>
           l.kind === 'target'
             ? drawArrow(ctx, l.text, l.x * 2, l.y * 2, time)
-            : drawName(ctx, l.text, l.x * 2, l.y * 2 - 128 * scaleAt(l.y), l.kind === 'player' ? '#ffe34d' : undefined),
+            : drawName(ctx, l.text, l.x * 2, l.y * 2 - (128 - low) * scaleAt(l.y), '#ffe34d'),
         );
-      if (shown.phase === 'bite') {
-        const { x, y, facing } = shown.player!;
-        const s = scaleAt(y);
-        // cạnh đầu, phía sau lưng, không đè lên tên và cần
-        drawBite(ctx, { x: x * 2 + (facing === 'left' ? 38 : -38) * s, y: y * 2 - 92 * s }, time);
+      const { bubble } = shown.mood;
+      if (bubble && shown.player && !driving?.boarded) {
+        const { x, y, facing } = shown.player;
+        boxes.push(drawBubble(ctx, bubbleAt({ x: x * 2, y: y * 2 + low * scaleAt(y) }, scaleAt(y), facing), bubble, time));
       }
       if (bus?.fade) {
         ctx.fillStyle = `rgba(20, 28, 58, ${bus.fade})`;

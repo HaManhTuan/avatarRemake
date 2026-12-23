@@ -1,6 +1,6 @@
 # ADR 0002: Nhân vật ghép từ nhiều lớp, tách dáng và mặt
 
-- **Status:** accepted
+- **Status:** superseded by 0004
 - **Date:** 2026-12-22
 - **Deciders:** tuanhm
 - **Consulted:** không

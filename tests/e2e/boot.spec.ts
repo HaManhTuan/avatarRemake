@@ -35,5 +35,5 @@ test('TC-T1.4: cổng đặt hạt giống chỉ có ở bản build test', asyn
   expect(await page.evaluate(() => '__gameTest' in window)).toBe(false);
   const js = readdirSync('dist/assets').filter((f) => f.endsWith('.js'));
   expect(js.length).toBeGreaterThan(0);
-  for (const f of js) expect(readFileSync(`dist/assets/${f}`, 'utf8')).not.toContain('__gameTest');
+  for (const f of js) expect(readFileSync(`dist/assets/${f}`, 'utf8')).not.toMatch(/__gameTest|Thử mệt|Thử khỏe/);
 });

@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { drawCharacter, legsAt } from '../../src/art/character.ts';
 import { styleOf } from '../../src/art/looks.ts';
+import { outfitsOf } from '../../src/core/save.ts';
 import { scaleAt, stepGait } from '../../src/render/motion.ts';
 import { startGame } from '../support/game.ts';
 
@@ -46,14 +47,16 @@ test('TC-T16.3: hai chân thay nhau bước, chân chạm đất không trượt
   expect(Math.abs(last.legs.far.y)).toBe(0);
 });
 
-test('TC-T16.6: bộ 2 và 3 chưa có hình nên dùng hình bộ 1', () => {
-  for (const gender of ['male', 'female'] as const)
-    for (const n of [2, 3]) expect(styleOf({ gender, outfitId: `${gender}${n}` })).toBe(styleOf({ gender, outfitId: `${gender}1` }));
-  expect(styleOf({ gender: 'male', outfitId: 'male1' })).not.toBe(styleOf({ gender: 'female', outfitId: 'female1' }));
+const LOOKS = (['male', 'female'] as const).flatMap((gender) => outfitsOf(gender).map((outfitId) => ({ gender, outfitId })));
+
+test('TC-T15.4: 6 bộ đồ khác nhau cả kiểu may lẫn màu; cùng giới tính thì vẫn là một người', () => {
+  const styles = LOOKS.map(styleOf);
+  for (const key of ['cut', 'top', 'shoe'] as const) expect(new Set(styles.map((s) => s[key])).size, key).toBeGreaterThanOrEqual(key === 'cut' ? 6 : 4);
+  for (const g of [styles.slice(0, 3), styles.slice(3)]) for (const key of ['girl', 'skin', 'hair', 'iris'] as const) expect(new Set(g.map((s) => s[key])).size, key).toBe(1);
 });
 
 /** Ghi lại mọi nét viền và lệnh co giãn khi vẽ một nhân vật. */
-function record(gender: 'male' | 'female', turn: number, walked: number, stride: number) {
+function record(look: (typeof LOOKS)[number], turn: number, walked: number, stride: number) {
   const strokes: { color: unknown; ops: string[] }[] = [];
   const scales: number[] = [];
   let ops: string[] = [];
@@ -66,24 +69,24 @@ function record(gender: 'male' | 'female', turn: number, walked: number, stride:
   for (const op of ['moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo']) state[op] = () => ops.push(op);
   const g = new Proxy(state, { get: (t, k: string) => (k in t ? t[k] : () => {}) });
   vi.stubGlobal('Path2D', class {});
-  drawCharacter(g as unknown as CanvasRenderingContext2D, { gender, outfitId: `${gender}1` }, { x: 0, y: 0, scale: 1 }, { walked, stride, turn, time: 1 });
+  drawCharacter(g as unknown as CanvasRenderingContext2D, look, { x: 0, y: 0, scale: 1 }, { walked, stride, turn, time: 1 });
   vi.unstubAllGlobals();
   return { strokes, scales };
 }
 const TURNS = [1, 0.75, 0.45, 0.2, 0, -0.2, -0.45, -0.75, -1];
 
 test('chân luôn là đoạn thẳng, ở mọi dáng và mọi hướng', () => {
-  for (const gender of ['male', 'female'] as const) {
-    const s = styleOf({ gender, outfitId: `${gender}1` });
+  for (const look of LOOKS) {
+    const s = styleOf(look);
     for (const turn of TURNS)
       for (const [walked, stride] of [[0, 0], [10, 1], [30, 1], [55, 1]] as const) {
-        const legs = record(gender, turn, walked, stride).strokes.filter((p) => p.color === s.leg || p.color === s.legFar);
+        const legs = record(look, turn, walked, stride).strokes.filter((p) => p.color === s.leg || p.color === s.legFar);
         expect(legs.map((p) => p.ops.join())).toEqual(['moveTo,lineTo', 'moveTo,lineTo']);
       }
   }
 });
 
 test('xoay người không ép bẹp hình: chỉ lật trái phải, không co ngang', () => {
-  for (const gender of ['male', 'female'] as const)
-    for (const turn of TURNS) for (const x of record(gender, turn, 0, 0).scales) expect(Math.abs(x)).toBe(1);
+  for (const look of LOOKS)
+    for (const turn of TURNS) for (const x of record(look, turn, 0, 0).scales) expect(Math.abs(x)).toBe(1);
 });

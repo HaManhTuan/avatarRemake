@@ -135,6 +135,58 @@ export function lamp(g: G, x: number, y: number, h = 128): void {
     box(g, x + dx - 9, y - h + dy - 12, 18, 5, 2.5, '#4d6b78');
   }
 }
+/** Biển ghi tên hồ, rộng vừa tên: chữ "Hồ" ở trên, tên riêng ở dưới. */
+export function lakeSign(g: G, x: number, y: number, name: string): void {
+  const [top, ...rest] = name.toUpperCase().split(' ');
+  const own = rest.join(' ');
+  g.textAlign = 'center';
+  g.font = `800 14px ${FONT}`;
+  const w = Math.max(44, g.measureText(own).width + 18);
+  oval(g, x, y, w / 2 - 6, 3.5, INK);
+  for (const dx of w > 60 ? [-w / 4, w / 4] : [0]) box(g, x + dx - 2.5, y - 32, 5, 32, 2, '#7c8ba3');
+  box(g, x - w / 2, y - 72, w, 44, 8, '#e8503a');
+  box(g, x - w / 2 + 3, y - 69, w - 6, 38, 6, '#ffffff');
+  g.fillStyle = '#34405f';
+  g.fillText(own, x, y - 38);
+  g.font = `700 12px ${FONT}`;
+  g.fillStyle = '#c8371f';
+  g.fillText(top!, x, y - 55);
+}
+/** Lá nổi có khía. */
+function pad(g: G, x: number, y: number, r: number, notch: number): void {
+  g.fillStyle = 'rgba(20, 80, 110, 0.25)';
+  g.beginPath();
+  g.ellipse(x, y + 2, r, r * 0.42, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = vertical(g, y - r * 0.4, y + r * 0.4, [[0, '#8fd86a'], [1, '#3f9b52']]);
+  g.beginPath();
+  g.moveTo(x, y);
+  g.ellipse(x, y, r, r * 0.42, 0, notch + 0.35, notch + Math.PI * 2 - 0.35);
+  g.closePath();
+  g.fill();
+}
+/** Hoa nhiều cánh xếp quanh gốc (x, y), `r` là chiều dài cánh. */
+function petals(g: G, x: number, y: number, r: number, [outer, inner]: [string, string]): void {
+  for (const [turns, size, color] of [[[-1.25, 1.25, -0.75, 0.75], 1, outer], [[-0.4, 0.4, 0], 0.95, inner]] as const)
+    for (const a of turns) {
+      const [cx, cy] = [x + Math.sin(a) * r * size * 0.5, y - Math.cos(a) * r * size * 0.5];
+      oval(g, cx, cy, r * 0.27, r * size * 0.55, 'rgba(120, 40, 90, 0.35)', a);
+      oval(g, cx, cy, r * 0.27 - 0.6, r * size * 0.55 - 0.6, color, a);
+    }
+  oval(g, x, y - r * 0.12, r * 0.24, r * 0.18, '#ffd34d');
+}
+/** Hoa súng nở sát mặt nước, giữa vài chiếc lá. */
+export function waterLily(g: G, x: number, y: number): void {
+  pad(g, x - 7, y + 1, 8, 2.6);
+  pad(g, x + 7, y + 2, 7, 0.4);
+  petals(g, x, y, 9, ['#c9b3ff', '#f1e9ff']);
+}
+/** Hoa sen vươn cao trên cuống, lá to. */
+export function lotus(g: G, x: number, y: number): void {
+  pad(g, x + 5, y + 1, 9, 5.4);
+  line(g, '#3f9b52', 2, [x - 3, y], [x - 2, y - 10]);
+  petals(g, x - 2, y - 9, 12, ['#ff8fb3', '#ffd3e0']);
+}
 export function sign(g: G, x: number, y: number, top: string, big: string): void {
   oval(g, x, y, 12, 3.5, INK);
   box(g, x - 2.5, y - 40, 5, 40, 2, '#7c8ba3');

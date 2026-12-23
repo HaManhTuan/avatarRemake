@@ -3,19 +3,19 @@
 - **Slug:** avatar-fishing-mvp
 - **Template:** v2
 - **Profile:** full
-- **Round:** 10
-- **Date:** 2026-12-22
-- **Reviewers run:** wf:requirements-reviewer, wf:design-reviewer, wf:plan-reviewer (vòng 10)
-- **Lint:** spec-lint: ok (research, spec, design, plan, tickets)
+- **Round:** 16
+- **Date:** 2026-12-23
+- **Reviewers run:** wf:requirements-reviewer, wf:design-reviewer, wf:plan-reviewer (vòng 11); wf:design-reviewer (vòng 12, 13); cả ba reviewer (vòng 14); wf:requirements-reviewer (vòng 15, 16)
+- **Lint:** spec-lint: ok (spec); design, plan, tickets chưa cập nhật theo FR36–FR47
 
 ## Reviewed artifacts
 
 | Artifact | Content sha256 |
 |----------|----------------|
-| artifacts/specs/avatar-fishing-mvp.md | e93d2b9b0db5ab068bf39ede0793fda77655b5219307778bfdab7b1276200f82 |
-| artifacts/designs/avatar-fishing-mvp.md | a1b1da9ece53e42defc1e600459937735e28d368d5498838aa772f2161ebc819 |
-| artifacts/plans/avatar-fishing-mvp.md | 1ebfb5084013b5caacc42adb9520c78726b993ca5310014a29141003933e5703 |
-| artifacts/tickets/avatar-fishing-mvp.md | 80707842d1c3cfd99bbd47dd21e36b936bb8699af3325ecd05b63afd977bb92a |
+| artifacts/specs/avatar-fishing-mvp.md | 7a8f6b30563438f192a22d5b361036998d40dc10d5d65c9b77776cc2a02015ab |
+| artifacts/designs/avatar-fishing-mvp.md | 8345e8f8ea22c5591a82dca0e3dbdf027c5bf5f00a1a4f83f462734bcf1d5c8a |
+| artifacts/plans/avatar-fishing-mvp.md | c110d8a1a814146f16a52e9d9037e6a70bbfb8bc7287bf1ef3d41bd1955cf708 |
+| artifacts/tickets/avatar-fishing-mvp.md | 7afefae173f079915397d696d0692de0a3533e5edfc590109f1202b7ffef2a15 |
 
 ## Findings
 
@@ -154,6 +154,100 @@
 | R131 | minor | PL-TEST | TC-T23.2 | Không nêu cảnh và giờ đo | NFR1 | Hồ Tròn 18:45 | fixed |
 | R132 | minor | PL-TRACE | PLAN NFR7 | Thiếu case ban đêm | NFR7 | Thêm TC-T26.6 | fixed |
 | R133 | minor | PL-DOD | PLAN DoD | File verify chưa ghi mẫu vòng 3 đã duyệt | Q82 | Đã ghi | fixed |
+| R134 | major | RQ-VER | SPEC Amendments | Trạng thái nút chính khi đi và khi chờ chỉ nằm trong Amendments | Q91 | AC-FR28.3, SCR13 | fixed |
+| R135 | major | RQ-EDGE | FR27 | Đổi mật khẩu chưa có AC | Q47 | AC-FR27.3, TC-T22.6 | fixed |
+| R136 | minor | RQ-TRACE | Q&A log | Hai quyết định sau Q90 chưa ghi | Amendments | Ghi Q91–Q94 | fixed |
+| R137 | minor | RQ-TRACE | FR26 | Giới hạn phóng 2 lần chưa có nguồn | Q87 | P12, AC-FR26.3 | fixed |
+| R138 | minor | RQ-VER | FR18 | AC chỉ dùng việc câu 10 con | BR16 | AC-FR18.6, AC-FR18.7 | fixed |
+| R139 | minor | RQ-COMP | State model | Nút nhanh khi đang đi hoặc đang mở bảng chưa rõ | FR29 | Sửa State model | fixed |
+| R140 | minor | RQ-COMP | Screens | Chưa có màn chứa nút chơi lại | Q33 | SCR16 | fixed |
+| R141 | minor | RQ-CONS | EC11 | Khác lời báo ở AC-FR5.7 | AC-FR5.7 | Sửa EC11, thêm AC-FR14.5 | fixed |
+| R142 | minor | RQ-AMB | Vé lượt | Chưa có trong glossary | GLOSSARY.md | Thêm từ | fixed |
+| R143 | minor | RQ-CONS | Approval | Ghi vừa chờ vừa đã duyệt | SPEC Notes | Bỏ chữ chờ duyệt | fixed |
+| R144 | major | DS-CONTRACT | DESIGN bàn phím trong bảng | Bảng xác nhận chơi lại có thể chọn sẵn nút xóa tiến độ | AC-FR22.2 | Mỗi bảng khai nút chọn sẵn, mặc định là Đóng; TC-T14.11 | fixed |
+| R145 | major | DS-FIT | DESIGN Current state, Components | Không khớp code, thiếu Activity và Session | src/core/activities | Viết lại | fixed |
+| R146 | minor | DS-CONTRACT | DESIGN bàn phím trong bảng | Chưa tính khi nút vừa bấm biến mất | UC6 2a | Bán: sang con kế tiếp; ăn: về bảng | fixed |
+| R147 | minor | DS-CONTRACT | DESIGN thanh dưới | Nhả focus và openPanel khi đã có bảng chưa rõ | NFR7 | Sửa; TC-T11.19 | fixed |
+| R148 | minor | DS-FIT | DESIGN chơi lại | Ghi lỗi thì ai tạo lại Game chưa rõ | TC-T14.9 | Session ghi trước, reset sau | fixed |
+| R149 | minor | DS-CONTRACT | DESIGN reason | Thiếu mã cho vị trí không có | TC-T12.6 | no_such_item | fixed |
+| R150 | minor | DS-ALT | ADR 0002 | Vẫn ghi accepted | ADR 0004 | superseded by 0004 | fixed |
+| R151 | major | PL-ORDER | T15, T19, T20 | Chưa chặn bởi T11 dù cần openPanel | DESIGN | Thêm Blocked by | fixed |
+| R152 | major | PL-INVEST | T11, T14, T15 | Chưa ticket nào làm Menu và hình ở góc | BarAction | T14 làm Menu, T15 làm hình ở góc | fixed |
+| R153 | major | PL-TRACE | T11, T12 | Thiếu case lỡ bấm Space ở Thương Lái | NFR7 | TC-T12.9, thêm panel.ts | fixed |
+| R154 | major | PL-RISK | TC-T23.2 | FPS thấp khi đo chung với bộ e2e | 42 FPS headless | Đo riêng bằng npm run test:fps | fixed |
+| R155 | major | PL-TRACE | T13 | Thông báo xong việc chưa có e2e và file | AC-FR18.1 | TC-T13.1 thêm e2e, notices.ts | fixed |
+| R156 | major | PL-INVEST | T12–T15, T18–T20 | Files theo cấu trúc cũ | src/core/activities | Cập nhật Files | fixed |
+| R157 | minor | PL-TRACE | T11 | Thiếu cất túi, thiếu Xu, quăng khi nghỉ, ẩn tab thật | UC5 | TC-T11.16–TC-T11.18, TC-T11.9 thêm e2e | fixed |
+| R158 | minor | PL-SIZE | T11 | Ghi M nhưng gồm ba lát | 14 case | Đổi thành L, làm theo ba lát | fixed |
+| R159 | minor | PL-TEST | T18 | Chưa thử nút tắt tiếng và F5 | AC-FR24.2 | TC-T18.6 | fixed |
+| R160 | minor | PL-TEST | TC-T22.5 | Unit test cần bản build | npm test | Dùng thư mục mẫu | fixed |
+| R161 | minor | PL-INVEST | TC-T12.8 | Chưa rõ lệnh chưa làm thì ghi sao | Command | Ghi "chưa làm" | fixed |
+| R162 | minor | PL-DOD | Trạng thái | Trạng thái ticket và PLAN cũ | T16, T26 | Cập nhật | fixed |
+| R163 | minor | PL-TRACE | S8 | Files cũ | T8 | Sửa | fixed |
+| R164 | major | DS-PERF | DESIGN, NFR1 | Bước hạ trần điểm ảnh xuống 1,5 gần như không có tác dụng trên laptop thường; bước "bớt chi tiết" không nêu bớt gì | `canvasRatio` ở cửa sổ 1920x950 chỉ khoảng 1,64 | Hạ trần xuống 1, rồi sao đứng yên, rồi giảm gợn nước, đo sau mỗi bước | fixed |
+| R165 | minor | DS-PERF | DESIGN, NFR1 | DESIGN nói máy phát triển đạt ngưỡng nhưng file verify chưa có số T23 | file verify mục T11 | Ghi số đo T23 vào file verify | fixed |
+| R166 | minor | DS-CONTRACT | DESIGN, Components | Tên hàm và tham số lệch code: `onLost`, `checkOwner`, `mode`, `bakeScene` | `saveStore.ts`, `session.ts`, `types.ts` | Ghi theo code | fixed |
+| R167 | minor | DS-FAIL | DESIGN, Failure handling | Bản lưu hợp lệ mà làm game lỗi mỗi lần tải thì người chơi không có đường chơi mới | `crashNotice` chỉ có nút tải lại | Ghi rủi ro còn lại; báo chủ dự án | fixed |
+| R168 | minor | DS-COV | DESIGN, Sơ đồ cảnh | Luật mới giữ NPC khỏi phao nhưng không giữ người đang câu khỏi bị NPC che (Hồ Tròn, góc dưới trái) | reviewer đo trên bản xếp cũ của Hồ Tròn; bản hiện tại đo lại không có điểm nào bị che | Ghi luật và thêm test | fixed |
+| R169 | minor | DS-COV | DESIGN, Sơ đồ cảnh | Đứng ở quầy thì tên người chơi chồng lên tên NPC | `stand` cách NPC 20–26 mà gần như cùng y; test đỏ ở cả ba hồ | Đặt khoảng cách tối thiểu, có test | fixed |
+| R170 | minor | DS-COV | DESIGN, Test strategy; SPEC FR5 | Luật NPC và phao chưa có id trong SPEC, và dòng FR5 chưa nêu test | AC-FR5.8 chỉ đòi phao rơi xuống nước | Đã nêu test trong DESIGN; thêm AC vào SPEC thì chờ chủ dự án | fixed |
+| R171 | minor | DS-CONTRACT | DESIGN, Data, Contracts | Bốn chỗ lệch code: thứ tự ghi khi chơi lại, ai ghi lúc ẩn tab, `can` thiếu `hint`, sơ đồ cảnh ghi là chưa có | `session.ts`, `rest.ts`, `types.ts` | Sửa theo code | fixed |
+| R172 | minor | DS-ALT | DESIGN, Còn mở | Chưa ghi chỗ đứng mới của NPC đang chờ chủ dự án xem | dòng "Còn mở" | Thêm vào | fixed |
+| R173 | major | RQ-CONS | SPEC, UC2, UC4–UC6, State model | Luồng chính và bảng trạng thái chưa có bước hỏi lại | FR32 | Thêm bước và nhánh Thôi | fixed |
+| R174 | major | RQ-VER | SPEC, FR33 | AC về hình chỉ đòi khác nhau, chưa đòi đúng món; chưa nói cá có thuộc không | Q95 | AC-FR33.1 đòi nhận ra món; cá đã có hình riêng | fixed |
+| R175 | major | RQ-VER | SPEC | Biển tên hồ, hoa, xe buýt đỏ không có FR và AC | Q95 | Thêm FR34, AC-FR34.1–34.3 | fixed |
+| R176 | major | RQ-EDGE | SPEC, FR34 | Chưa nói click người ở bến xe thì sao | Q95 | AC-FR34.5 | fixed |
+| R177 | major | RQ-VER | SPEC, FR15 | Cất túi, ăn từ túi và thiếu Xu chưa có AC | UC5 | AC-FR15.3–15.5 | fixed |
+| R178 | minor | RQ-SING | SPEC, FR32 | Gộp hỏi lại và hình món | FR32 | Tách FR33 | fixed |
+| R179 | minor | RQ-VER | SPEC, FR32 | Sửa một phần và vé xe chưa có AC | AC-FR13.2 | AC-FR32.5, AC-FR32.6 | fixed |
+| R180 | minor | RQ-CONS | SPEC, Scope, Interfaces, Assumptions | Danh sách tổng chưa cập nhật | FR32, P12 | Đã cập nhật | fixed |
+| R181 | minor | RQ-AMB | SPEC, GLOSSARY | NPC có hai nghĩa | Q95 | Thêm NPC, Người qua đường vào GLOSSARY | fixed |
+| R182 | minor | RQ-EDGE | SPEC, FR25 | Không sao chép được chưa có AC | UC9 2b | AC-FR25.5 | fixed |
+| R183 | major | DS-CONTRACT | DESIGN, Hỏi lại | Chưa tả sau khi đồng ý: focus và lúc xóa câu hỏi | `screens.ts`, TC-T12.9 | Ghi rõ cả hai; TC-T27.15, TC-T27.16 | fixed |
+| R184 | minor | DS-CONTRACT | DESIGN, Hỏi lại | Điều kiện hỏi bỏ sót bán cá; thiếu Xu còn lại | FR32 | Mọi lệnh làm đổi Xu, một hàm chung | fixed |
+| R185 | minor | DS-COV | DESIGN, hoa | Chưa có vùng đặt hoa an toàn | `castFrom` | Ghi vùng từng hồ, có test | fixed |
+| R186 | minor | DS-CONTRACT | DESIGN, người qua đường | Chưa có điều kiện chỗ đứng | `scenes.ts` | Cách 26, ngoài vùng click, có test | fixed |
+| R187 | minor | DS-FIT | DESIGN, hình món | Đặt ở `src/ui` là chỗ vẽ thứ hai | `fishPicture` | Chuyển sang `src/art/items.ts` | fixed |
+| R188 | minor | DS-COV | DESIGN | Còn mở, số màn hình, drivers, màu xe chưa cập nhật | Q95 | Đã cập nhật | fixed |
+| R189 | major | PL-TRACE | TICKETS, T27 | Chỉ hai lệnh có phí được chứng minh có hỏi lại | FR32 | TC-T27.1 duyệt mọi lệnh | fixed |
+| R190 | major | PL-TEST | TICKETS | Không nói case cũ nào bị đổi | TC-T16.4, TC-T12.9 | Liệt kê trong T27 | fixed |
+| R191 | major | PL-TRACE | TICKETS, T27 | Thiếu case focus sau khi đồng ý | NFR7 | TC-T27.15 | fixed |
+| R192 | major | PL-ORDER | TICKETS, T27 | Thử tay trước T27 sẽ cũ; không đo FPS | T23, T24 | Dồn thử tay sau T27; thêm `test:fps` | fixed |
+| R193 | major | PL-SIZE | PLAN, S27 | Quá lớn cho cỡ M | S27 | Đổi cỡ L, ghi thứ tự bốn phần | fixed |
+| R194 | minor | PL-TRACE | TICKETS, TC-T27.6 | Thiếu vị trí tới | AC-FR34.4 | Đã thêm | fixed |
+| R195 | minor | PL-TEST | TICKETS, TC-T27.7 | Tình huống không xảy ra được | `travel.ts` | Đổi sang qua 0 giờ | fixed |
+| R196 | minor | PL-TRACE | TICKETS | Biển tên và hoa chỉ thử tay | Q95 | TC-T27.11 | fixed |
+| R197 | minor | PL-ORDER | PLAN | S27 thiếu ở mốc, đồ thị, đường dài nhất | S27 | Đã thêm | fixed |
+| R198 | minor | PL-RISK | PLAN, Risks | Chưa có rủi ro của T27 | S27 | Thêm hai dòng | fixed |
+| R199 | minor | PL-TRACE | TICKETS, TC-T9.3 | Không test nào kiểm chữ Đang đi | `fishing.spec.ts` | Thêm điều kiện vào e2e | open |
+| R200 | major | RQ-NFR | NFR, UC11 1a | Có ranh giới auth thứ hai nhưng không có NFR security; nhập sai mật khẩu admin không giới hạn mà không có nguồn | Q47, Q102 | Thêm NFR8, BR23, AC-FR39.5 (Q111) | fixed |
+| R201 | major | RQ-AMB | FR39, UC11 | Chưa rõ `/admin` có nằm sau mật khẩu chung không | FR27, UC11 | Ghi chỉ cần mật khẩu admin ở FR27, FR39, UC11, AC-FR39.1 (Q110) | fixed |
+| R202 | major | RQ-COMP | Quyền, FR39, SCR19 | Thiếu vòng đời mật khẩu admin: đổi, hết hạn, trùng mật khẩu chung, trạng thái màn hình | AC-FR39.3, SCR19 | Thêm dòng quyền, BR23, AC-FR39.4, 39.6, 39.7, trạng thái SCR19 (Q112) | fixed |
+| R203 | major | RQ-EDGE | SCR8 | Chưa nói bán được không khi đang tải lịch, lịch về muộn, khung đổi khi cửa hàng đang mở | UC6, AC-FR36.6 | Thêm AC-FR36.10, 36.11, 37.4; sửa P13 | fixed |
+| R204 | major | RQ-CONS | P16, NFR6 | Khung giờ có thể phá mức tối thiểu 90 phút | Q67, Q78 | Ghi điều kiện vào NFR6 (Q113) | fixed |
+| R205 | minor | RQ-CONS | Constraints | Còn ghi bộ đồ và cá chờ chơi thử QTE | Q71, Q94 | Sửa theo Q94 | fixed |
+| R206 | minor | RQ-VER | AC-FR38.x | Thiếu AC cho bước giờ, bước mức nhân, biên và trùng giờ qua 0 giờ | BR22 | Sửa AC-FR38.3, thêm AC-FR38.7, 38.8 | fixed |
+| R207 | minor | RQ-VER | AC-FR36.4 | Chưa chứng minh đồng hồ máy sai không đổi được khung giờ | BR21, P13 | Thêm AC-FR36.9, sửa EC6 | fixed |
+| R208 | minor | RQ-EDGE | EC16 | AC dẫn sai; chưa rõ Lưu ghi một loài hay cả bảng | UC11, AC-FR38.2 | Ghi lưu theo loài, thêm AC-FR38.9 | fixed |
+| R209 | minor | RQ-VER | Quyền | Người lạ không đọc được lịch giá chưa có AC | AC-FR27.2 | Mở rộng AC-FR27.2; mở lại ở vòng 16 vì FR27 đã bỏ, nay thêm vào AC-FR40.6 | fixed |
+| R210 | minor | RQ-AMB | GLOSSARY | Từ mới chưa có trong glossary; P14 dùng "túi cá" | BR15, BR21 | Thêm 5 từ; sửa P14, UC3, Notifications | fixed |
+| R211 | blocker | RQ-CONS | BR12, BR27, AC-FR42.2 | Ba chỗ nói khác nhau về mốc thời gian quyết định thắng thua QTE | Q64, AC-FR9.4, AC-FR42.6 | Một công thức ở BR12, BR27; sửa AC-FR42.2, thêm AC-FR42.8 | fixed |
+| R212 | major | RQ-TRACE | UC8 1f, AC-FR20.1 | Tiến độ hỏng chỉ được mời liên hệ chủ dự án, trái Q29 | Q29, G3 | Cho chơi mới, giữ bản hỏng (Q127); thêm AC-FR20.4 | fixed |
+| R213 | major | RQ-COMP | Success metrics, UC9 | Không đo được mốc 14 ngày: chưa rõ cách tính, không có ngày mở game | Q126 | Tính theo từng người (Q128), thêm openDate, AC-FR25.6 | fixed |
+| R214 | major | RQ-EDGE | BR29, FR21 | Chưa nói khi đủ 100 người mà một tài khoản mở hai nơi | UC10 2d | Một tài khoản một chỗ; AC-FR45.5, 45.6 | fixed |
+| R215 | major | RQ-EDGE | FR47, SCR1, SCR20 | Tạm đóng chưa nói khách, hàng chờ, admin thấy gì; thiếu trạng thái lỗi server | BR30 | Sửa FR47, BR30; AC-FR47.3, 47.4; trạng thái SCR1, SCR20, SCR22 | fixed |
+| R216 | major | RQ-VER | BR24 | Nhiều giới hạn tài khoản không có AC và chỗ đếm | AC-FR40.x | AC-FR40.8, 40.9, 46.5, 46.6; sửa LoginAttempt | fixed |
+| R217 | major | RQ-COMP | Retention | Hứa xóa tài khoản nhưng không có công cụ | Q125 | Thêm xóa vào FR46, UC13, AC-FR46.7, 46.8 (Q129) | fixed |
+| R218 | major | RQ-VER | FR41, BR26 | Bộ đồ, biểu cảm, ngồi nghỉ, vào và rời cảnh chưa có AC | AC-FR41.1 | Thêm AC-FR41.6, 41.7 | fixed |
+| R219 | major | RQ-COMP | State model | Thiếu trạng thái kết nối và tài khoản | BR28, UC12 | Thêm sơ đồ, bảng, AC-FR44.4 | fixed |
+| R220 | minor | RQ-COMP | Interfaces, FR40 | API đổi mật khẩu có nhưng FR không cho tự đổi | SCR16 | Thêm vào FR40, SCR16, AC-FR40.10, 40.11 (Q130) | fixed |
+| R221 | minor | RQ-TRACE | UC12 1b | Mất chỗ trong hàng chờ sau 30 giây không có nguồn, không có AC | Q122 | BR29, P26, AC-FR45.7 | fixed |
+| R222 | minor | RQ-TRACE | P23 | Không ghi là đổi cả Q105 | Q105 | Sửa P23, Amendments | fixed |
+| R223 | minor | RQ-AMB | AC-FR40.1, AC-FR44.1 | "Đúng chỗ" có hai nghĩa | BR19 | Tách "đúng cảnh" và "đúng vị trí" | fixed |
+| R224 | minor | RQ-EDGE | SCR1 | Thiếu trạng thái chọn lại nhân vật, F5 ở bước đó | AC-FR22.1 | AC-FR22.4, sửa SCR1, profile.gender | fixed |
+| R225 | minor | RQ-AMB | BR29 | "Thao tác" chưa định nghĩa | BR18, BR27 | Định nghĩa ở BR29 và GLOSSARY | fixed |
+| R226 | minor | RQ-AMB | GLOSSARY | "Chỉ số" dùng cho nhiều nghĩa | FR43 | Đổi thành "bảng chỉ số" | fixed |
+| R227 | minor | RQ-CONS | Open questions | Ghi không chặn nhưng Constraints bắt thử tải trước | NFR9 | Ghi rõ chặn code chính, không chặn duyệt SPEC | fixed |
 
 ## Questions for the user
 
@@ -177,6 +271,21 @@
 | RQ16 | Về phố bằng vé lượt có hỏi lại không? | R112 | Q88 |
 | RQ17 | Tiệm Câu làm được gì? | R110 | Q89 |
 | RQ18 | Nút nhanh ở phố làm gì? | R109 | Q90 |
+| RQ19 | Khung có phóng quá 2 lần không? | R137 | Q94 |
+| RQ20 | Đổi mật khẩu thì trình duyệt đã nhớ có phải nhập lại không? | R135 | Q94 |
+| RQ21 | T15, T17 có chờ chơi thử QTE không? | R154 | Q94 |
+| RQ22 | Bán xong một con thì focus ở đâu? | R146 | Q94 |
+| RQ23 | Vào `/admin` có cần mật khẩu chung không? | R201 | Q110 |
+| RQ24 | Nhập sai mật khẩu admin nhiều lần thì sao? | R200 | Q111 |
+| RQ25 | Đăng nhập admin giữ bao lâu, đổi mật khẩu thì sao? | R202 | Q112 |
+| RQ26 | Mức 90 phút còn áp dụng khi có giờ giá cao không? | R204 | Q113 |
+| RQ27 | Trong lúc chờ tải lịch giá có bán được không? | R203 | người viết đề xuất ở P13, chờ duyệt |
+| RQ28 | Tiến độ trên server bị hỏng thì sao? | R212 | Q127 |
+| RQ29 | Mốc 14 ngày tính từ đâu? | R213 | Q128 |
+| RQ30 | Có cần công cụ xóa tài khoản không? | R217 | Q129 |
+| RQ31 | Người chơi tự đổi mật khẩu được không? | R220 | Q130 |
+| RQ32 | Tạm đóng thì admin vẫn vào được không? | R215 | người viết đề xuất ở P26, chờ duyệt |
+| RQ33 | Mất chỗ trong hàng chờ sau 30 giây? | R221 | người viết đề xuất ở P26, chờ duyệt |
 
 ## Accepted findings
 
@@ -197,3 +306,9 @@
 | 8 | 2026-12-22 | wf:design-reviewer | 0 → 0 | Đọc lại DESIGN sau Q79, Q80. 2 major, 3 minor (R98–R102), người viết đã sửa; chưa có reviewer đọc lại bản đã sửa vì không có blocker. PLAN và TICKETS chỉ thêm test case theo các sửa trên, plan-reviewer chưa đọc lại nên giữ hash của vòng 6. |
 | 9 | 2026-12-22 | wf:design-reviewer | 0 → 0 | Đọc lại DESIGN sau T4 (`snapshot()`). 1 major, 3 minor (R103–R106), người viết đã sửa. |
 | 10 | 2026-12-22 | wf:requirements-reviewer, wf:design-reviewer, wf:plan-reviewer | 0 → 0 | Review sau Q82–Q86. 11 major, 17 minor: R107–R133 và R93 mở lại (trang mẫu và ảnh hd-v3 chưa vào git; nay là việc phải làm trước T25). Người viết đã sửa cả 28, cùng 7 điểm tự rà theo skill game-ui-ux và Q87–Q90. Chưa có reviewer đọc lại bản đã sửa vì không có blocker. |
+| 11 | 2026-12-22 | wf:requirements-reviewer, wf:design-reviewer, wf:plan-reviewer | 0 → 0 | Review sau khi sửa luật focus và ticket T11. 10 major, 20 minor (R134–R163), người viết đã sửa cả 30. Chưa có reviewer đọc lại bản đã sửa vì không có blocker. Câu hỏi RQ19–RQ22 do agent quyết theo ủy quyền (Q94). |
+| 12 | 2026-12-23 | wf:design-reviewer | 0 → 0 | Đọc lại DESIGN sau khi ghi `perfect`, cách đo FPS và cách tính 14 ngày đầu. 1 major, 3 minor mới (R164–R167) và R145 mở lại (Current state lạc hậu); người viết đã sửa cả 5. Thứ tự hạ hình ở R164 và việc chấp nhận rủi ro ở R167 do agent quyết theo ủy quyền Q94, chủ dự án có thể đổi. Chưa có reviewer đọc lại bản đã sửa vì không có blocker. |
+| 13 | 2026-12-23 | wf:design-reviewer | 0 → 0 | Đọc lại DESIGN sau khi sắp lại chỗ đứng NPC. 5 minor (R168–R172): đã sửa 4, R170 còn mở phần thêm AC vào SPEC. Reviewer hỏi Hồ Tròn nên dời quầy hay chặn đoạn câu: không còn cần, vì hai quầy đã sang mép phải. Chưa có reviewer đọc lại bản đã sửa vì không có blocker. |
+| 14 | 2026-12-23 | wf:requirements-reviewer, wf:design-reviewer, wf:plan-reviewer | 0 → 0 | Review T27 theo Q95. 12 major, 15 minor mới (R173–R199), R158 và R162 mở lại; người viết đã sửa, trừ R199 sửa trong T27; R170 đóng. FR35 (Q96, hiệu ứng ăn uống) đến trong lúc review nên ba reviewer chưa đọc; spec-reviewer sẽ đối chiếu ở dual-review của T27. Câu hỏi của reviewer do agent quyết theo Q94 và đã ghi ở Q95. Chưa có reviewer đọc lại bản đã sửa vì không có blocker. |
+| 15 | 2026-12-23 | wf:requirements-reviewer | 0 → 0 | Review SPEC sau khi thêm giá cá theo khung giờ và trang admin (Q98–Q109). 5 major, 6 minor (R200–R210), người viết đã sửa cả 11 theo Q110–Q113. Chưa có reviewer đọc lại bản đã sửa vì không có blocker. DESIGN, PLAN, TICKETS chưa cập nhật theo SPEC mới. |
+| 16 | 2026-12-23 | wf:requirements-reviewer | 1 → 0 | Review SPEC sau khi chuyển sang game online (Q114–Q126). 1 blocker, 8 major, 8 minor mới (R211–R227), R209 mở lại; người viết đã sửa cả 18 theo Q127–Q130. Chạy reviewer lại một lần để xác nhận blocker. |

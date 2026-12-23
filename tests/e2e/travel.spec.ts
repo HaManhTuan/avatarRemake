@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { Save } from '../../src/core/save.ts';
 import { expect, test } from '../setup.ts';
-import { arrivedByBus, click, fixture, goTo, openRaw, ready, saved, settled, view } from './helpers.ts';
+import { agree, arrivedByBus, click, clickTarget, fixture, goTo, openRaw, ready, saved, settled, view } from './helpers.ts';
 
 // đi bộ 82 đơn vị mỗi giây, một số ca đi nhiều chuyến
 test.describe.configure({ timeout: 60_000 });
@@ -10,7 +10,11 @@ const town = (page: Page) => goTo(page, 'village', 'bus_stop');
 const home = (page: Page) => goTo(page, 'lake_eco', 'bus_stop');
 const routes = (page: Page) => page.getByRole('dialog', { name: 'Bến xe buýt' });
 const row = (page: Page, lake: string) => routes(page).getByRole('listitem').filter({ hasText: lake });
-const take = (page: Page, lake: string, button: string) => row(page, lake).getByRole('button', { name: button }).click();
+/** Bấm nút đi; vé có phí thì đồng ý luôn ở bảng hỏi lại. */
+async function take(page: Page, lake: string, button: string) {
+  await row(page, lake).getByRole('button', { name: button }).click();
+  if (button.endsWith('Xu')) await agree(page);
+}
 
 /** Click trên khung đã phóng làm tròn theo điểm ảnh màn hình, nên cho lệch dưới 1 đơn vị. */
 async function standsAt(page: Page, x: number, y: number) {
@@ -30,7 +34,7 @@ test('TC-T25.1, TC-T25.2: cửa hàng chỉ mở khi đã tới; đổi hướng
   await click(page, 240, 143);
   await settled(page);
   await standsAt(page, 240, 143);
-  await click(page, 340, 210);
+  await clickTarget(page, 'lake_eco', 'fish_shop');
   const shop = page.getByRole('dialog', { name: 'Thương Lái' });
   expect((await view(page)).phase).toBe('walking');
   await expect(shop).toHaveCount(0);
@@ -38,7 +42,7 @@ test('TC-T25.1, TC-T25.2: cửa hàng chỉ mở khi đã tới; đổi hướng
   await shop.getByRole('button', { name: 'Đóng' }).click();
   await expect(shop).toHaveCount(0);
 
-  await click(page, 424, 90);
+  await clickTarget(page, 'lake_eco', 'rod_shop');
   await click(page, 300, 224 - 36);
   await settled(page);
   expect(await view(page)).toMatchObject({ phase: 'free', openPanel: null });
